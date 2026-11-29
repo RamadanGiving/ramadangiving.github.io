@@ -1,7 +1,7 @@
 ---
 title: "Winter Kits 2025: Warmth for 530 Families"
 excerpt: "As temperatures drop, our community ensures no family faces the cold alone. See how we distributed 530 winter kits across the GTA."
-image: "/assets/years/2025-cairo.jpg"
+image: "/media/green-bags-joy.webp"
 category: "program"
 categoryLabel: "Programs"
 author: "Ramadan Giving Team"

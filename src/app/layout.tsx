@@ -1,172 +1,107 @@
-import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
-import './globals.css';
-import { ThemeProvider } from '@/components/ThemeProvider';
-import { AuthProvider } from '@/hooks/useAuth';
-import { Layout } from '@/components/layout/Layout';
-import { Providers } from '@/components/Providers';
-import Script from 'next/script';
+import type { Metadata, Viewport } from "next";
+import { Amiri, Geist_Mono, Instrument_Serif, Inter, Inter_Tight } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/hooks/useAuth";
+import { Layout } from "@/components/layout/Layout";
+import { Providers } from "@/components/Providers";
+import { NurRoot } from "@/components/nur/NurRoot";
+import { SiteGate } from "@/components/gate/SiteGate";
+import { SITE_SEALED } from "@/config/gate";
+import { ORG } from "@/content/site";
 
-// Optimize font loading with display swap
-const inter = Inter({ 
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-  preload: true,
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const interTight = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+const arabic = Amiri({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-arabic", display: "swap" });
 
-// Viewport configuration for better mobile experience
+const SITE = "https://www.ramadangiving.ca";
+const DESCRIPTION =
+  "Ramadan Giving is a 100% volunteer-run community movement: lunch bags and hot meals for the unhoused, groceries for refugee families, camps for children and wellness days, across Ontario and in Cairo. For the community, by the community.";
+
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#2D6E7A' },
-    { media: '(prefers-color-scheme: dark)', color: '#1a4a54' },
-  ],
+  viewportFit: "cover",
+  themeColor: "#06262D",
 };
 
-// Enhanced metadata for SEO
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ramadangiving.github.io'),
+  metadataBase: new URL(SITE),
   title: {
-    default: 'Ramadan Giving - Building Bridges of Hope',
-    template: '%s | Ramadan Giving',
+    default: "Ramadan Giving · For the community, by the community",
+    template: "%s · Ramadan Giving",
   },
-  description: 'Join us in making a difference. Ramadan Giving provides food, winter kits, and programs to vulnerable families in Toronto and Cairo. Since 2021, we\'ve raised $320K+ and served thousands of families.',
-  keywords: ['Ramadan', 'charity', 'giving', 'humanitarian', 'food relief', 'Toronto', 'Cairo', 'Muslim charity', 'winter kits', 'community support', 'donation', 'volunteer'],
-  authors: [{ name: 'Ramadan Giving Team' }],
-  creator: 'Ramadan Giving',
-  publisher: 'Ramadan Giving',
-  formatDetection: {
-    email: false,
-    telephone: false,
-  },
+  description: DESCRIPTION,
+  applicationName: ORG.name,
+  keywords: ["Ramadan Giving", "charity", "volunteer", "unhoused", "lunch bags", "winter kits", "refugee families", "Camp Giving", "Toronto", "Hamilton", "Mississauga", "Waterloo", "Ottawa", "Cairo", "Muslim charity", "humans for humans"],
+  authors: [{ name: "Ramadan Giving" }],
+  creator: "Ramadan Giving",
+  formatDetection: { email: false, telephone: false },
   openGraph: {
-    title: 'Ramadan Giving - Building Bridges of Hope',
-    description: 'Join us in making a difference. Ramadan Giving provides food, winter kits, and programs to vulnerable families in Toronto and Cairo.',
-    url: 'https://ramadangiving.github.io',
-    siteName: 'Ramadan Giving',
-    images: [
-      {
-        url: '/assets/images/logo.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Ramadan Giving - Building Bridges of Hope',
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
+    title: "Ramadan Giving · Carrying the spirit of Ramadan, all year",
+    description: DESCRIPTION,
+    url: SITE,
+    siteName: "Ramadan Giving",
+    images: [{ url: "/og-card.jpg", width: 1200, height: 630, alt: "Ramadan Giving: Carrying the spirit of Ramadan, all year. Nur, in an RG scarf, under a gold crescent." }],
+    locale: "en_CA",
+    type: "website",
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Ramadan Giving - Building Bridges of Hope',
-    description: 'Join us in making a difference. Food relief, winter kits, and programs for vulnerable families.',
-    images: ['/assets/images/logo.jpg'],
+    card: "summary_large_image",
+    title: "Ramadan Giving · Carrying the spirit of Ramadan, all year",
+    description: DESCRIPTION,
+    images: ["/og-card.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
-  verification: {
-    // Add your verification codes here
-    // google: 'your-google-verification-code',
-  },
-  alternates: {
-    canonical: 'https://ramadangiving.github.io',
-  },
+  // While the site is a private preview, ask search engines to stay out.
+  robots: SITE_SEALED ? { index: false, follow: false, googleBot: { index: false, follow: false } } : { index: true, follow: true },
+  alternates: { canonical: SITE },
   icons: {
-    icon: [
-      { url: '/assets/images/logo.jpg', sizes: 'any' },
-      { url: '/assets/images/logo.jpg', type: 'image/jpeg' },
-    ],
-    apple: [
-      { url: '/assets/images/logo.jpg', sizes: '180x180', type: 'image/jpeg' },
-    ],
-    shortcut: '/assets/images/logo.jpg',
+    icon: [{ url: "/assets/images/logo.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/assets/images/logo.jpg", sizes: "180x180", type: "image/jpeg" }],
   },
 };
 
-// JSON-LD structured data for better SEO
 const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'NonProfitOrganization',
-  name: 'Ramadan Giving',
-  description: 'Community-driven charity providing food relief, winter kits, and programs to vulnerable families in Toronto and Cairo.',
-  url: 'https://ramadangiving.github.io',
-  logo: 'https://ramadangiving.github.io/assets/images/logo.jpg',
-  foundingDate: '2021',
-  areaServed: [
-    { '@type': 'City', name: 'Toronto', containedInPlace: { '@type': 'Country', name: 'Canada' } },
-    { '@type': 'City', name: 'Cairo', containedInPlace: { '@type': 'Country', name: 'Egypt' } },
-  ],
-  knowsAbout: ['Food Relief', 'Winter Assistance', 'Community Programs', 'Humanitarian Aid'],
-  sameAs: [
-    'https://instagram.com/ramadangiving',
-    // Add other social links
-  ],
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  name: ORG.name,
+  slogan: ORG.tagline,
+  description: DESCRIPTION,
+  url: SITE,
+  logo: `${SITE}/assets/images/logo.jpg`,
+  foundingDate: "2021",
+  founder: { "@type": "Person", name: ORG.founder },
+  parentOrganization: { "@type": "Organization", name: ORG.parent },
+  email: "givingramadan@gmail.com",
+  areaServed: ["Toronto", "Mississauga", "Hamilton", "Waterloo", "Kitchener", "Cambridge", "Milton", "Ottawa", "Cairo"],
+  sameAs: ["https://www.instagram.com/ramadan.giving/", "https://www.linkedin.com/company/ramadan-giving", "https://linktr.ee/RGxBB"],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${interTight.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        {/* Favicon */}
-        <link rel="icon" href="/assets/images/logo.jpg" type="image/jpeg" sizes="any" />
-        <link rel="shortcut icon" href="/assets/images/logo.jpg" type="image/jpeg" />
-        <link rel="apple-touch-icon" href="/assets/images/logo.jpg" sizes="180x180" />
-        
-        {/* Preconnect to external domains for faster loading */}
-        <link rel="preconnect" href="https://cdn.amcharts.com" />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-        <link rel="dns-prefetch" href="https://cdn.amcharts.com" />
-        <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-        
-        {/* JSON-LD structured data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body suppressHydrationWarning>
         <Providers>
           <ThemeProvider>
             <AuthProvider>
-              <Layout>
-                {children}
-              </Layout>
+              <NurRoot>
+                <SiteGate>
+                  <Layout>{children}</Layout>
+                </SiteGate>
+              </NurRoot>
             </AuthProvider>
           </ThemeProvider>
         </Providers>
-        
-        {/* Load amCharts lazily - only needed for the map section */}
-        <Script 
-          src="https://cdn.amcharts.com/lib/5/index.js"
-          strategy="lazyOnload"
-        />
-        <Script 
-          src="https://cdn.amcharts.com/lib/5/map.js"
-          strategy="lazyOnload"
-        />
-        <Script 
-          src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"
-          strategy="lazyOnload"
-        />
-        <Script 
-          src="https://cdn.amcharts.com/lib/5/themes/Animated.js"
-          strategy="lazyOnload"
-        />
       </body>
     </html>
   );

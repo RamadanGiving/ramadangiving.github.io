@@ -1,7 +1,7 @@
 {
   "posts": [
     {
-      "id": "6",
+      "id": "7",
       "slug": "waterloo-winter-outreach-2026",
       "title": "Volunteers Mobilize on the Coldest Day of the Year to Support Waterloo's Unhoused Neighbours",
       "excerpt": "On the coldest day of the year, over 60 volunteers distributed 180 hot meals and 250 winter kits to unhoused community members across Waterloo and Kitchener, raising over $2,500.",
@@ -14,12 +14,25 @@
       "featured": true
     },
     {
-      "id": "4",
+      "id": "9",
+      "slug": "winter-kits-toronto-dec-2025",
+      "title": "Winter Kits in Downtown Toronto – December 27th",
+      "excerpt": "On December 27, Ramadan Giving volunteers distributed winter kits, sleeping bags, and hot sandwiches to individuals experiencing homelessness in downtown Toronto.",
+      "content": "winter-kits-toronto-dec-2025.html",
+      "image": "/media/night-crew.webp",
+      "category": "program",
+      "categoryLabel": "Programs",
+      "author": "Ramadan Giving Team",
+      "date": "2025-12-27",
+      "featured": true
+    },
+    {
+      "id": "5",
       "slug": "ramadan-2025-record-year",
       "title": "Ramadan Giving 2025: A Record-Breaking Year of Community Impact",
       "excerpt": "1,965 lunch bags, 530 winter kits, and over $108K raised for Gaza relief. See how our community came together for our most impactful year yet.",
       "content": "ramadan-2025-record-year.html",
-      "image": "/assets/years/2025.jpg",
+      "image": "/media/community-2025.webp",
       "category": "announcement",
       "categoryLabel": "Announcement",
       "author": "Ramadan Giving Team",
@@ -40,12 +53,12 @@
       "featured": false
     },
     {
-      "id": "7",
+      "id": "8",
       "slug": "winter-kit-distribution-2025",
       "title": "Winter Kits 2025: Warmth for 530 Families",
       "excerpt": "As temperatures drop, our community ensures no family faces the cold alone. See how we distributed 530 winter kits across the GTA.",
       "content": "winter-kit-distribution-2025.html",
-      "image": "/assets/years/2025-cairo.jpg",
+      "image": "/media/green-bags-joy.webp",
       "category": "program",
       "categoryLabel": "Programs",
       "author": "Ramadan Giving Team",
@@ -58,7 +71,7 @@
       "title": "Camp Day Joy: 174 Children Across Two Continents",
       "excerpt": "111 children in GTA and 63 in Cairo including Gazan evacuees enjoyed a day of fun, games, and celebration.",
       "content": "children-camp-2025.html",
-      "image": "/assets/years/2025-cairo.jpg",
+      "image": "/media/camp-cairo-hug.webp",
       "category": "program",
       "categoryLabel": "Programs",
       "author": "Ramadan Giving Team",
@@ -66,12 +79,12 @@
       "featured": false
     },
     {
-      "id": "5",
+      "id": "6",
       "slug": "volunteer-spotlight-sarah",
       "title": "Volunteer Spotlight: Sarah's Journey from Volunteer to Team Lead",
       "excerpt": "After three years with Ramadan Giving, Sarah shares her transformative experience and how volunteering changed her life.",
       "content": "volunteer-spotlight-sarah.html",
-      "image": "/assets/years/2023.jpg",
+      "image": "/media/volunteers-duo.webp",
       "category": "volunteer",
       "categoryLabel": "Volunteer Stories",
       "author": "Sarah Ahmed",
@@ -84,12 +97,25 @@
       "title": "Community Iftar: Breaking Fast Together",
       "excerpt": "Over 500 community members gathered for our annual iftar dinner, celebrating the spirit of Ramadan through shared meals and fellowship.",
       "content": "community-iftar-2025.html",
-      "image": "/assets/years/2022.jpg",
+      "image": "/media/team-cheer.webp",
       "category": "community",
       "categoryLabel": "Community",
       "author": "Ramadan Giving Team",
       "date": "2025-03-15",
       "featured": false
+    },
+    {
+      "id": "4",
+      "slug": "growing-impact-2021-2024",
+      "title": "Growing Impact Year After Year: 2021–2024",
+      "excerpt": "Since 2021, Ramadan Giving has steadily expanded its reach, serving more families and individuals with essential food and meals each year. Here's a look at our progress.",
+      "content": "growing-impact-2021-2024.html",
+      "image": "/media/cairo-stairs.webp",
+      "category": "impact",
+      "categoryLabel": "Impact",
+      "author": "Ramadan Giving Team",
+      "date": "2024-12-31",
+      "featured": true
     }
   ]
 }

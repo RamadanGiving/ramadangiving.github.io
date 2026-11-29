@@ -1,0 +1,295 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { ArrowUp, Compass, EyeOff, Mic, Volume2, VolumeX, X } from "lucide-react";
+import type { NurReply } from "./brain";
+import { NurFace } from "./NurFace";
+import { cn } from "@/lib/utils";
+
+const SMALL_LOOK = { accessory: "crescent" };
+
+export interface ChatMessage {
+  id: string;
+  from: "nur" | "you";
+  text?: string;
+  reply?: NurReply;
+  words: number;
+}
+
+interface Props {
+  open: boolean;
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  messages: ChatMessage[];
+  typing: boolean;
+  draft: string;
+  setDraft: (v: string) => void;
+  onSend: (q: string) => void;
+  onClose: () => void;
+  voiceOn: boolean;
+  canVoice: boolean;
+  onToggleVoice: () => void;
+  listening: boolean;
+  canListen: boolean;
+  onToggleListen: () => void;
+  onTour: () => void;
+  hidden: boolean;
+  onHide: () => void;
+  onShow: () => void;
+}
+
+export function NurChat(p: Props) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (p.open) setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 120);
+  }, [p.open]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [p.messages, p.typing]);
+
+  useEffect(() => {
+    if (!p.open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && p.onClose();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [p.open, p.onClose]);
+
+  const lastNur = [...p.messages].reverse().find((m) => m.from === "nur");
+
+  return (
+    <>
+      {p.hidden && !p.open && (
+        <button
+          type="button"
+          onClick={p.onShow}
+          data-nur-ui
+          className="glass fixed bottom-4 right-4 z-[61] flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium text-ink transition hover:scale-[1.03]"
+          aria-label="Bring Nur back"
+        >
+          <NurFace look={SMALL_LOOK} uid="pill" className="h-8 w-8" />
+          Nur
+        </button>
+      )}
+
+      {p.open && (
+        <div
+          ref={p.panelRef}
+          role="dialog"
+          aria-label="Chat with Nur"
+          data-nur-ui
+          className={cn(
+            "fixed z-[59] flex animate-scale-in flex-col overflow-visible",
+            "inset-x-2 bottom-2 h-[74dvh] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(640px,calc(100dvh-140px))] sm:w-[400px]",
+          )}
+        >
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white/[0.94] shadow-lift ring-1 ring-black/[0.06] backdrop-blur-xl">
+            {/* header: Nur stands on its top edge, to the left */}
+            <div className="flex items-start justify-between gap-2 border-b border-black/[0.06] py-3.5 pl-[96px] pr-2 sm:pl-[118px] sm:pr-3">
+              <div className="min-w-0 pt-0.5">
+                <p className="font-display text-[1.05rem] font-semibold tracking-tight text-ink">Nur</p>
+                <p className="truncate text-xs text-muted-foreground">Your guide to RG</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-0.5">
+                <IconBtn label="Take the tour" onClick={p.onTour}>
+                  <Compass className="h-[17px] w-[17px]" />
+                </IconBtn>
+                {p.canVoice && (
+                  <IconBtn label={p.voiceOn ? "Mute Nur's voice" : "Hear Nur's voice"} onClick={p.onToggleVoice} active={p.voiceOn}>
+                    {p.voiceOn ? <Volume2 className="h-[17px] w-[17px]" /> : <VolumeX className="h-[17px] w-[17px]" />}
+                  </IconBtn>
+                )}
+                <IconBtn label="Hide Nur" onClick={p.onHide}>
+                  <EyeOff className="h-[17px] w-[17px]" />
+                </IconBtn>
+                <IconBtn label="Close" onClick={p.onClose}>
+                  <X className="h-[18px] w-[18px]" />
+                </IconBtn>
+              </div>
+            </div>
+
+            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+              {p.messages.map((m) =>
+                m.from === "you" ? (
+                  <div key={m.id} className="flex justify-end">
+                    <p className="max-w-[82%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2.5 text-[0.95rem] leading-snug text-white">
+                      {m.text}
+                    </p>
+                  </div>
+                ) : (
+                  <NurBubble key={m.id} m={m} last={m.id === lastNur?.id} onChip={p.onSend} onClose={p.onClose} />
+                ),
+              )}
+              {p.typing && (
+                <div className="flex">
+                  <div className="flex items-center gap-1 rounded-2xl rounded-tl-md bg-[#F3EFE6] px-4 py-3.5">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink/50"
+                        style={{ animationDelay: `${i * 120}ms` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <form
+              className="border-t border-black/[0.06] p-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                p.onSend(p.draft);
+              }}
+            >
+              <div className="flex items-center gap-2 rounded-full bg-[#F5F2EB] p-1.5 pl-4 ring-1 ring-black/[0.05] focus-within:ring-2 focus-within:ring-gold-400/70">
+                <input
+                  ref={inputRef}
+                  value={p.draft}
+                  onChange={(e) => p.setDraft(e.target.value)}
+                  placeholder={p.listening ? "Listening…" : "Ask about events, programs, giving…"}
+                  className="min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink/40"
+                  aria-label="Your question for Nur"
+                  enterKeyHint="send"
+                />
+                {p.canListen && (
+                  <button
+                    type="button"
+                    onClick={p.onToggleListen}
+                    aria-label={p.listening ? "Stop listening" : "Ask with your voice"}
+                    className={cn(
+                      "grid h-9 w-9 place-items-center rounded-full transition",
+                      p.listening ? "bg-gold-400 text-ink ring-4 ring-gold-300/50" : "text-ink/60 hover:bg-black/5 hover:text-ink",
+                    )}
+                  >
+                    <Mic className="h-[18px] w-[18px]" />
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  aria-label="Send"
+                  disabled={!p.draft.trim()}
+                  className="grid h-9 w-9 place-items-center rounded-full bg-ink text-white transition disabled:opacity-30"
+                >
+                  <ArrowUp className="h-[18px] w-[18px]" />
+                </button>
+              </div>
+              <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
+                Nur answers from this site. For anything personal, email givingramadan@gmail.com
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function IconBtn({
+  label,
+  onClick,
+  children,
+  active,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-black/5 hover:text-ink",
+        active && "bg-gold-100 text-gold-700",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function NurBubble({
+  m,
+  last,
+  onChip,
+  onClose,
+}: {
+  m: ChatMessage;
+  last: boolean;
+  onChip: (q: string) => void;
+  onClose: () => void;
+}) {
+  const r = m.reply!;
+  const words = r.say.split(/\s+/);
+  const done = m.words >= words.length;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-[#F3EFE6] px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-ink">
+        <p>
+          {words.map((w, i) => (
+            <span key={i} className={cn("transition-opacity duration-200", i < m.words ? "opacity-100" : "opacity-0")}>
+              {w}{" "}
+            </span>
+          ))}
+        </p>
+        {done && r.more && r.more.length > 0 && (
+          <ul className="mt-2 animate-fade-in space-y-1.5 text-[0.9rem] text-ink/80">
+            {r.more.map((line, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-gold-500" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {done && r.actions && r.actions.length > 0 && (
+        <div className="flex animate-fade-in flex-wrap gap-1.5">
+          {r.actions.map((a) =>
+            a.external ? (
+              <a
+                key={a.label}
+                href={a.href}
+                target={a.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-900"
+              >
+                {a.label} ↗
+              </a>
+            ) : (
+              <Link
+                key={a.label}
+                href={a.href}
+                onClick={onClose}
+                className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-900"
+              >
+                {a.label} →
+              </Link>
+            ),
+          )}
+        </div>
+      )}
+      {done && last && r.chips && r.chips.length > 0 && (
+        <div className="flex animate-fade-in flex-wrap gap-1.5">
+          {r.chips.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => onChip(c)}
+              className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-ink ring-1 ring-black/10 transition hover:ring-black/30"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

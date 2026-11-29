@@ -1,7 +1,7 @@
 ---
 title: "Community Iftar: Breaking Fast Together"
 excerpt: "Over 500 community members gathered for our annual iftar dinner, celebrating the spirit of Ramadan through shared meals and fellowship."
-image: "/assets/years/2022.jpg"
+image: "/media/team-cheer.webp"
 category: "community"
 categoryLabel: "Community"
 author: "Ramadan Giving Team"

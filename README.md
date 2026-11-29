@@ -1,6 +1,14 @@
-# Ramadan Giving - Next.JS Website
+# Ramadan Giving · ramadangiving.ca
 
-A modern, performant website for Ramadan Giving organization built with Next.js 15, TypeScript, and static export for GitHub Pages deployment.
+For the community, by the community. The website of Ramadan Giving, a 100% volunteer-run movement across Ontario and in Cairo: Next.js (App Router, static export) on GitHub Pages, with Supabase and Stripe for card donations.
+
+## The 2027 site at a glance
+
+- **Private preview gate.** The whole site sits behind a password while `SITE_SEALED` is `true` in [`src/config/gate.ts`](src/config/gate.ts); search engines are told not to index it. The page stores only a salted SHA-256 hash, never the password. To open the site to everyone, set `SITE_SEALED = false` and push. To change the password, put the hash of `rg-gate-v1:` + the new password in `GATE_HASH` (`printf 'rg-gate-v1:NEW' | sha256sum`). It's a curtain, not a vault: GitHub Pages serves static files, so for real access control put the domain behind Cloudflare Access or similar.
+- **One source of facts.** Programs, the 2026 timeline, upcoming events, impact numbers, partners, giving tiers, links and FAQs all live in [`src/content/site.ts`](src/content/site.ts). Update an event or a number there and the pages and Nur both change.
+- **Nur.** The floating companion is EESI's Nur ([`src/lib/nur/`](src/lib/nur), ported from eesi.ai's memo pet) wearing an RG scarf and a crescent. She waits on the gate, offers a tour on a first visit, comments on the home page as you scroll, and answers questions in a chat (tap her or "Ask Nur"). Her answers come from [`src/components/nur/brain.ts`](src/components/nur/brain.ts), which reads `site.ts`; everything runs in the browser. Voice uses the browser's own speech synthesis and recognition, only when a visitor turns it on.
+- **Pages.** Home, `/2026` (year in review), `/programs`, `/events` (with add-to-calendar), `/gala`, `/about`, `/get-involved`, `/donate`, `/news`, `/faq`, `/contact`, `/zakat`, plus the donor dashboard and auth pages.
+- **Photos** live in `public/media/` as WebP in two sizes (`name.webp`, `name-sm.webp`); use them with `<Img src="/media/name" />`.
 
 ## Features
 

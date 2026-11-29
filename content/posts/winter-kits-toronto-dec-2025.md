@@ -1,7 +1,7 @@
 ---
 title: "Winter Kits in Downtown Toronto – December 27th"
 excerpt: "On December 27, Ramadan Giving volunteers distributed winter kits, sleeping bags, and hot sandwiches to individuals experiencing homelessness in downtown Toronto."
-image: "/assets/years/2025-cairo.jpg"
+image: "/media/night-crew.webp"
 category: "program"
 categoryLabel: "Programs"
 author: "Ramadan Giving Team"

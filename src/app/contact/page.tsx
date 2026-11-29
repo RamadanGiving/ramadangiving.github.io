@@ -1,199 +1,117 @@
 "use client";
 
-import { Mail, MapPin, Clock, ExternalLink, MessageCircle, HelpCircle, Instagram, Linkedin } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
-const faqs = [
-  {
-    category: "Donations",
-    questions: [
-      {
-        q: "Can I get a tax receipt for my donation?",
-        a: "No, Ramadan Giving does not provide tax receipts. 100% of donations go directly to funding programs and services."
-      },
-      {
-        q: "How will my donation be used?",
-        a: "Every donation directly supports programs that provide food, clothing, hygiene products, camp activities, and psychosocial support to underserved communities locally in the GTA and globally."
-      },
-      {
-        q: "Can I give in other ways besides money?",
-        a: "Yes! You can donate goods, services, or even storage space. In-kind contributions help us provide direct support to families and individuals in need. Contact us at givingramadan@gmail.com to discuss."
-      },
-      {
-        q: "Can I make a recurring donation?",
-        a: "Yes! You can set up monthly recurring donations to provide consistent support. This helps us plan and deliver programs more effectively throughout the year."
-      }
-    ]
-  },
-  {
-    category: "Volunteering",
-    questions: [
-      {
-        q: "Who can volunteer with Ramadan Giving?",
-        a: "Anyone passionate about making a difference—students, families, professionals, or groups—can volunteer with us."
-      },
-      {
-        q: "How can I volunteer?",
-        a: "Check our calendar on this website or follow us on social media for upcoming initiatives. You can also sign up as an event-based volunteer using our volunteer form on the Get Involved page."
-      },
-      {
-        q: "Are there remote volunteer opportunities?",
-        a: "Yes! You can help with social media, outreach, fundraising, or administrative tasks from anywhere."
-      }
-    ]
-  },
-  {
-    category: "Governance & Impact",
-    questions: [
-      {
-        q: "Do you only serve Muslim communities?",
-        a: "No. Despite the name Ramadan Giving, we serve all communities and faiths. Our mission is to support anyone in need, regardless of religion, background, or identity."
-      },
-      {
-        q: "Who runs Ramadan Giving?",
-        a: "Ramadan Giving was founded by Nora Abdalaal and is guided by a dedicated group of directors. It operates under Bridging Borders, a government-registered non-profit organization."
-      },
-      {
-        q: "How can I learn more about your programs and impact?",
-        a: "Visit our Programs & Impact page or follow us on social media for updates, stories, and ways to get involved."
-      }
-    ]
-  }
-];
-
-const socialLinks = [
-  { name: "Instagram", url: "https://www.instagram.com/ramadan.giving?igsh=MXJqZjJnNWRqNzY3eg==", icon: Instagram },
-  { name: "LinkedIn", url: "https://www.linkedin.com/company/ramadan-giving", icon: Linkedin },
-];
+import Link from "next/link";
+import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
+import { CONTACT } from "@/content/site";
+import { useNur } from "@/components/nur/NurRoot";
+import { NurFace } from "@/components/nur/NurFace";
+import { Img, Reveal, SectionHead } from "@/components/site/primitives";
+import { Khatam, Sparkle } from "@/components/site/ornaments";
+import { Community, Inboxes } from "@/components/contact/ContactCards";
+import { MessageComposer } from "@/components/contact/MessageComposer";
 
 export default function Contact() {
+  const { openChat } = useNur();
+
   return (
-    <div className="space-y-10 max-w-4xl mx-auto px-4">
-      {/* Header */}
-      <section className="text-center space-y-4 pt-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground">Contact & FAQ</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Have questions? Find answers below or reach out to us directly.
-        </p>
-      </section>
+    <>
+      {/* ── hero ─────────────────────────────────────────────────────────── */}
+      <section className="paper relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.06]" />
+        <Khatam className="absolute -right-40 -top-24 -z-10 h-[520px] w-[520px] text-brand-700/[0.05]" />
 
-      {/* Contact Info */}
-      <section className="grid md:grid-cols-2 gap-4">
-        <Card className="border-border/50">
-          <CardContent className="p-6 space-y-4">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-primary" />
-              Get in Touch
-            </h2>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Mail className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium text-foreground">givingramadan@gmail.com</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Response Time</p>
-                  <p className="font-medium text-foreground">Within 48 hours</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/50">
-          <CardContent className="p-6 space-y-4">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <ExternalLink className="w-5 h-5 text-gold" />
-              Follow Us
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Stay connected with our latest updates, events, and impact stories.
+        <div className="container grid items-center gap-16 pb-20 pt-36 sm:pt-44 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+          <div className="lg:col-span-6">
+            <p className="eyebrow flex animate-fade-in items-center gap-2 text-brand-700">
+              <span className="h-px w-6 bg-brand-700/40" />
+              Contact
             </p>
-            <div className="flex flex-wrap gap-3">
-              {socialLinks.map((link) => (
-                <Button
-                  key={link.name}
-                  variant="outline"
-                  className="rounded-xl gap-2"
-                  onClick={() => window.open(link.url, "_blank")}
-                >
-                  <link.icon className="w-5 h-5" />
-                  {link.name}
-                </Button>
-              ))}
-            </div>
-            <div className="pt-2">
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
-                Serving communities across Canada & internationally
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-primary" />
-          Frequently Asked Questions
-        </h2>
-
-        {faqs.map((category) => (
-          <Card key={category.category} className="border-border/50">
-            <CardContent className="p-4">
-              <h3 className="font-semibold text-gold mb-3">{category.category}</h3>
-              <Accordion type="single" collapsible className="w-full">
-                {category.questions.map((item, idx) => (
-                  <AccordionItem key={idx} value={`${category.category}-${idx}`} className="border-b-0">
-                    <AccordionTrigger className="text-left text-foreground hover:no-underline py-3">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground pb-4">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
-
-      {/* Contact Form CTA */}
-      <section>
-        <Card className="border-border/50 bg-gradient-to-br from-primary/5 to-accent/5">
-          <CardContent className="p-6 text-center space-y-4">
-            <Mail className="w-12 h-12 text-primary mx-auto" />
-            <h3 className="text-lg font-bold text-foreground">Still Have Questions?</h3>
-            <p className="text-muted-foreground">
-              Can't find what you're looking for? Send us an email and we'll get back to you within 48 hours.
+            <h1 className="display-xl mt-6 animate-fade-in text-ink [animation-delay:80ms] [animation-fill-mode:both]">
+              Say <span className="serif-accent pr-2 text-[1.08em] text-brand-700">hello.</span>
+            </h1>
+            <p className="lede mt-7 max-w-[32rem] animate-fade-in text-muted-foreground [animation-delay:280ms] [animation-fill-mode:both]">
+              Questions, partnerships, in-kind gifts or a kind word: write to us, and we&apos;ll get back to you within 48 hours.
             </p>
-            <Button 
-              className="rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground"
-              onClick={() => window.location.href = "mailto:givingramadan@gmail.com"}
-            >
-              <Mail className="w-4 h-4 mr-2" />
-              Email Us
-            </Button>
-          </CardContent>
-        </Card>
+            <div className="mt-9 flex animate-fade-in flex-wrap items-center gap-3 [animation-delay:380ms] [animation-fill-mode:both]">
+              <a href={`mailto:${CONTACT.general}`} className="btn-ink px-6">
+                <Mail className="h-4 w-4" /> {CONTACT.general}
+              </a>
+              <button
+                type="button"
+                onClick={() => openChat()}
+                className="group flex items-center gap-2 rounded-full py-2 pl-1 pr-3 text-[0.95rem] font-medium text-ink/75 transition hover:text-ink"
+              >
+                <NurFace uid="contact" className="h-9 w-9 transition group-hover:-translate-y-0.5" />
+                Or ask Nur
+              </button>
+            </div>
+          </div>
+
+          <div className="relative lg:col-span-6">
+            <div className="relative aspect-[16/11] overflow-hidden rounded-[32px] bg-brand-900 shadow-lift ring-1 ring-black/5">
+              <Img
+                src="/media/team-wave"
+                alt="The Ramadan Giving team in navy hoodies, waving outdoors"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+            </div>
+            <div className="glass absolute -bottom-7 left-5 flex animate-float items-center gap-3 rounded-2xl px-4 py-3 sm:left-8">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                <Clock className="h-[18px] w-[18px]" />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[12px] text-muted-foreground">We reply</span>
+                <span className="block font-display text-lg font-semibold tracking-tight text-ink">within 48 hours</span>
+              </span>
+            </div>
+            <div className="glass absolute -top-5 right-5 hidden animate-float items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-ink/80 [animation-delay:2s] sm:flex">
+              <MapPin className="h-4 w-4 text-brand-700" /> Ontario and Cairo
+            </div>
+            <Sparkle className="absolute -left-4 top-8 h-5 w-5 animate-twinkle text-gold-500" />
+          </div>
+        </div>
       </section>
-    </div>
+
+      <Inboxes />
+      <Community />
+
+      {/* ── write to us ──────────────────────────────────────────────────── */}
+      <section id="write" className="bg-white py-24 sm:py-32">
+        <div className="container grid gap-12 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <SectionHead
+              eyebrow="Send a note"
+              title={
+                <>
+                  Send us a <span className="serif-accent text-brand-700">note.</span>
+                </>
+              }
+              lede="Pick a topic and write your message. We'll open it in your email app, addressed to the right inbox."
+            />
+            <Reveal delay={120} className="mt-10">
+              <Link
+                href="/faq"
+                className="group flex items-center justify-between gap-6 rounded-[24px] bg-paper p-6 ring-1 ring-black/5 transition hover:ring-black/15"
+              >
+                <span>
+                  <span className="eyebrow block text-[0.64rem] text-brand-700">Quick answers</span>
+                  <span className="mt-2 block font-display text-[1.2rem] font-semibold tracking-tight text-ink">
+                    Tax receipts, volunteering, who we serve
+                  </span>
+                </span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-black/10 transition group-hover:bg-ink group-hover:text-white">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            </Reveal>
+          </div>
+          <Reveal delay={80} className="lg:col-span-7">
+            <MessageComposer />
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,367 +1,281 @@
 "use client";
 
-import Image from "next/image";
-import { Heart, Users, Building2, TrendingUp, Droplets, BookOpen, Sparkles, ArrowRight, Clock, MapPin, FileText } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CampaignImage } from "@/components/campaigns/CampaignImage";
-
-const GALA_IMAGE = "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=800&q=80";
-const GALA_GOAL = 25_000;
-const GALA_DATE = "Sunday, March 8, 2026";
-const GALA_TIME = "4:00 PM – 9:00 PM";
-const GALA_LOCATION = "Verdi Convention Centre, Mississauga";
+import { CAMPAIGNS, MOMENTS_2026, PROGRAMS, type ProgramId } from "@/content/site";
+import { ArchPhoto, Img, Reveal, SectionHead } from "@/components/site/primitives";
+import { ArchLine, Crescent, Starfield } from "@/components/site/ornaments";
+import { cn } from "@/lib/utils";
 
 interface Campaign {
   id: string;
   title: string;
   description: string | null;
-  category: string;
   image_url: string | null;
   goal_amount: number;
   raised_amount: number;
-  is_zakat_eligible: boolean;
   external_url?: string | null;
   campaign_type?: string | null;
   platform?: string | null;
 }
 
-const programs = [
-  {
-    emoji: "🍲",
-    title: "Supporting the Unhoused",
-    who: "Individuals experiencing homelessness in the GTA",
-    what: "Winter kits, hygiene kits, hot meals, lunch bags, and essential items",
-    impact: "2,449+ hot meals & lunch bags served",
-    color: "from-primary/10 to-transparent",
-  },
-  {
-    emoji: "📦",
-    title: "Food Packs for Families",
-    who: "Families in need across the GTA",
-    what: "Grocery packs with essentials for underprivileged families",
-    impact: "2,104+ food packs delivered",
-    color: "from-gold/10 to-transparent",
-  },
-  {
-    emoji: "🎨",
-    title: "Empowering Refugee & Vulnerable Children",
-    who: "Gazan, Syrian, and Afghan refugee children in the GTA",
-    what: "Free, fun camp days, gift bags, toys, clothing, and educational resources",
-    impact: "335+ children supported · 350+ gift & clothing bags delivered",
-    color: "from-accent/10 to-transparent",
-  },
-  {
-    emoji: "🤝",
-    title: "Community Building & Engagement",
-    who: "Local communities and refugee families",
-    what: "Halaqas, community potlucks, fundraising events, awareness campaigns",
-    impact: "18 community events hosted · $517,000+ raised for relief initiatives",
-    color: "from-primary/10 to-transparent",
-  },
-  {
-    emoji: "🌍",
-    title: "International Relief & Support",
-    who: "Orphans and families in places like Cairo, Egypt",
-    what: "Camp days, meals, toys, gift bags, and emergency aid for vulnerable children abroad",
-    impact: "161+ orphans supported · 530+ meals served · 260+ toys & gift bags delivered",
-    color: "from-gold/10 to-transparent",
-  },
-];
+/** What each program has done, from the team's yearly figures and RG 2025 Wrapped. */
+const RECORD: Record<ProgramId, { value: string; label: string }[]> = {
+  unhoused: [
+    { value: "2,449+", label: "hot meals and lunch bags, 2021–2024" },
+    { value: "2,115+", label: "lunch boxes in 2025" },
+    { value: "500+", label: "winter kits in 2025" },
+  ],
+  families: [
+    { value: "2,104+", label: "food packs, 2021–2024" },
+    { value: "830", label: "food packages in 2025, GTA and Egypt" },
+    { value: "330", label: "meat packs in Egypt, 2025" },
+  ],
+  children: [
+    { value: "335+", label: "children supported in the GTA" },
+    { value: "161+", label: "orphans supported abroad" },
+    { value: "174", label: "campers in 2025, GTA and Cairo" },
+  ],
+  wellness: [
+    { value: "Feb 16", label: "our first A Moment For You, 2026" },
+    { value: "Jun 6", label: "blood drive with Canadian Blood Services" },
+    { value: "Jan 3", label: "Family Fun Day, 2027" },
+  ],
+  community: [
+    { value: "18", label: "community events hosted" },
+    { value: "5", label: "halaqas in Ramadan 2025" },
+    { value: "80+", label: "team members today" },
+  ],
+};
 
-export default function Programs() {
-  const router = useRouter();
+const PHOTOS: Record<ProgramId, [string, string]> = {
+  unhoused: ["/media/lunch-assembly", "/media/green-bags-joy"],
+  families: ["/media/grocery-packing", "/media/cairo-team"],
+  children: ["/media/camp-shoulders", "/media/camp-cairo-hug"],
+  wellness: ["/media/volunteer-smile", "/media/volunteers-duo"],
+  community: ["/media/team-cheer", "/media/hoodies-indoor"],
+};
 
-  const { data: campaigns, isLoading } = useQuery({
+export default function ProgramsPage() {
+  const { data: campaigns, isLoading, isError } = useQuery({
     queryKey: ["campaigns"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("campaigns")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data as Campaign[];
     },
+    retry: false,
   });
 
-  const handleDonateClick = (e: React.MouseEvent, campaignId: string) => {
-    e.stopPropagation();
-    router.push(`/campaign/${campaignId}`);
-  };
-
-  const handleCardClick = (campaignId: string) => {
-    router.push(`/campaign/${campaignId}`);
-  };
-
   return (
-    <div className="space-y-10 max-w-5xl mx-auto px-4">
-      {/* Header */}
-      <section className="text-center space-y-4 pt-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground">Programs & Impact</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Making a difference locally and globally through hands-on initiatives that provide essential resources, connection, and dignity.
-        </p>
-      </section>
-
-      {/* Impact at a Glance */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-gold" />
-          Impact at a Glance
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {[
-            { value: "2,449+", label: "Hot Meals & Lunch Bags" },
-            { value: "2,104+", label: "Food Packs Delivered" },
-            { value: "335+", label: "Children Supported" },
-            { value: "18", label: "Community Events" },
-            { value: "$517,000+", label: "Raised for Relief" },
-            { value: "161+", label: "Orphans Supported Internationally" },
-          ].map((stat) => (
-            <Card key={stat.label} className="border-border/50">
-              <CardContent className="p-4 text-center">
-                <p className="text-xl md:text-2xl font-bold text-gold">{stat.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured: RG Gala Fundraiser */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-gold" />
-          Featured Campaign
-        </h2>
-        <Card
-          className="border-2 border-gold/40 overflow-hidden shadow-xl shadow-gold/10 bg-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:border-gold/60"
-          onClick={() => router.push("/gala")}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-            <div className="relative min-h-[200px] md:min-h-[280px] w-full">
-              <Image
-                src={GALA_IMAGE}
-                alt="RG Gala Fundraiser – Ramadan Giving Fundraising Iftaar"
-                fill
-                className="object-cover object-center"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
-            <CardContent className="p-6 md:p-8 flex flex-col justify-center">
-              <Badge className="w-fit mb-2 bg-gold/20 text-gold border-gold/40">Gala · LaunchGood</Badge>
-              <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2">RG Gala Fundraiser</h3>
-              <p className="text-sm text-muted-foreground mb-3">Ramadan Giving Fundraising Iftaar · {GALA_DATE}</p>
-              <ul className="space-y-1.5 text-sm text-muted-foreground mb-4">
-                <li className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-gold shrink-0" />
-                  {GALA_TIME}
-                </li>
-                <li className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-gold shrink-0" />
-                  {GALA_LOCATION}
-                </li>
-              </ul>
-              <div className="flex items-baseline gap-2 mb-4">
-                <span className="text-sm font-medium text-muted-foreground">Goal:</span>
-                <span className="text-lg font-bold text-foreground">${GALA_GOAL.toLocaleString()}</span>
-              </div>
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push("/gala");
-                }}
-                className="w-full sm:w-auto rounded-xl bg-gold hover:bg-gold/90 text-gold-foreground font-semibold"
-              >
-                View campaign & donate
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </CardContent>
+    <>
+      {/* hero */}
+      <section data-nav="dark" className="night relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.12]" />
+        <Starfield count={90} seed={14} className="-z-10" />
+        <Crescent className="absolute -left-24 top-28 -z-10 h-64 w-64 -rotate-12 opacity-40" />
+        <div className="container grid items-end gap-12 pb-20 pt-36 sm:pt-44 lg:grid-cols-12 lg:pb-28">
+          <div className="lg:col-span-7">
+            <p className="eyebrow animate-fade-in text-gold-300">Programs</p>
+            <h1 className="display-xl mt-6 animate-fade-in text-white [animation-delay:100ms] [animation-fill-mode:both]">
+              Five ways we <span className="serif-accent gold-text">show up.</span>
+            </h1>
+            <p className="lede mt-7 max-w-xl animate-fade-in text-white/70 [animation-delay:200ms] [animation-fill-mode:both]">
+              Food, warmth, joy, care and connection: hands-on programs that bring essentials and dignity to people who need them,
+              locally and abroad, all year.
+            </p>
+            <nav aria-label="Programs" className="mt-10 flex animate-fade-in flex-wrap gap-2 [animation-delay:300ms] [animation-fill-mode:both]">
+              {PROGRAMS.map((p, i) => (
+                <a key={p.id} href={`#${p.id}`} className="chip-light px-4 py-2 text-[13px] transition hover:bg-white/15">
+                  <span className="font-mono text-[11px] text-gold-300">0{i + 1}</span> {p.name}
+                </a>
+              ))}
+            </nav>
           </div>
-        </Card>
-      </section>
-
-      {/* Active Campaigns */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Heart className="w-5 h-5 text-primary" />
-          Active Campaigns
-        </h2>
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
+          <div className="hidden grid-cols-3 items-end gap-3 lg:col-span-5 lg:grid">
+            {["/media/camp-facepaint", "/media/lunch-assembly-2", "/media/camp-cairo-boy"].map((src, i) => (
+              <div key={src} className={cn("relative", i === 1 ? "-translate-y-6" : "translate-y-2")}>
+                <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
+                <ArchPhoto src={src} alt="" className="aspect-[5/7]" sizes="15vw" priority />
+              </div>
             ))}
           </div>
-        ) : campaigns && campaigns.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {campaigns.map((campaign) => {
-              const isExternal = campaign.campaign_type === 'external';
-              const progress = campaign.goal_amount > 0
-                ? (Number(campaign.raised_amount) / Number(campaign.goal_amount)) * 100
-                : 0;
-
-              return (
-                <Card
-                  key={campaign.id}
-                  className="border-border/50 card-hover cursor-pointer overflow-hidden"
-                  onClick={() => handleCardClick(campaign.id)}
-                >
-                  <CampaignImage
-                    imageUrl={campaign.image_url}
-                    externalUrl={campaign.external_url}
-                    isExternal={isExternal}
-                    className="h-32"
-                  />
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-foreground line-clamp-2">{campaign.title}</h3>
-                      <div className="flex gap-1 flex-shrink-0">
-                        {isExternal && campaign.platform && (
-                          <Badge variant="outline" className="text-xs">
-                            {campaign.platform === 'gofundme' ? 'GoFundMe' : 'LaunchGood'}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    {campaign.goal_amount > 0 && (
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="font-semibold text-foreground">
-                            ${Number(campaign.raised_amount).toLocaleString()}
-                          </span>
-                          <span className="text-muted-foreground">
-                            of ${Number(campaign.goal_amount).toLocaleString()}
-                          </span>
-                        </div>
-                        <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                          <div
-                            className="h-full progress-gold rounded-full"
-                            style={{ width: `${Math.min(progress, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                    <Button
-                      onClick={(e) => handleDonateClick(e, campaign.id)}
-                      className="w-full rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground"
-                    >
-                      {isExternal ? 'View Campaign' : 'Donate'}
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        ) : (
-          <Card className="border-border/50">
-            <CardContent className="p-8 text-center">
-              <Sparkles className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-              <p className="text-muted-foreground">No active campaigns at the moment.</p>
-            </CardContent>
-          </Card>
-        )}
-      </section>
-
-      {/* Our Programs */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Heart className="w-5 h-5 text-primary" />
-          Our Programs
-        </h2>
-        <div className="space-y-4">
-          {programs.map((program) => (
-            <Card key={program.title} className={`border-border/50 bg-gradient-to-r ${program.color}`}>
-              <CardContent className="p-5 space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl">{program.emoji}</span>
-                  <h3 className="font-bold text-foreground text-lg">{program.title}</h3>
-                </div>
-                <div className="grid md:grid-cols-3 gap-3 text-sm">
-                  <div>
-                    <p className="font-semibold text-foreground mb-1">Who We Serve</p>
-                    <p className="text-muted-foreground">{program.who}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground mb-1">What We Do</p>
-                    <p className="text-muted-foreground">{program.what}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground mb-1">Impact</p>
-                    <p className="text-gold font-medium">{program.impact}</p>
-                  </div>
-                </div>
-                <div className="flex gap-2 pt-1">
-                  <Button
-                    size="sm"
-                    className="rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs h-8"
-                    onClick={() => router.push("/programs")}
-                  >
-                    <Heart className="w-3 h-3 mr-1" />
-                    Donate
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-xl text-xs h-8"
-                    onClick={() => router.push("/get-involved")}
-                  >
-                    <Users className="w-3 h-3 mr-1" />
-                    Volunteer
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
       </section>
 
-      {/* Annual Impact Reports */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <FileText className="w-5 h-5 text-primary" />
-          Annual Impact Reports
-        </h2>
-        <Card className="border-border/50 border-dashed">
-          <CardContent className="p-8 text-center space-y-3">
-            <FileText className="w-10 h-10 text-muted-foreground/40 mx-auto" />
-            <p className="font-semibold text-foreground">Our First Annual Report Is Coming</p>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              We are preparing our first annual impact report for 2025. It will be available here once published. Stay tuned!
-            </p>
-          </CardContent>
-        </Card>
-      </section>
+      {/* each program */}
+      {PROGRAMS.map((p, i) => {
+        const moments = MOMENTS_2026.filter((m) => m.program === p.id).slice(-3).reverse();
+        const flip = i % 2 === 1;
+        return (
+          <section key={p.id} id={p.id} className={cn("relative py-28 sm:py-36", i % 2 ? "paper" : "bg-white")}>
+            <div className="container grid gap-12 lg:grid-cols-12 lg:gap-16">
+              <Reveal className={cn("lg:col-span-5", flip && "lg:order-2")}>
+                <div className="relative mx-auto max-w-[460px]">
+                  <ArchPhoto src={PHOTOS[p.id][0]} alt={p.name} className="aspect-[5/6.4]" sizes="(max-width: 1024px) 90vw, 36vw" />
+                  <div className={cn("absolute -bottom-8 w-[44%] overflow-hidden rounded-3xl shadow-lift ring-4 ring-white", flip ? "-left-6" : "-right-6")}>
+                    <Img src={PHOTOS[p.id][1]} alt="" sizes="200px" className="aspect-square" />
+                  </div>
+                </div>
+              </Reveal>
+              <div className={cn("lg:col-span-7", flip && "lg:order-1")}>
+                <Reveal>
+                  <p className="eyebrow text-brand-700">
+                    0{i + 1} · {p.kicker}
+                  </p>
+                  <h2 className="display-md mt-5 text-ink">{p.name}</h2>
+                  <p className="serif-accent mt-4 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-snug text-brand-700">{p.line}</p>
+                  <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-ink/75">{p.body}</p>
+                </Reveal>
 
-      {/* Partners & Sponsors */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Building2 className="w-5 h-5 text-primary" />
-          Our Partners & Collaborators
-        </h2>
-        <Card className="border-border/50">
-          <CardContent className="p-6 space-y-3">
-            <p className="text-muted-foreground text-sm">
-              We are proud to work alongside community organizations, local businesses, and institutions committed to creating change. Our partners section is growing — check back soon for featured partner spotlights.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Interested in partnering with us?{" "}
-              <button
-                className="text-primary underline"
-                onClick={() => router.push("/get-involved")}
-              >
-                Learn how to collaborate
-              </button>
-            </p>
-          </CardContent>
-        </Card>
-      </section>
+                <Reveal delay={80} className="mt-8 grid gap-px overflow-hidden rounded-3xl bg-black/[0.07] ring-1 ring-black/[0.07] sm:grid-cols-3">
+                  {RECORD[p.id].map((r) => (
+                    <div key={r.label} className="bg-white p-5">
+                      <p className="font-display text-[1.9rem] font-semibold leading-none tracking-tight text-ink">{r.value}</p>
+                      <p className="mt-2 text-[13px] leading-snug text-muted-foreground">{r.label}</p>
+                    </div>
+                  ))}
+                </Reveal>
 
-    </div>
+                <Reveal delay={120} className="mt-8 grid gap-6 md:grid-cols-2">
+                  <div>
+                    <p className="eyebrow text-[0.66rem] text-muted-foreground">Who we serve</p>
+                    <p className="mt-2 text-[0.98rem] text-ink">{p.who}</p>
+                    <p className="eyebrow mt-6 text-[0.66rem] text-muted-foreground">What it includes</p>
+                    <ul className="mt-3 space-y-2">
+                      {p.includes.map((x) => (
+                        <li key={x} className="flex items-start gap-2 text-[0.95rem] text-ink/80">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" /> {x}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="flex flex-col justify-between gap-5 rounded-3xl bg-ink p-6 text-white">
+                    <div>
+                      <p className="eyebrow text-[0.66rem] text-gold-300">Give</p>
+                      {p.give.amount ? (
+                        <p className="mt-3 text-[1rem] leading-snug text-white/85">
+                          <span className="font-display text-4xl font-semibold tracking-tight text-white">${p.give.amount}</span>{" "}
+                          {p.give.what}
+                        </p>
+                      ) : (
+                        <p className="mt-3 text-[1rem] leading-snug text-white/85">{p.give.what}</p>
+                      )}
+                      {p.give.email && <p className="mt-3 text-[13px] text-white/55">E-transfer: {p.give.email}</p>}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {p.give.url ? (
+                        <a href={p.give.url} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm">
+                          Give now <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        <Link href="/donate" className="btn-gold btn-sm">
+                          Give now <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      )}
+                      <Link href="/get-involved" className="btn-ghost-light btn-sm">
+                        Volunteer
+                      </Link>
+                    </div>
+                  </div>
+                </Reveal>
+
+                {moments.length > 0 && (
+                  <Reveal delay={160} className="mt-10">
+                    <p className="eyebrow text-[0.66rem] text-muted-foreground">In 2026</p>
+                    <ul className="mt-3 divide-y divide-black/[0.07] border-y border-black/[0.07]">
+                      {moments.map((m) => (
+                        <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
+                          <span className="font-medium text-ink">{m.title}</span>
+                          <span className="text-[13px] text-muted-foreground">
+                            {m.when ?? new Date(`${m.date}T12:00:00`).toLocaleDateString("en-CA", { month: "long", day: "numeric" })} ·{" "}
+                            {m.place.split(",")[0]}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* active campaigns */}
+      <section id="campaigns" data-nav="dark" className="night relative overflow-hidden py-28 sm:py-36">
+        <Starfield count={60} seed={8} className="opacity-60" />
+        <div className="container relative">
+          <SectionHead
+            dark
+            eyebrow="Active campaigns"
+            title={
+              <>
+                Give to a <span className="serif-accent gold-text">campaign.</span>
+              </>
+            }
+            lede="Every campaign funds the programs above. Choose the one closest to your heart."
+          />
+          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {isLoading &&
+              [0, 1, 2].map((i) => <div key={i} className="h-[360px] animate-pulse rounded-[28px] bg-white/[0.06]" />)}
+            {!isLoading && campaigns && campaigns.length > 0
+              ? campaigns.map((c, i) => {
+                  const external = c.campaign_type === "external";
+                  const progress = c.goal_amount > 0 ? (Number(c.raised_amount) / Number(c.goal_amount)) * 100 : 0;
+                  return (
+                    <Reveal key={c.id} delay={(i % 3) * 90}>
+                      <Link href={`/campaign/${c.id}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-lift">
+                        <CampaignImage imageUrl={c.image_url} externalUrl={c.external_url} isExternal={external} className="h-48" />
+                        <div className="flex flex-1 flex-col p-6">
+                          {external && c.platform && (
+                            <span className="chip w-fit text-ink/70">{c.platform === "gofundme" ? "GoFundMe" : "LaunchGood"}</span>
+                          )}
+                          <h3 className="display mt-3 text-[1.45rem] leading-[1.08]">{c.title}</h3>
+                          {c.goal_amount > 0 && (
+                            <div className="mt-auto pt-6">
+                              <div className="flex justify-between text-sm">
+                                <span className="font-semibold">${Number(c.raised_amount).toLocaleString("en-CA")}</span>
+                                <span className="text-muted-foreground">of ${Number(c.goal_amount).toLocaleString("en-CA")}</span>
+                              </div>
+                              <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/[0.06]">
+                                <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-gold-400" style={{ width: `${Math.min(progress, 100)}%` }} />
+                              </div>
+                            </div>
+                          )}
+                          <span className="mt-5 flex items-center gap-1.5 text-sm font-medium text-brand-700">
+                            {external ? "View campaign" : "Donate"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                          </span>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  );
+                })
+              : !isLoading &&
+                (isError || !campaigns || campaigns.length === 0) &&
+                CAMPAIGNS.map((c, i) => (
+                  <Reveal key={c.href} delay={i * 90}>
+                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-lift">
+                      <div className="aspect-[16/10] overflow-hidden">
+                        <Img src={c.image} alt="" sizes="(max-width: 768px) 100vw, 33vw" className="transition duration-700 group-hover:scale-105" />
+                      </div>
+                      <div className="flex flex-1 flex-col p-6">
+                        <span className="chip w-fit text-ink/70">LaunchGood</span>
+                        <h3 className="display mt-3 text-[1.45rem] leading-[1.08]">{c.title}</h3>
+                        <p className="mt-2 text-[0.95rem] text-muted-foreground">{c.line}</p>
+                        <span className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-medium text-brand-700">
+                          Give on LaunchGood <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                      </div>
+                    </a>
+                  </Reveal>
+                ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

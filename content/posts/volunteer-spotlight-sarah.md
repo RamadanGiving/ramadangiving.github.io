@@ -1,7 +1,7 @@
 ---
 title: "Volunteer Spotlight: Sarah's Journey from Volunteer to Team Lead"
 excerpt: "After three years with Ramadan Giving, Sarah shares her transformative experience and how volunteering changed her life."
-image: "/assets/years/2023.jpg"
+image: "/media/volunteers-duo.webp"
 category: "volunteer"
 categoryLabel: "Volunteer Stories"
 author: "Sarah Ahmed"
