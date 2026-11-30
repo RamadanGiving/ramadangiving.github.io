@@ -695,12 +695,6 @@ export function think(question: string): NurReply {
   };
 }
 
-export const GREETING: NurReply = {
-  intent: "hello",
-  say: "Assalamu alaikum! I'm Nur. Ask me anything about Ramadan Giving: our programs, any year since 2021, events, volunteering or giving.",
-  chips: ["Give me a tour", "Our highlights", "What's coming up?", "How can I volunteer?"],
-  mood: "happy",
-};
 
 /** The line Nur says when a visitor reaches each part of the home page (once a visit). */
 export const ASIDES: Record<string, string> = {

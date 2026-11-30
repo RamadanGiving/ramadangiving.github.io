@@ -219,6 +219,39 @@ export class NurText {
     });
   }
 
+  /** Nur says hello when the chat opens, in her own words (not added as a visitor message). */
+  async greet(onDelta: (soFar: string) => void): Promise<string> {
+    if (this.turn) return "";
+    if (this.idle) clearTimeout(this.idle);
+    await this.ensure();
+    const ws = this.ws;
+    if (!ws || ws.readyState !== WebSocket.OPEN) throw new Error("Nur could not connect");
+    return new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => this.fail(new Error("Nur took too long")), 15_000);
+      this.turn = { text: "", onDelta, resolve, reject, timer };
+      ws.send(
+        JSON.stringify({
+          type: "response.create",
+          response: {
+            output_modalities: ["text"],
+            input: [
+              {
+                type: "message",
+                role: "user",
+                content: [
+                  {
+                    type: "input_text",
+                    text: "(The visitor just opened the chat on the Ramadan Giving website. Greet them warmly as Nur in one or two short sentences, in English, and invite them to ask about our programs, events, volunteering or giving. Plain text, no links.)",
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      );
+    });
+  }
+
   close() {
     if (this.idle) clearTimeout(this.idle);
     this.fail(new Error("closed"));

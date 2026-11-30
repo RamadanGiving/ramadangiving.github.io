@@ -8,8 +8,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ASIDES, GREETING, TOUR, think, type NurReply } from "./brain";
-import { canListen, canSpeak, listen, speak, stopSpeaking, warmVoices } from "./voice";
+import { ASIDES, TOUR, think, type NurReply } from "./brain";
 import { NurChat, type ChatMessage, type LiveView } from "./NurChat";
 import { NurText, canTalkLive, eesiConfigured, primeAudio, startLive, type LiveCall } from "./eesi";
 
@@ -94,8 +93,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const [hidden, setHiddenState] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(false);
-  const [listening, setListening] = useState(false);
   const [draft, setDraft] = useState("");
   const [live, setLive] = useState<LiveView>(LIVE_OFF);
   const liveRef = useRef<LiveCall | null>(null);
@@ -106,13 +103,9 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const chatOpenRef = useRef(false);
   const touringRef = useRef(false);
   const offeringRef = useRef(false);
-  const voiceRef = useRef(false);
-  const stopVoiceRef = useRef<() => void>(() => {});
-  const stopListenRef = useRef<() => void>(() => {});
   const gateRef = useRef(true);
   const greetedRef = useRef(false);
   chatOpenRef.current = chatOpen;
-  voiceRef.current = voiceOn;
   gateRef.current = gate;
 
   // ── her mouth: bounce with each word she says ────────────────────────────
@@ -153,7 +146,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       });
       petRef.current = pet;
       setHiddenState(!pet.enabled);
-      warmVoices();
       setReady(true);
     })();
     return () => {
@@ -172,32 +164,16 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       const total = r.say.split(/\s+/).length;
       const reveal = (count: number) =>
         setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, words: Math.max(x.words, count) } : x)));
-      if (voiceRef.current && canSpeak()) {
-        stopVoiceRef.current();
-        stopVoiceRef.current = speak(
-          r.say,
-          (i) => {
-            reveal(i + 1);
-            pet?.speak(0.55 + Math.random() * 0.4);
-            setTimeout(() => pet?.speak(0.15), 110);
-          },
-          () => {
-            reveal(total);
-            pet?.speak(0);
-          },
-        );
-      } else {
-        let i = 0;
-        const t = setInterval(() => {
-          i += 1;
-          reveal(i);
-          pet?.speak(i % 2 ? 0.6 : 0.2);
-          if (i >= total) {
-            clearInterval(t);
-            pet?.speak(0);
-          }
-        }, 55);
-      }
+      let i = 0;
+      const t = setInterval(() => {
+        i += 1;
+        reveal(i);
+        pet?.speak(i % 2 ? 0.6 : 0.2);
+        if (i >= total) {
+          clearInterval(t);
+          pet?.speak(0);
+        }
+      }, 55);
     },
     [],
   );
@@ -219,23 +195,24 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       }
 
       const local = think(q);
-      const useLocal = () => {
+      if (local.tour) {
+        startTourRef.current();
+        return;
+      }
+      // Without an EESI key (a local copy of the site), the built-in answers stand in.
+      if (!eesiConfigured()) {
         setTyping(true);
         setTimeout(
           () => {
             setTyping(false);
             reply(local);
-            if (local.tour) setTimeout(() => startTourRef.current(), 900);
           },
           380 + Math.min(700, q.length * 12),
         );
-      };
-      if (local.tour || !eesiConfigured() || Date.now() < eesiDownUntil.current) {
-        useLocal();
         return;
       }
 
-      // Nur on EESI: the answer streams in; the local brain adds its buttons.
+      // Nur answers through EESI; the site only adds its buttons under her words.
       setTyping(true);
       const id = nextId();
       let shown = false;
@@ -260,26 +237,34 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           const confident = local.intent !== "fallback";
           const final: NurReply = {
             intent: "eesi",
-            say: tidy(full) || local.say,
+            say: tidy(full),
             actions: confident ? local.actions : undefined,
             chips: confident ? local.chips : ["What's coming up?", "How can I volunteer?", "How do I donate?"],
             mood: local.mood,
           };
+          if (!final.say) throw new Error("empty");
           setMessages((m) =>
             shown ? m.map((x) => (x.id === id ? { ...x, reply: final, streaming: false } : x)) : [...m, { id, from: "nur", reply: final, words: 1e6 }],
           );
           if (final.mood === "happy") pet?.hop();
-          if (voiceRef.current && canSpeak()) {
-            stopVoiceRef.current();
-            stopVoiceRef.current = speak(final.say, () => pet?.speak(0.5 + Math.random() * 0.4), () => pet?.speak(0));
-          }
         })
         .catch(() => {
-          // EESI unreachable: answer from the local brain and try EESI again in a minute.
-          eesiDownUntil.current = Date.now() + 60_000;
           setTyping(false);
           pet?.speak(0);
-          if (!shown) reply(local);
+          if (shown) return;
+          setMessages((m) => [
+            ...m,
+            {
+              id,
+              from: "nur",
+              reply: {
+                intent: "offline",
+                say: "Sorry, I couldn't connect just now. Please try again in a moment, or write to the team at givingramadan@gmail.com.",
+                chips: [q],
+              },
+              words: 1e6,
+            },
+          ]);
         });
     },
     [reply],
@@ -296,9 +281,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     if (liveRef.current || startingRef.current) return;
     startingRef.current = true;
     primeAudio(); // inside the tap, so audio may start
-    stopVoiceRef.current();
-    stopListenRef.current();
-    setListening(false);
     const pet = petRef.current;
     setLive({ ...LIVE_OFF, state: "connecting" });
     try {
@@ -340,6 +322,41 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  // Nur's hello, in her own words, streamed in when the chat first opens.
+  const greet = useCallback(() => {
+    const id = nextId();
+    let shown = false;
+    textRef.current ??= new NurText();
+    const chips = ["Our highlights", "What's coming up?", "How can I volunteer?", "Give me a tour"];
+    textRef.current
+      .greet((soFar) => {
+        const say = tidy(soFar);
+        if (!say) return;
+        if (!shown) {
+          shown = true;
+          setMessages((m) => [...m, { id, from: "nur", reply: { intent: "hello", say }, words: 1e6, streaming: true }]);
+        } else {
+          setMessages((m) => m.map((x) => (x.id === id ? { ...x, reply: { ...x.reply!, say } } : x)));
+        }
+        petRef.current?.speak(0.25 + Math.random() * 0.5);
+      })
+      .then((full) => {
+        petRef.current?.speak(0);
+        const say = tidy(full);
+        if (!say) return;
+        setMessages((m) =>
+          shown
+            ? m.map((x) => (x.id === id ? { ...x, reply: { intent: "hello", say, chips, mood: "happy" }, streaming: false } : x))
+            : [...m, { id, from: "nur", reply: { intent: "hello", say, chips, mood: "happy" }, words: 1e6 }],
+        );
+      })
+      .catch(() => {
+        petRef.current?.speak(0);
+        // No hello is fine: the suggestions in the empty chat still invite a question.
+        setMessages((m) => m.filter((x) => x.id !== id));
+      });
+  }, []);
+
   const openChat = useCallback(
     (question?: string) => {
       const pet = petRef.current;
@@ -351,20 +368,17 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       setChatOpen(true);
       if (!greetedRef.current) {
         greetedRef.current = true;
-        setTimeout(() => reply(GREETING), 250);
+        if (!question && eesiConfigured()) greet();
       }
-      if (question) setTimeout(() => ask(question), 600);
+      if (question) setTimeout(() => ask(question), 400);
     },
-    [ask, reply],
+    [ask, greet],
   );
 
   const closeChat = useCallback(() => {
-    stopVoiceRef.current();
-    stopListenRef.current();
     liveRef.current?.close();
     liveRef.current = null;
     textRef.current?.close();
-    setListening(false);
     setChatOpen(false);
   }, []);
 
@@ -431,18 +445,12 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       pet.look(el);
       pet.mood("happy", 0.8);
       const last = i === TOUR.length - 1;
-      if (voiceRef.current) {
-        stopVoiceRef.current();
-        stopVoiceRef.current = speak(step.line, () => pet.speak(0.5 + Math.random() * 0.4), () => pet.speak(0));
-      } else {
-        mouth(step.line);
-      }
+      mouth(step.line);
       const choice = await new Promise<string>((resolve) => {
         pet.speech("");
         const ok = pet.offer(last ? ["Donate", "Volunteer", "Ask Nur"] : ["Next", "Stop"], resolve, `${step.line}`);
         if (!ok) resolve("Stop");
       });
-      stopVoiceRef.current();
       if (choice === "Stop") break;
       if (last) {
         if (choice === "Donate") router.push("/donate");
@@ -551,46 +559,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     petRef.current?.speech("");
   }, [pathname]);
 
-  // ── voice ────────────────────────────────────────────────────────────────
-  useEffect(() => {
-    setVoiceOn(store.get("rg.nur.voice") === "on" && canSpeak());
-  }, []);
-  const toggleVoice = useCallback(() => {
-    setVoiceOn((v) => {
-      const next = !v;
-      store.set("rg.nur.voice", next ? "on" : "off");
-      if (!next) stopSpeaking();
-      return next;
-    });
-  }, []);
-
-  const toggleListen = useCallback(() => {
-    const pet = petRef.current;
-    if (listening) {
-      stopListenRef.current();
-      setListening(false);
-      pet?.listening(false);
-      return;
-    }
-    stopSpeaking();
-    setListening(true);
-    pet?.listening(true);
-    stopListenRef.current = listen(
-      (text, final) => {
-        setDraft(text);
-        if (final) {
-          setListening(false);
-          pet?.listening(false);
-          ask(text);
-        }
-      },
-      () => {
-        setListening(false);
-        pet?.listening(false);
-      },
-    );
-  }, [ask, listening]);
-
   const setHidden = useCallback((h: boolean) => {
     petRef.current?.setEnabled(!h);
     setHiddenState(h);
@@ -621,12 +589,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           setDraft={setDraft}
           onSend={ask}
           onClose={closeChat}
-          voiceOn={voiceOn}
-          canVoice={ready && canSpeak()}
-          onToggleVoice={toggleVoice}
-          listening={listening}
-          canListen={ready && canListen()}
-          onToggleListen={toggleListen}
           onTour={() => startTour()}
           hidden={hidden}
           onHide={() => {
