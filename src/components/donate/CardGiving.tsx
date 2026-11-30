@@ -15,7 +15,7 @@ const FEATURES = [
 
 export function CardGiving() {
   return (
-    <section id="card" className="relative bg-white py-24 sm:py-32">
+    <section id="card" className="relative bg-white py-16 sm:py-24 lg:py-32">
       <div className="container grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">

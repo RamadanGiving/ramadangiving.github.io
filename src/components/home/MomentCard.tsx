@@ -36,7 +36,11 @@ export function MomentCard({ m, className }: { m: Moment; className?: string }) 
           <Khatam className={cn("absolute -right-10 -top-10 h-56 w-56 transition duration-700 group-hover:rotate-45", dark ? "text-gold-300/25" : "text-brand-700/[0.12]")} />
           <div className="relative">
             <p className={cn("eyebrow", dark ? "text-gold-300" : "text-brand-700")}>{d.month} {d.year}</p>
-            <p className={cn("display mt-1 text-[4.2rem] leading-[0.85]", dark ? "gold-text" : "text-ink")}>{d.day || "★"}</p>
+            {d.day ? (
+              <p className={cn("display mt-1 text-[4.2rem] leading-[0.85]", dark ? "gold-text" : "text-ink")}>{d.day}</p>
+            ) : (
+              <p className={cn("display mt-2 text-[2.2rem] leading-[0.95]", dark ? "gold-text" : "text-ink")}>{m.when}</p>
+            )}
           </div>
         </div>
       )}

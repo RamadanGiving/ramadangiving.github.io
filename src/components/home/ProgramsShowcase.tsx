@@ -12,7 +12,7 @@ export function ProgramsShowcase() {
   const p = PROGRAMS[active];
 
   return (
-    <section id="programs" data-nur-aside="programs" className="paper relative py-28 sm:py-36">
+    <section id="programs" data-nur-aside="programs" className="paper relative py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="What we do"
@@ -26,18 +26,23 @@ export function ProgramsShowcase() {
 
         <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
-            <ol className="flex flex-col" role="tablist" aria-label="Programs">
+            <div className="flex flex-col" role="tablist" aria-label="Programs" aria-orientation="vertical">
               {PROGRAMS.map((prog, i) => (
-                <li key={prog.id}>
                   <button
+                    key={prog.id}
                     type="button"
                     role="tab"
                     aria-selected={active === i}
-                    onClick={() => setActive(i)}
-                    onMouseEnter={() => setActive(i)}
+                    onClick={() => {
+                      setActive(i);
+                      // On phones the panel sits below the list: bring it into view.
+                      if (window.matchMedia("(max-width: 1023px)").matches) {
+                        requestAnimationFrame(() => document.getElementById("program-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                      }
+                    }}
                     className={cn(
                       "group flex w-full items-baseline gap-5 border-b border-ink/10 py-5 text-left transition-colors",
-                      active === i ? "text-ink" : "text-ink/35 hover:text-ink/70",
+                      active === i ? "text-ink" : "text-ink/65 hover:text-ink",
                     )}
                   >
                     <span className="eyebrow w-6 shrink-0 text-[0.7rem] text-current">0{i + 1}</span>
@@ -54,13 +59,12 @@ export function ProgramsShowcase() {
                     </span>
                     <ArrowRight className={cn("h-5 w-5 shrink-0 transition", active === i ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0")} />
                   </button>
-                </li>
               ))}
-            </ol>
+            </div>
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-7">
-            <article key={p.id} className="card-lux animate-fade-in overflow-hidden">
+            <article key={p.id} id="program-panel" role="tabpanel" aria-label={p.name} className="card-lux animate-fade-in scroll-mt-28 overflow-hidden">
               <div className="relative aspect-[16/10] overflow-hidden bg-brand-900">
                 <Img src={p.image} alt={p.name} sizes="(max-width: 1024px) 100vw, 55vw" className="transition duration-700 hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent" />
@@ -89,12 +93,12 @@ export function ProgramsShowcase() {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {p.give.url ? (
+                    {p.id === "community" && p.give.url ? (
                       <a href={p.give.url} target="_blank" rel="noopener noreferrer" className="btn-ink btn-sm">
-                        Give <ArrowUpRight className="h-4 w-4" />
+                        Host a fundraiser <ArrowUpRight className="h-4 w-4" />
                       </a>
                     ) : (
-                      <Link href="/donate" className="btn-ink btn-sm">
+                      <Link href={`/donate?fund=${p.id}#card`} className="btn-ink btn-sm">
                         Give <ArrowRight className="h-4 w-4" />
                       </Link>
                     )}

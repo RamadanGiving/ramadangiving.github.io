@@ -127,7 +127,7 @@ export function MessageComposer() {
       </div>
 
       <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button type="submit" disabled={!message.trim()} className="btn-gold px-6 disabled:pointer-events-none disabled:opacity-50">
+        <button type="submit" disabled={!message.trim()} className="btn-ink px-6 disabled:pointer-events-none disabled:opacity-50">
           Open in my email app <Send className="h-4 w-4" />
         </button>
         <p className="text-[13px] leading-snug text-muted-foreground">Nothing is sent from this page: your email app opens with your note ready to go.</p>

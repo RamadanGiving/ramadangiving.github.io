@@ -59,7 +59,7 @@ export default function Faq() {
             </nav>
           </div>
 
-          <div className="relative lg:col-span-5">
+          <div className="relative hidden lg:col-span-5 lg:block">
             <div className="relative mx-auto max-w-[340px] sm:max-w-[360px]">
               <ArchLine className="absolute -inset-x-3 -top-3 bottom-0 text-gold-500/60" />
               <ArchPhoto
@@ -91,7 +91,7 @@ export default function Faq() {
       </section>
 
       {/* ── the questions ────────────────────────────────────────────────── */}
-      <section className="bg-white py-24 sm:py-32">
+      <section className="bg-white py-16 sm:py-24 lg:py-32">
         <div className="container grid gap-14 lg:grid-cols-12">
           <aside className="hidden lg:col-span-4 lg:block">
             <div className="sticky top-28 space-y-6">
@@ -118,7 +118,7 @@ export default function Faq() {
               <div className="card-lux p-6">
                 <p className="eyebrow text-[0.64rem] text-brand-700">Prefer email?</p>
                 <p className="mt-3 break-all font-display text-lg font-semibold tracking-tight text-ink">{CONTACT.general}</p>
-                <p className="mt-1 text-[0.9rem] text-muted-foreground">We&apos;ll get back to you within 48 hours.</p>
+                <p className="mt-1 text-[0.9rem] text-muted-foreground">A volunteer will get back to you.</p>
                 <a href={`mailto:${CONTACT.general}`} className="btn-ink btn-sm mt-5">
                   <Mail className="h-4 w-4" /> Write to us
                 </a>
@@ -133,7 +133,7 @@ export default function Faq() {
       </section>
 
       {/* ── still curious ────────────────────────────────────────────────── */}
-      <section className="paper py-24 sm:py-32">
+      <section className="paper py-16 sm:py-24 lg:py-32">
         <div className="container">
           <Reveal>
             <AskNurCard />

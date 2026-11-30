@@ -30,7 +30,7 @@ export function Leadership() {
   const first = ORG.founder.split(" ")[0];
 
   return (
-    <section id="team" className="relative bg-white py-28 sm:py-36">
+    <section id="team" className="relative bg-white py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Leadership"

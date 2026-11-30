@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle } from "lucide-react";
 import { LINKS } from "@/content/site";
 import { ArchPhoto, Img } from "@/components/site/primitives";
 import { ArchLine, Sparkle } from "@/components/site/ornaments";
@@ -31,15 +31,18 @@ export function InvolvedHero() {
             whole organization. Start wherever you are.
           </p>
           <div className="mt-9 flex animate-fade-in flex-wrap gap-3 [animation-delay:380ms] [animation-fill-mode:both]">
-            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-ink px-6">
-              Join the WhatsApp community <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn-ink px-6">
+              Sign up to volunteer <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
-            <a href="#ways" className="btn-outline px-6">
-              All the ways to help <ArrowDown className="h-4 w-4" aria-hidden />
+            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-outline px-6">
+              WhatsApp community, GTA <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
           </div>
           <p className="mt-4 animate-fade-in text-[0.92rem] text-muted-foreground [animation-delay:420ms] [animation-fill-mode:both]">
-            In Ottawa?{" "}
+            <a href="#ways" className="font-medium text-ink underline decoration-black/20 underline-offset-4 transition hover:decoration-black/60">
+              All the ways to help
+            </a>
+            . In Ottawa?{" "}
             <a
               href={LINKS.whatsappOttawa}
               target="_blank"

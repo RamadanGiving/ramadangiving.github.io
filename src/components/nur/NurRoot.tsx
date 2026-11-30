@@ -291,8 +291,10 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     liveRef.current = null;
   }, []);
 
+  const startingRef = useRef(false);
   const startLiveCall = useCallback(async () => {
-    if (liveRef.current) return;
+    if (liveRef.current || startingRef.current) return;
+    startingRef.current = true;
     primeAudio(); // inside the tap, so audio may start
     stopVoiceRef.current();
     stopListenRef.current();
@@ -325,6 +327,8 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         ...LIVE_OFF,
         error: denied ? "Nur needs your microphone to talk. You can still type." : "Nur couldn't connect just now. You can still type.",
       });
+    } finally {
+      startingRef.current = false;
     }
   }, []);
 
@@ -527,6 +531,20 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       io?.disconnect();
     };
   }, [ready, gate, pathname, mouth]);
+
+  // On phones, step aside while someone types into a form (not Nur's own chat).
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && el.matches("input, textarea, select, [contenteditable='true']") && !el.closest("[data-nur-ui]") && el.id !== "gate-pw";
+    const on = (e: FocusEvent) => isField(e.target) && document.documentElement.setAttribute("data-field-focus", "");
+    const off = (e: FocusEvent) => isField(e.target) && document.documentElement.removeAttribute("data-field-focus");
+    document.addEventListener("focusin", on);
+    document.addEventListener("focusout", off);
+    return () => {
+      document.removeEventListener("focusin", on);
+      document.removeEventListener("focusout", off);
+    };
+  }, []);
 
   // Leaving a page mid-sentence: hush.
   useEffect(() => {

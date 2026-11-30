@@ -30,7 +30,7 @@ export function MoreWays() {
   };
 
   return (
-    <section id="zakat" className="bg-white py-24 sm:py-32">
+    <section id="zakat" className="bg-white py-16 sm:py-24 lg:py-32">
       <div className="container grid gap-6 lg:grid-cols-2">
         <Reveal>
           <article className="night relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">

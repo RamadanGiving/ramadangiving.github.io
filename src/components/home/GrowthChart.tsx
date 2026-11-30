@@ -46,7 +46,7 @@ export function GrowthChart({
         <button
           type="button"
           onClick={() => setTable((t) => !t)}
-          className="rounded-full px-3 py-1 text-[12px] font-medium text-ink/60 ring-1 ring-black/10 transition hover:text-ink hover:ring-black/25"
+          className="min-h-9 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-ink/70 ring-1 ring-black/10 transition hover:text-ink hover:ring-black/25"
         >
           {table ? "Chart" : "Table"}
         </button>
@@ -107,12 +107,9 @@ export function GrowthChart({
                     width={band}
                     height={H - padT - padB + 20}
                     fill="transparent"
+                    aria-hidden
                     onMouseEnter={() => setHover(i)}
                     onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(i)}
-                    onBlur={() => setHover(null)}
-                    tabIndex={0}
-                    aria-label={`${d.year}: ${d.value.toLocaleString("en-CA")} ${unit}`}
                   />
                 </g>
               );

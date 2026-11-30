@@ -113,12 +113,12 @@ export default function ProgramsPage() {
           .slice(0, 3);
         const flip = i % 2 === 1;
         return (
-          <section key={p.id} id={p.id} className={cn("relative py-28 sm:py-36", i % 2 ? "paper" : "bg-white")}>
+          <section key={p.id} id={p.id} className={cn("relative overflow-x-clip py-20 sm:py-28 lg:py-36", i % 2 ? "paper" : "bg-white")}>
             <div className="container grid gap-12 lg:grid-cols-12 lg:gap-16">
               <Reveal className={cn("lg:col-span-5", flip && "lg:order-2")}>
                 <div className="relative mx-auto max-w-[460px]">
                   <ArchPhoto src={PHOTOS[p.id][0]} alt={p.name} className="aspect-[5/6.4]" sizes="(max-width: 1024px) 90vw, 36vw" />
-                  <div className={cn("absolute -bottom-8 w-[44%] overflow-hidden rounded-3xl shadow-lift ring-4 ring-white", flip ? "-left-6" : "-right-6")}>
+                  <div className={cn("absolute -bottom-8 w-[44%] overflow-hidden rounded-3xl shadow-lift ring-4 ring-white", flip ? "-left-2 sm:-left-6" : "-right-2 sm:-right-6")}>
                     <Img src={PHOTOS[p.id][1]} alt="" sizes="200px" className="aspect-square" />
                   </div>
                 </div>
@@ -133,11 +133,11 @@ export default function ProgramsPage() {
                   <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-ink/75">{p.body}</p>
                 </Reveal>
 
-                <Reveal delay={80} className="mt-8 grid gap-px overflow-hidden rounded-3xl bg-black/[0.07] ring-1 ring-black/[0.07] sm:grid-cols-3">
+                <Reveal delay={80} className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-3xl bg-black/[0.07] ring-1 ring-black/[0.07]">
                   {RECORD[p.id].map((r) => (
-                    <div key={r.label} className="bg-white p-5">
-                      <p className="font-display text-[1.9rem] font-semibold leading-none tracking-tight text-ink">{r.value}</p>
-                      <p className="mt-2 text-[13px] leading-snug text-muted-foreground">{r.label}</p>
+                    <div key={r.label} className="bg-white p-3.5 sm:p-5">
+                      <p className="font-display text-[1.35rem] font-semibold leading-none tracking-tight text-ink sm:text-[1.9rem]">{r.value}</p>
+                      <p className="mt-2 text-[11.5px] leading-snug text-muted-foreground sm:text-[13px]">{r.label}</p>
                     </div>
                   ))}
                 </Reveal>
@@ -169,13 +169,13 @@ export default function ProgramsPage() {
                       {p.give.email && <p className="mt-3 text-[13px] text-white/55">E-transfer: {p.give.email}</p>}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {p.give.url ? (
+                      {p.id === "community" && p.give.url ? (
                         <a href={p.give.url} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm">
-                          Give now <ArrowUpRight className="h-4 w-4" />
+                          Host a fundraiser <ArrowUpRight className="h-4 w-4" />
                         </a>
                       ) : (
-                        <Link href="/donate" className="btn-gold btn-sm">
-                          Give now <ArrowRight className="h-4 w-4" />
+                        <Link href={`/donate?fund=${p.id}#card`} className="btn-gold btn-sm">
+                          Give <ArrowRight className="h-4 w-4" />
                         </Link>
                       )}
                       <Link href="/get-involved" className="btn-ghost-light btn-sm">
@@ -204,6 +204,24 @@ export default function ProgramsPage() {
                     </ul>
                   </Reveal>
                 )}
+
+                {(p.id === "families" || p.id === "unhoused" || p.id === "children") && (
+                  <Reveal delay={200} className="mt-8">
+                    <Link
+                      href="/contact#support"
+                      className="group flex items-center justify-between gap-4 rounded-2xl bg-brand-50/70 px-5 py-4 ring-1 ring-brand-100 transition hover:bg-brand-50"
+                    >
+                      <span className="text-[0.95rem] text-ink/80">
+                        {p.id === "children"
+                          ? "Is your child or family facing a hard time? We'd love to include you."
+                          : "Need groceries, winter items or support for your family? We're here for you."}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700">
+                        Ask for support <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </Reveal>
+                )}
               </div>
             </div>
           </section>
@@ -211,7 +229,7 @@ export default function ProgramsPage() {
       })}
 
       {/* active campaigns */}
-      <section id="campaigns" data-nav="dark" className="night relative overflow-hidden py-28 sm:py-36">
+      <section id="campaigns" data-nav="dark" className="night relative overflow-hidden py-20 sm:py-28 lg:py-36">
         <Starfield count={60} seed={8} className="opacity-60" />
         <div className="container relative">
           <SectionHead

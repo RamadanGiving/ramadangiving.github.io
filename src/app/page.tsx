@@ -17,10 +17,10 @@ export default function Home() {
       <Story />
       <Impact />
       <ProgramsShowcase />
-      <MomentsRail />
-      <WhereMap />
-      <UpcomingEvents />
       <GiveCalculator />
+      <MomentsRail />
+      <UpcomingEvents tone="white" />
+      <WhereMap />
       <Voices />
       <Partners />
       <JoinCta />

@@ -75,7 +75,7 @@ export default function EventsPage() {
 
       <UpcomingEvents withHead={false} />
 
-      <section className="bg-white py-28 sm:py-36">
+      <section className="bg-white py-20 sm:py-28 lg:py-36">
         <div className="container">
           <SectionHead
             eyebrow="Through the year"
@@ -94,7 +94,7 @@ export default function EventsPage() {
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
                       <s.icon className="h-[22px] w-[22px]" strokeWidth={1.7} />
                     </span>
-                    <span className="eyebrow text-[0.64rem] text-gold-600">{s.when}</span>
+                    <span className="eyebrow text-[0.64rem] text-gold-700">{s.when}</span>
                   </div>
                   <h3 className="display mt-6 text-[1.6rem] leading-[1.06] text-ink">{s.title}</h3>
                   <p className="mt-3 text-[0.96rem] leading-relaxed text-muted-foreground">{s.line}</p>
@@ -105,7 +105,7 @@ export default function EventsPage() {
         </div>
       </section>
 
-      <section className="paper py-28 sm:py-36">
+      <section className="paper py-20 sm:py-28 lg:py-36">
         <div className="container">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHead

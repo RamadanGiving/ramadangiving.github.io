@@ -45,7 +45,7 @@ export function EventActions({ e, dark }: { e: UpcomingEvent; dark?: boolean }) 
   return (
     <div className="flex flex-wrap gap-2">
       {e.cta && (
-        <a href={e.cta.href} target="_blank" rel="noopener noreferrer" className={dark ? "btn-gold btn-sm" : "btn-ink btn-sm"}>
+        <a href={e.cta.href} target="_blank" rel="noopener noreferrer" className={dark ? "btn-light btn-sm" : "btn-ink btn-sm"}>
           {e.cta.label} <ArrowUpRight className="h-4 w-4" />
         </a>
       )}
@@ -56,7 +56,7 @@ export function EventActions({ e, dark }: { e: UpcomingEvent; dark?: boolean }) 
   );
 }
 
-export function UpcomingEvents({ withHead = true }: { withHead?: boolean }) {
+export function UpcomingEvents({ withHead = true, tone = "paper" }: { withHead?: boolean; tone?: "paper" | "white" }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
   const events = UPCOMING.filter((e) => now === null || new Date(e.end ?? e.start).getTime() > now);
@@ -64,7 +64,7 @@ export function UpcomingEvents({ withHead = true }: { withHead?: boolean }) {
   if (!first) return null;
 
   return (
-    <section id="upcoming" data-nur-aside="upcoming" className="paper relative py-28 sm:py-36">
+    <section id="upcoming" data-nur-aside="upcoming" className={`${tone === "paper" ? "paper" : "bg-white"} relative py-20 sm:py-28 lg:py-36`}>
       <div className="container">
         {withHead && (
           <SectionHead

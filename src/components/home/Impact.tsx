@@ -10,7 +10,7 @@ const TILES = [IMPACT.meals, IMPACT.packages, IMPACT.team, IMPACT.cities, IMPACT
 
 export function Impact() {
   return (
-    <section id="impact" data-nur-aside="impact" className="relative bg-white py-28 sm:py-36">
+    <section id="impact" data-nur-aside="impact" className="relative bg-white py-20 sm:py-28 lg:py-36">
       <div className="container">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
           <SectionHead

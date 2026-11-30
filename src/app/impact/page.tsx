@@ -34,6 +34,21 @@ const STOPS = [
 ];
 
 export default function ImpactPage() {
+  // Arriving with a year in the address (/impact#y2024, from Nur or About): go to it
+  // once the page has drawn (it renders after the gate opens).
+  useEffect(() => {
+    const go = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+    };
+    const t = setTimeout(go, 150);
+    addEventListener("hashchange", go);
+    return () => {
+      clearTimeout(t);
+      removeEventListener("hashchange", go);
+    };
+  }, []);
+
   return (
     <>
       <Hero />
@@ -87,7 +102,7 @@ function Hero() {
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={`#y${FULL[0].year}`} className="btn-gold">
+          <a href={`#y${FULL[0].year}`} className="btn-light">
             Start with {FULL[0].year} <ArrowDown className="h-4 w-4" />
           </a>
           <button type="button" onClick={() => openChat("What did you do in 2025?")} className="btn-ghost-light">
@@ -171,7 +186,7 @@ function YearBar() {
 
 function Growth() {
   return (
-    <section id="growth" className="relative bg-white pb-24 pt-28 sm:pb-32 sm:pt-36">
+    <section id="growth" className="relative bg-white pb-16 pt-20 sm:pb-24 sm:pt-28 lg:pb-32 lg:pt-36">
       <div className="container">
         <SectionHead
           eyebrow="Year after year"
@@ -214,7 +229,7 @@ function Growth() {
 function Family() {
   const rail = useRef<HTMLDivElement>(null);
   return (
-    <section className="paper relative overflow-hidden py-24 sm:py-32">
+    <section className="paper relative overflow-hidden py-16 sm:py-24 lg:py-32">
       <div className="container">
         <SectionHead
           eyebrow="The family, every year"
@@ -263,7 +278,7 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
       id={`y${y.year}`}
       data-nav={dark ? "dark" : undefined}
       aria-labelledby={`y${y.year}-title`}
-      className={cn("relative scroll-mt-[140px] py-24 sm:py-32", dark ? "night overflow-hidden text-white" : "bg-white")}
+      className={cn("relative scroll-mt-[140px] py-16 sm:py-24 lg:py-32", dark ? "night overflow-hidden text-white" : "bg-white")}
     >
       {dark && <Starfield count={50} seed={y.year} className="opacity-50" />}
       <div className="container relative grid gap-12 lg:grid-cols-12 lg:gap-14">
@@ -427,7 +442,7 @@ function YearMoment({ m, dark }: { m: Moment; dark?: boolean }) {
 
 function Beginnings() {
   return (
-    <section className="paper relative overflow-hidden py-24 sm:py-32">
+    <section className="paper relative overflow-hidden py-16 sm:py-24 lg:py-32">
       <Khatam className="absolute -right-24 top-10 h-[420px] w-[420px] text-brand-700/[0.05]" />
       <div className="container relative">
         <SectionHead
@@ -484,7 +499,7 @@ function Beginnings() {
 
 function Next() {
   return (
-    <section id="next" className="relative scroll-mt-[140px] overflow-hidden bg-white py-24 sm:py-32">
+    <section id="next" className="relative scroll-mt-[140px] overflow-hidden bg-white py-16 sm:py-24 lg:py-32">
       <Crescent glow={false} className="absolute -right-16 top-16 h-48 w-48 rotate-12 opacity-[0.18] sm:right-[6%] sm:h-64 sm:w-64" />
       <div className="container relative">
         <SectionHead

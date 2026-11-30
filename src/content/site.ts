@@ -403,7 +403,7 @@ export const MOMENTS: Moment[] = [
     id: "gaza-2025",
     date: "2025-03-08",
     title: "Together for Gaza, again",
-    place: "Greater Toronto Area",
+    place: "Oakville, ON",
     program: "gala",
     summary: "Nineteen vendors and a room full of neighbours. Across 2025, our community raised $108K+ for humanitarian relief in Gaza.",
     stats: [
@@ -1033,7 +1033,7 @@ export const FAQS = [
   },
   {
     q: "Can I get a tax receipt?",
-    a: "No. Ramadan Giving does not issue tax receipts. We operate under Bridging Borders, a government-registered non-profit, and 100% of donations go to programs and services.",
+    a: "No. Ramadan Giving does not issue tax receipts. We operate under Bridging Borders, a government-registered non-profit, and 100% of donations go to programs and services (card and LaunchGood payments carry a small processing fee).",
   },
   {
     q: "Do you only serve Muslim communities?",

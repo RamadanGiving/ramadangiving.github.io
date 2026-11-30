@@ -29,15 +29,15 @@ export function DonateHero() {
             </span>
           </h1>
           <p className="lede mt-7 max-w-[36rem] animate-fade-in text-white/70 [animation-delay:280ms] [animation-fill-mode:both]">
-            We&apos;re 100% volunteer-run, so 100% of every donation goes to the programs: lunch bags and hot meals for our unhoused
+            We&apos;re 100% volunteer-run, with no salaries, so your gift goes to the work: lunch bags and hot meals for our unhoused
             neighbours, groceries for families, and camp days for children, across Ontario and in Cairo.
           </p>
           <div className="mt-9 flex animate-fade-in flex-wrap items-center gap-3 [animation-delay:380ms] [animation-fill-mode:both]">
-            <a href="#campaigns" className="btn-gold px-6">
-              Choose a campaign <ArrowDown className="h-4 w-4" />
+            <a href="#give" className="btn-gold px-6">
+              <CreditCard className="h-4 w-4" /> Give now <ArrowDown className="h-4 w-4" />
             </a>
-            <a href="#card" className="btn-ghost-light px-6">
-              <CreditCard className="h-4 w-4" /> Give by card
+            <a href="#campaigns" className="btn-ghost-light px-6">
+              LaunchGood campaigns
             </a>
             <a href="#etransfer" className="btn-ghost-light px-6">
               Interac e-Transfer

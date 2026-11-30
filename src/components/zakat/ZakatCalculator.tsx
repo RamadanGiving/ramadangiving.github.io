@@ -8,10 +8,20 @@ import { Crescent, Starfield } from "@/components/site/ornaments";
 import { Reveal } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
 
-// Gold price per gram (approximate)
-export const GOLD_PRICE_PER_GRAM = 75;
-// Approximate nisab threshold
-export const NISAB = 5500;
+/**
+ * Metal prices in CAD per gram, and when they were checked (Kitco, Business Examiner).
+ * Visitors can change them; update these defaults every month or so.
+ */
+export const PRICES_AS_OF = "November 27, 2026";
+export const GOLD_PRICE_PER_GRAM = 167;
+export const SILVER_PRICE_PER_GRAM = 2.02;
+export const PRICE_SOURCE = "https://www.kitco.com/price/gold-price-cad";
+
+/** The nisab: 85 g of gold, or 595 g of silver. */
+export const NISAB_GRAMS = { gold: 85, silver: 595 } as const;
+export type Standard = keyof typeof NISAB_GRAMS;
+export const nisabFor = (standard: Standard, gold = GOLD_PRICE_PER_GRAM, silver = SILVER_PRICE_PER_GRAM) =>
+  Math.round(NISAB_GRAMS[standard] * (standard === "gold" ? gold : silver));
 
 /** "$1,234.5" · "-$80" · with cents: "$30.85" */
 export function money(n: number, cents = false) {
@@ -68,7 +78,7 @@ function Field({
           )}
         />
         {unit === "g" && (
-          <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-ink/45">
+          <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-ink/65">
             grams
           </span>
         )}
@@ -78,6 +88,34 @@ function Field({
           {hint}
         </p>
       )}
+    </div>
+  );
+}
+
+function PriceField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-[0.85rem] font-medium text-ink/80">
+        {label}
+      </label>
+      <div className="relative mt-1.5">
+        <span aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.95rem] font-semibold text-ink/50">
+          $
+        </span>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step="any"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="tabular h-11 w-full rounded-xl bg-paper pl-7 pr-14 font-medium text-ink outline-none ring-1 ring-black/10 transition [appearance:textfield] focus:bg-white focus:ring-2 focus:ring-brand-600/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+        <span aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-medium text-ink/70">
+          CAD/g
+        </span>
+      </div>
     </div>
   );
 }
@@ -97,15 +135,19 @@ export function ZakatCalculator({ className }: { className?: string }) {
   const [investments, setInvestments] = useState("");
   const [businessAssets, setBusinessAssets] = useState("");
   const [debts, setDebts] = useState("");
+  // Many scholars use the silver nisab for cash and savings (it favours the poor); others use gold.
+  const [standard, setStandard] = useState<Standard>("silver");
+  const [goldPrice, setGoldPrice] = useState(String(GOLD_PRICE_PER_GRAM));
+  const [silverPrice, setSilverPrice] = useState(String(SILVER_PRICE_PER_GRAM));
 
-  // The calculation, unchanged from the original calculator.
-  const goldPricePerGram = GOLD_PRICE_PER_GRAM;
+  const goldPricePerGram = Number(goldPrice) > 0 ? Number(goldPrice) : GOLD_PRICE_PER_GRAM;
+  const silverPricePerGram = Number(silverPrice) > 0 ? Number(silverPrice) : SILVER_PRICE_PER_GRAM;
   const goldValue = (Number(gold) || 0) * goldPricePerGram;
   const totalAssets = (Number(cash) || 0) + goldValue + (Number(investments) || 0) + (Number(businessAssets) || 0);
   const totalDebts = Number(debts) || 0;
   const netAssets = totalAssets - totalDebts;
   const zakatDue = Math.max(netAssets * 0.025, 0);
-  const nisab = NISAB;
+  const nisab = nisabFor(standard, goldPricePerGram, silverPricePerGram);
 
   const due = netAssets >= nisab;
   const started = totalAssets > 0 || totalDebts > 0;
@@ -152,7 +194,7 @@ export function ZakatCalculator({ className }: { className?: string }) {
               unit="g"
               value={gold}
               onChange={setGold}
-              hint={gold ? `≈ ${money(goldValue)} at about $${goldPricePerGram} a gram` : `Valued at about $${goldPricePerGram} a gram`}
+              hint={gold ? `≈ ${money(goldValue)} at $${goldPricePerGram} a gram` : `Valued at $${goldPricePerGram} a gram`}
             />
             <Field id="zakat-investments" label="Investments and stocks" icon={Briefcase} value={investments} onChange={setInvestments} />
             <Field id="zakat-business" label="Business assets" icon={Building2} value={businessAssets} onChange={setBusinessAssets} />
@@ -163,6 +205,39 @@ export function ZakatCalculator({ className }: { className?: string }) {
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <Field id="zakat-debts" label="Outstanding debts" icon={CreditCard} value={debts} onChange={setDebts} />
             </div>
+          </div>
+
+          <div className="mt-8 border-t border-black/[0.07] pt-7">
+            <p className="eyebrow text-brand-700">The nisab</p>
+            <div role="radiogroup" aria-label="Nisab standard" className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-paper p-1 ring-1 ring-black/[0.06]">
+              {(["silver", "gold"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={standard === k}
+                  onClick={() => setStandard(k)}
+                  className={cn(
+                    "rounded-full px-3 py-2.5 text-[0.9rem] font-medium transition",
+                    standard === k ? "bg-ink text-white shadow-soft" : "text-ink/70 hover:text-ink",
+                  )}
+                >
+                  {k === "silver" ? "Silver" : "Gold"} · {NISAB_GRAMS[k]} g
+                </button>
+              ))}
+            </div>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <PriceField id="zakat-gold-price" label="Gold, per gram" value={goldPrice} onChange={setGoldPrice} />
+              <PriceField id="zakat-silver-price" label="Silver, per gram" value={silverPrice} onChange={setSilverPrice} />
+            </div>
+            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+              Nisab on the {standard} standard: <span className="font-semibold text-ink">{money(nisab)}</span>. Prices in CAD as of{" "}
+              {PRICES_AS_OF};{" "}
+              <a href={PRICE_SOURCE} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline underline-offset-2">
+                check today&apos;s price
+              </a>
+              . Scholars differ on which standard to use: many use silver for cash and savings. Ask a scholar you trust for your situation.
+            </p>
           </div>
         </div>
       </Reveal>
@@ -216,14 +291,10 @@ export function ZakatCalculator({ className }: { className?: string }) {
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            {due ? (
-              <Link href="/donate" className="btn-gold px-6">
-                <Calculator className="h-4 w-4" /> Pay zakat now
+            {due && (
+              <Link href={`/donate?amount=${Math.ceil(zakatDue)}&fund=zakat#card`} className="btn-gold px-6">
+                <Calculator className="h-4 w-4" /> Give {money(Math.ceil(zakatDue))} as zakat
               </Link>
-            ) : (
-              <button type="button" disabled className="btn-ghost-light cursor-not-allowed px-6 opacity-60">
-                <Calculator className="h-4 w-4" /> Below nisab threshold
-              </button>
             )}
             <a href={mailto} className="btn-ghost-light px-5">
               <Mail className="h-4 w-4" /> Email the team
@@ -234,8 +305,8 @@ export function ZakatCalculator({ className }: { className?: string }) {
             <p className="mt-5 text-[13px] leading-relaxed text-white/65">
               Your net assets ({money(netAssets)}) are below the nisab threshold ({money(nisab)}). Zakat is not obligatory, but voluntary
               charity is always rewarded.{" "}
-              <Link href="/donate" className="font-medium text-gold-200 underline decoration-gold-200/40 underline-offset-4 hover:decoration-gold-200">
-                Give sadaqah
+              <Link href="/donate#give" className="font-medium text-gold-200 underline decoration-gold-200/40 underline-offset-4 hover:decoration-gold-200">
+                Give sadaqah (voluntary charity)
               </Link>
             </p>
           )}

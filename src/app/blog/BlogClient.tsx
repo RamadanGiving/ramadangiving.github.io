@@ -217,7 +217,7 @@ export default function BlogClient({ initialPosts, postsPerPage }: BlogClientPro
                       {featuredPost.author} ·{' '}
                       <time dateTime={postDateTime(featuredPost.date)}>{formatPostDate(featuredPost.date)}</time>
                     </p>
-                    <span className="btn-gold btn-sm">
+                    <span className="btn-light btn-sm">
                       Read the story <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </div>

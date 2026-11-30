@@ -42,7 +42,7 @@ export function MomentsRail() {
   };
 
   return (
-    <section id="moments" data-nur-aside="moments" className="relative overflow-hidden bg-white py-28 sm:py-36">
+    <section id="moments" data-nur-aside="moments" className="paper relative overflow-hidden py-20 sm:py-28 lg:py-36">
       <div className="container">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHead

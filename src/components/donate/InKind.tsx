@@ -12,7 +12,7 @@ const ITEMS = [
 
 export function InKind() {
   return (
-    <section id="in-kind" className="paper relative overflow-hidden py-24 sm:py-32">
+    <section id="in-kind" className="paper relative overflow-hidden py-16 sm:py-24 lg:py-32">
       <div className="container grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:order-2 lg:col-span-6">
           <SectionHead

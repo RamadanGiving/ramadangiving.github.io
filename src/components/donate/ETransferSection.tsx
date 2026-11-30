@@ -9,7 +9,7 @@ const STEPS = ["Pick a cause and copy its address.", "Send an Interac e-Transfer
 export function ETransferSection() {
   const { copied, copy } = useCopy();
   return (
-    <section id="etransfer" className="paper relative py-24 sm:py-32">
+    <section id="etransfer" className="paper relative py-16 sm:py-24 lg:py-32">
       <div className="container grid gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <SectionHead

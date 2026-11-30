@@ -15,7 +15,7 @@ export function StoryTimeline() {
   useEffect(() => setNext(nextEvent()), []);
 
   return (
-    <section id="story" className="paper relative overflow-hidden py-28 sm:py-36">
+    <section id="story" className="paper relative overflow-hidden py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Our story"

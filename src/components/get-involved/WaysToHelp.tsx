@@ -39,7 +39,7 @@ const half = Math.ceil(PARTNERS.length / 2);
 
 export function WaysToHelp() {
   return (
-    <section id="ways" className="relative overflow-hidden bg-white py-28 sm:py-36">
+    <section id="ways" className="relative overflow-hidden bg-white py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Four ways in"
@@ -75,7 +75,7 @@ export function WaysToHelp() {
                 ))}
               </ul>
               <div className="mt-auto flex flex-wrap items-center gap-2 pt-10">
-                <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm">
+                <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm">
                   WhatsApp · GTA <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </a>
                 <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-ghost-light btn-sm">
@@ -93,45 +93,8 @@ export function WaysToHelp() {
             </article>
           </Reveal>
 
-          {/* 02 · the core team */}
-          <Reveal className="lg:col-span-5" id="core-team" delay={100}>
-            <article className="card-lux flex h-full flex-col p-8 sm:p-10">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="eyebrow text-brand-700">02</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1 text-[12px] font-semibold text-gold-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold-600" />
-                  Applications closed
-                </span>
-              </div>
-              <h3 className="display mt-6 text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.02] text-ink">Join the core team</h3>
-              <p className="mt-4 text-[1rem] leading-relaxed text-ink/75">
-                Help plan, coordinate and deliver our programs all year, through our committees. More responsibility, and a steadier time
-                commitment.
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-1.5">
-                {COMMITTEES.map((c) => (
-                  <li key={c} className="chip text-ink/70">
-                    {c}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 rounded-2xl bg-paper p-5 text-[0.93rem] leading-relaxed text-ink/80 ring-1 ring-black/5">
-                Applications for the <span className="font-semibold text-ink">2027–28 team</span> closed on November 10, 2026. The next cycle
-                opens in the fall. Until then, you&apos;re welcome to email us and express your interest.
-              </p>
-              <div className="mt-auto flex flex-wrap gap-2 pt-7">
-                <a href={mail("Core team interest")} className="btn-ink btn-sm">
-                  <Mail className="h-4 w-4" aria-hidden /> Email your interest
-                </a>
-                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
-                  <Instagram className="h-4 w-4" aria-hidden /> Follow for the next cycle
-                </a>
-              </div>
-            </article>
-          </Reveal>
-
-          {/* 03 · donate items */}
-          <Reveal className="lg:col-span-5" id="donate-items">
+          {/* 02 · donate items */}
+          <Reveal className="lg:col-span-5" id="donate-items" delay={100}>
             <article className="card-lux flex h-full flex-col overflow-hidden">
               <div className="relative aspect-[16/9] overflow-hidden bg-brand-900 sm:aspect-[2/1]">
                 <Img
@@ -142,7 +105,7 @@ export function WaysToHelp() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-8 sm:p-10">
-                <span className="eyebrow text-brand-700">03</span>
+                <span className="eyebrow text-brand-700">02</span>
                 <h3 className="display mt-4 text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.02] text-ink">Donate items</h3>
                 <p className="mt-4 text-[1rem] leading-relaxed text-ink/75">
                   For our distributions and pop-up free stores, where families shop with dignity.
@@ -168,11 +131,11 @@ export function WaysToHelp() {
             </article>
           </Reveal>
 
-          {/* 04 · partner or sponsor */}
-          <Reveal className="min-w-0 lg:col-span-7" id="partner" delay={100}>
+          {/* 03 · partner or sponsor */}
+          <Reveal className="min-w-0 lg:col-span-7" id="partner">
             <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[32px] bg-paper p-8 ring-1 ring-black/[0.06] sm:p-10">
               <Khatam className="absolute -right-20 -top-20 -z-10 h-72 w-72 text-brand-700/[0.07]" />
-              <span className="eyebrow text-brand-700">04</span>
+              <span className="eyebrow text-brand-700">03</span>
               <h3 className="display mt-4 text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.02] text-ink">Partner or sponsor</h3>
               <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ink/75">
                 Businesses, community organizations and institutions can make a lasting difference for underserved families, locally and
@@ -215,6 +178,43 @@ export function WaysToHelp() {
                     <Marquee items={PARTNERS.slice(half)} />
                   </div>
                 </div>
+              </div>
+            </article>
+          </Reveal>
+
+          {/* 04 · the core team (applications open each fall) */}
+          <Reveal className="lg:col-span-5" id="core-team" delay={100}>
+            <article className="card-lux flex h-full flex-col p-8 sm:p-10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="eyebrow text-brand-700">04</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1 text-[12px] font-semibold text-gold-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gold-600" />
+                  Applications closed
+                </span>
+              </div>
+              <h3 className="display mt-6 text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.02] text-ink">Join the core team</h3>
+              <p className="mt-4 text-[1rem] leading-relaxed text-ink/75">
+                Help plan, coordinate and deliver our programs all year, through our committees. More responsibility, and a steadier time
+                commitment.
+              </p>
+              <ul className="mt-5 flex flex-wrap gap-1.5">
+                {COMMITTEES.map((c) => (
+                  <li key={c} className="chip text-ink/70">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 rounded-2xl bg-paper p-5 text-[0.93rem] leading-relaxed text-ink/80 ring-1 ring-black/5">
+                Applications for the <span className="font-semibold text-ink">2027–28 team</span> closed on November 10, 2026. The next cycle
+                opens in the fall. Until then, you&apos;re welcome to email us and express your interest.
+              </p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-7">
+                <a href={mail("Core team interest")} className="btn-ink btn-sm">
+                  <Mail className="h-4 w-4" aria-hidden /> Email your interest
+                </a>
+                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
+                  <Instagram className="h-4 w-4" aria-hidden /> Follow for the next cycle
+                </a>
               </div>
             </article>
           </Reveal>

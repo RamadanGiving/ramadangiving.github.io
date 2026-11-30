@@ -30,7 +30,7 @@ const QA = [
   },
   {
     q: "What happens after I sign up?",
-    a: "If you're accepted, you'll receive an email from us with a link to our WhatsApp volunteer group chat.",
+    a: "We'll email you the next steps and a link to our WhatsApp volunteer group chat. Distribution days are posted there first.",
   },
   ...(coreTeam ? [{ q: "Can I join the core team?", a: coreTeam.a }] : []),
 ];
@@ -41,7 +41,7 @@ export function VolunteerFaq() {
   const uid = useId();
 
   return (
-    <section id="faq" className="bg-white py-28 sm:py-36">
+    <section id="faq" className="bg-white py-20 sm:py-28 lg:py-36">
       <div className="container grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHead

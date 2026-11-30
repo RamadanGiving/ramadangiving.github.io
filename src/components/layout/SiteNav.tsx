@@ -215,14 +215,14 @@ export function SiteNav() {
       </header>
 
       {sheet && (
-        <div className="fixed inset-0 z-[49] animate-fade-in bg-paper/95 px-5 pb-8 pt-24 backdrop-blur-xl lg:hidden">
-          <nav aria-label="Menu" className="flex h-full flex-col">
+        <div className="fixed inset-0 z-[49] animate-fade-in overflow-y-auto overscroll-contain bg-paper/95 px-5 pb-8 pt-24 backdrop-blur-xl lg:hidden">
+          <nav aria-label="Menu" className="flex min-h-full flex-col">
             <div className="flex flex-col">
-              {[{ name: "Home", href: "/" }, ...MAIN, ...MORE.slice(0, 2)].map((item, i) => (
+              {[{ name: "Home", href: "/" }, ...MAIN, ...MORE.slice(0, 2), { name: "Need support?", href: "/contact#support" }].map((item, i) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="display animate-fade-in border-b border-black/[0.06] py-3 text-[2.1rem] text-ink"
+                  className="display animate-fade-in border-b border-black/[0.06] py-2.5 text-[1.75rem] text-ink"
                   style={{ animationDelay: `${i * 35}ms`, animationFillMode: "both" }}
                 >
                   {item.name}
@@ -233,12 +233,12 @@ export function SiteNav() {
               <button type="button" onClick={() => { setSheet(false); openChat(); }} className="btn-outline">
                 <NurFace look={SMALL_LOOK} uid="sheet" className="-ml-2 h-7 w-7" /> Ask Nur
               </button>
-              <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-outline">
+              <Link href="/get-involved" onClick={() => setSheet(false)} className="btn-outline">
                 Volunteer
-              </a>
+              </Link>
             </div>
             <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-8 text-sm text-muted-foreground">
-              {MORE.slice(2).map((m) => (
+              {MORE.slice(2).filter((m) => m.href !== "/contact#support").map((m) => (
                 <Link key={m.href} href={m.href} className="hover:text-ink">
                   {m.name}
                 </Link>

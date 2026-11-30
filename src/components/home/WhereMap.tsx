@@ -38,7 +38,7 @@ export function WhereMap() {
   const current = active === "cairo" ? null : at(active);
 
   return (
-    <section id="where" data-nav="dark" data-nur-aside="where" className="night relative overflow-hidden py-28 sm:py-36">
+    <section id="where" data-nav="dark" data-nur-aside="where" className="night relative overflow-hidden py-20 sm:py-28 lg:py-36">
       <Starfield count={80} seed={11} className="opacity-60" />
       <div className="container relative">
         <SectionHead
@@ -55,7 +55,7 @@ export function WhereMap() {
         <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-center">
           <Reveal className="lg:col-span-8">
             <div className="relative">
-              <svg viewBox="40 20 960 420" className="w-full overflow-visible" role="img" aria-label="A map of the cities where Ramadan Giving works, with an arc to Cairo, Egypt">
+              <svg viewBox="40 20 960 420" className="w-full overflow-visible" role="group" aria-label="A map of the cities where Ramadan Giving works, with an arc to Cairo, Egypt">
                 <defs>
                   <radialGradient id="star-glow">
                     <stop offset="0" stopColor="#FCE6A8" stopOpacity="0.9" />

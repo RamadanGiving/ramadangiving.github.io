@@ -20,7 +20,7 @@ export default function NotFound() {
           It may have moved when we rebuilt the site. Head home, or ask Nur where to find what you&apos;re looking for.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link href="/" className="btn-gold">
+          <Link href="/" className="btn-light">
             Back home
           </Link>
           <button type="button" onClick={() => openChat()} className="btn-ghost-light">

@@ -7,7 +7,7 @@ import { Khatam, Starfield } from "@/components/site/ornaments";
 
 export function MissionVision() {
   return (
-    <section id="mission" className="relative bg-white py-28 sm:py-36">
+    <section id="mission" className="relative bg-white py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Mission and vision"

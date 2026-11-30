@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /** The three LaunchGood campaigns, as big photographs you can walk into. */
 export function CampaignCards() {
   return (
-    <section id="campaigns" className="paper relative py-24 sm:py-32">
+    <section id="campaigns" className="paper relative py-16 sm:py-24 lg:py-32">
       <div className="container">
         <SectionHead
           eyebrow="Give on LaunchGood"
@@ -40,7 +40,7 @@ export function CampaignCards() {
                     sizes={lead ? "(max-width: 1024px) 100vw, 58vw" : "(max-width: 1024px) 100vw, 42vw"}
                     className="absolute inset-0 -z-10 transition duration-1000 group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#031c22]/95 via-[#031c22]/45 to-[#031c22]/0" />
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#031c22]/95 via-[#031c22]/75 to-[#031c22]/0" />
                   <p className="eyebrow text-gold-300">0{i + 1} · LaunchGood</p>
                   <h3
                     className={cn(

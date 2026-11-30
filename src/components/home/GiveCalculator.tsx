@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react";
 import { ETRANSFER, GIVING_TIERS, LINKS } from "@/content/site";
 import { Reveal, SectionHead, useCopy } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ export function GiveCalculator() {
   );
 
   return (
-    <section id="give" data-nur-aside="give" className="relative overflow-hidden bg-white py-28 sm:py-36">
+    <section id="give" data-nur-aside="give" className="relative overflow-hidden bg-white py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Give"
@@ -43,7 +43,7 @@ export function GiveCalculator() {
               What your gift <span className="serif-accent text-brand-700">becomes.</span>
             </>
           }
-          lede="We're 100% volunteer-run, so 100% of every donation goes to the programs. Slide to see what it turns into."
+          lede="We're 100% volunteer-run, with no salaries, so your gift goes to the work. Slide to see what it turns into."
         />
 
         <div className="mt-14 grid gap-6 lg:grid-cols-12">
@@ -115,14 +115,14 @@ export function GiveCalculator() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[12px] text-muted-foreground">One or the other: these are alternatives, not a bundle.</p>
+                <p className="mt-2 text-[13px] text-muted-foreground">Each line is what ${amount.toLocaleString("en-CA")} gives on its own.</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-gold">
-                    Donate on LaunchGood <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                  <Link href="/donate" className="btn-outline">
-                    Other ways
+                  <Link href={`/donate?amount=${amount}#card`} className="btn-gold">
+                    Give ${amount.toLocaleString("en-CA")} <ArrowRight className="h-4 w-4" />
                   </Link>
+                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                    LaunchGood <ArrowUpRight className="h-4 w-4" />
+                  </a>
                 </div>
               </div>
 
@@ -150,7 +150,7 @@ export function GiveCalculator() {
             </div>
           </Reveal>
         </div>
-        <p className="mt-5 text-[12.5px] text-muted-foreground">
+        <p className="mt-5 text-[13px] text-muted-foreground">
           Ramadan Giving operates under Bridging Borders, a government-registered non-profit, and does not issue tax receipts.
         </p>
       </div>

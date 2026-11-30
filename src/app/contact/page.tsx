@@ -79,7 +79,7 @@ export default function Contact() {
       <Community />
 
       {/* ── write to us ──────────────────────────────────────────────────── */}
-      <section id="write" className="bg-white py-24 sm:py-32">
+      <section id="write" className="bg-white py-16 sm:py-24 lg:py-32">
         <div className="container grid gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             <SectionHead
@@ -127,7 +127,7 @@ const STEPS = [
 function Support() {
   const funDay = UPCOMING.find((e) => e.id === "family-fun-day");
   return (
-    <section id="support" className="scroll-mt-28 bg-white pt-24 sm:pt-32">
+    <section id="support" className="scroll-mt-28 bg-white pt-16 sm:pt-24 lg:pt-32">
       <div className="container">
         <Reveal>
           <div data-nav="dark" className="night relative isolate overflow-hidden rounded-[36px] p-7 text-white sm:p-12 lg:p-14">
@@ -143,7 +143,7 @@ function Support() {
                   background.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Asking for support")}`} className="btn-gold">
+                  <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Asking for support")}`} className="btn-light">
                     <Mail className="h-4 w-4" /> Email us
                   </a>
                   <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">

@@ -9,12 +9,12 @@ const STEPS = [
   {
     icon: PenLine,
     title: "Sign up",
-    line: "Join our WhatsApp community, where distribution days are posted first (usually a week or two ahead), or fill in the volunteer form.",
+    line: "Fill in the volunteer form, and join our WhatsApp community, where distribution days are posted first (usually a week or two ahead).",
   },
   {
     icon: MailCheck,
     title: "Hear back from us",
-    line: "If you're accepted, you'll receive an email from us with a link to our WhatsApp volunteer group chat.",
+    line: "We'll email you the next steps and a link to our WhatsApp volunteer group chat.",
   },
   {
     icon: HandHeart,
@@ -54,7 +54,7 @@ const PHOTOS = [
 
 export function DistributionDay() {
   return (
-    <section id="distribution-day" data-nav="dark" className="night relative isolate overflow-hidden py-28 sm:py-36">
+    <section id="distribution-day" data-nav="dark" className="night relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
       <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.08]" />
       <Starfield count={70} seed={31} className="-z-10 opacity-60" />
       <Crescent className="absolute -right-20 top-20 -z-10 hidden h-60 w-60 rotate-[20deg] opacity-40 lg:block" glow={false} />
@@ -107,7 +107,7 @@ export function DistributionDay() {
             <p className="mt-1 text-[0.95rem] text-white/60">Our WhatsApp communities are free to join, and every distribution day lands there first.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm">
+            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm">
               GTA community <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
             <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-ghost-light btn-sm">

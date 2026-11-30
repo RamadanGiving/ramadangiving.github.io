@@ -25,7 +25,7 @@ const IDEAS = [
 
 export function FundraiseAndBlood() {
   return (
-    <section id="fundraise" className="paper relative py-28 sm:py-36">
+    <section id="fundraise" className="paper relative py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead
           eyebrow="Bring your people"
@@ -104,7 +104,7 @@ export function FundraiseAndBlood() {
                   </div>
                 </dl>
                 <p className="mt-8 text-[0.95rem] text-white/70">Follow {CONTACT.instagramHandle} to hear about the next drive.</p>
-                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm mt-4">
+                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm mt-4">
                   <Instagram className="h-4 w-4" aria-hidden /> Follow on Instagram
                 </a>
               </div>

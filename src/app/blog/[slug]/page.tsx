@@ -174,7 +174,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* ── more stories ───────────────────────────────────────────────────── */}
       {morePosts.length > 0 && (
-        <section className="paper py-24 sm:py-32">
+        <section className="paper py-16 sm:py-24 lg:py-32">
           <div className="container">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>

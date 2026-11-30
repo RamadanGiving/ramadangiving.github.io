@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 export function Voices() {
   return (
-    <section className="paper relative py-28 sm:py-36">
+    <section className="paper relative py-20 sm:py-28 lg:py-36">
       <div className="container">
         <SectionHead eyebrow="In their words" title="Why we keep showing up." />
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
@@ -73,24 +73,27 @@ export function JoinCta() {
         <Img src="/media/2025-humans-for-humans" alt="" sizes="100vw" className="object-[50%_35%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#031c22]/95 via-[#031c22]/75 to-[#031c22]/30" />
       </div>
-      <div className="container py-32 sm:py-40">
+      <div className="container py-24 sm:py-32 lg:py-40">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow text-gold-300">The 2027–28 team</p>
+          <p className="eyebrow text-gold-300">Volunteer</p>
           <h2 className="display-lg mt-5 text-white">
-            Welcome to the <span className="serif-accent gold-text">family.</span>
+            There&apos;s a place <span className="serif-accent gold-text">for you.</span>
           </h2>
           <p className="lede mt-6 text-white/75">
-            Applications for next year&apos;s team closed on November 10. To everyone joining: we can&apos;t wait to build 2027 with you. Not on
-            the team? Event-based volunteering is open all year. No experience needed, just show up.
+            Pack lunch bags, hand out winter kits, run a camp station. Volunteering is open all year in the GTA, Hamilton, Waterloo and
+            Ottawa. No experience needed, just show up.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-gold">
-              Join the WhatsApp community
+            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn bg-white text-ink hover:bg-white/90">
+              Sign up to volunteer <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
-            <Link href="/get-involved" className="btn-ghost-light">
-              Ways to get involved
-            </Link>
+            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+              WhatsApp community <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
           </div>
+          <p className="mt-6 text-[13px] text-white/55">
+            Welcome to the 2027–28 team. The core team opens applications once a year; follow @ramadan.giving for the next round.
+          </p>
         </Reveal>
       </div>
     </section>
@@ -101,7 +104,7 @@ export function HomeFaq() {
   const [open, setOpen] = useState<number | null>(0);
   const items = FAQS.slice(0, 5);
   return (
-    <section className="bg-white py-28 sm:py-36">
+    <section className="bg-white py-20 sm:py-28 lg:py-36">
       <div className="container grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHead eyebrow="Questions" title="Good to know." lede="Or ask Nur: she knows all of this, and more." />

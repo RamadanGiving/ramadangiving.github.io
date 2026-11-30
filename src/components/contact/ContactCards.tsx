@@ -23,7 +23,7 @@ const SOCIAL = [
 export function Inboxes() {
   const { copied, copy } = useCopy();
   return (
-    <section id="email" className="bg-white py-24 sm:py-32">
+    <section id="email" className="bg-white py-16 sm:py-24 lg:py-32">
       <div className="container">
         <SectionHead
           eyebrow="Email"
@@ -73,7 +73,7 @@ export function Inboxes() {
 
 export function Community() {
   return (
-    <section id="community" className="paper py-24 sm:py-32">
+    <section id="community" className="paper py-16 sm:py-24 lg:py-32">
       <div className="container">
         <SectionHead
           eyebrow="Follow along"

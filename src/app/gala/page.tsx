@@ -66,7 +66,7 @@ export default function GalaPage() {
       <section data-nav="dark" className="night relative isolate overflow-hidden">
         <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.16]" />
         <Starfield count={130} seed={88} className="-z-10" />
-        <Crescent className="absolute left-1/2 top-24 -z-10 h-[300px] w-[300px] -translate-x-1/2 rotate-[-18deg] opacity-25 sm:h-[460px] sm:w-[460px]" />
+        <Crescent className="absolute left-1/2 top-24 -z-10 h-[300px] w-[300px] -translate-x-1/2 rotate-[-18deg] opacity-[0.12] sm:h-[460px] sm:w-[460px]" />
         <div className="container relative pb-24 pt-36 text-center sm:pb-32 sm:pt-44">
           <p className="eyebrow animate-fade-in text-gold-300">Second annual fundraising gala</p>
           <h1 className="mt-7 animate-fade-in [animation-delay:100ms] [animation-fill-mode:both]">
@@ -105,7 +105,7 @@ export default function GalaPage() {
         </div>
       </section>
 
-      <section className="paper py-28 sm:py-36">
+      <section className="paper py-20 sm:py-28 lg:py-36">
         <div className="container">
           <SectionHead
             eyebrow="The evening"
@@ -134,7 +134,7 @@ export default function GalaPage() {
         </div>
       </section>
 
-      <section className="bg-white py-28 sm:py-36">
+      <section className="bg-white py-20 sm:py-28 lg:py-36">
         <div className="container grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHead
@@ -174,7 +174,7 @@ export default function GalaPage() {
           <Img src="/media/2025-community" alt="" sizes="100vw" />
           <div className="absolute inset-0 bg-[#031c22]/85" />
         </div>
-        <div className="container py-28 sm:py-36">
+        <div className="container py-20 sm:py-28 lg:py-36">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <Reveal>
               <p className="eyebrow text-gold-300">March 8, 2025 · Oakville</p>
@@ -201,7 +201,7 @@ export default function GalaPage() {
         </div>
       </section>
 
-      <section className="paper py-28 sm:py-36">
+      <section className="paper py-20 sm:py-28 lg:py-36">
         <div className="container">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
             <SectionHead

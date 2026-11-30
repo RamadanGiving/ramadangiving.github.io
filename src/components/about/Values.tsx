@@ -16,7 +16,7 @@ const ICON: Record<(typeof VALUES)[number]["title"], LucideIcon> = {
 
 export function Values() {
   return (
-    <section id="values" data-nav="dark" className="night relative isolate overflow-hidden py-28 sm:py-36">
+    <section id="values" data-nav="dark" className="night relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
       <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.08]" />
       <Starfield count={60} seed={27} className="-z-10 opacity-60" />
       <Khatam className="absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] text-gold-300/[0.08]" />

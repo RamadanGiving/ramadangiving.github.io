@@ -28,7 +28,7 @@ const PHOTO_ALT: Record<string, string> = {
 
 export function HowWeWork() {
   return (
-    <section id="how-we-work" className="paper relative py-28 sm:py-36">
+    <section id="how-we-work" className="paper relative py-20 sm:py-28 lg:py-36">
       <div className="container">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
           <SectionHead

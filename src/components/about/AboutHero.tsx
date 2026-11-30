@@ -35,7 +35,7 @@ export function AboutHero() {
           </h1>
           <p className="lede mt-7 max-w-[36rem] animate-fade-in text-white/70 [animation-delay:280ms] [animation-fill-mode:both]">{ORG.origin}</p>
           <div className="mt-9 flex animate-fade-in flex-wrap gap-3 [animation-delay:380ms] [animation-fill-mode:both]">
-            <a href="#story" className="btn-gold px-6">
+            <a href="#story" className="btn-light px-6">
               Read our story <ArrowDown className="h-4 w-4" aria-hidden />
             </a>
             <Link href="/get-involved" className="btn-ghost-light px-6">

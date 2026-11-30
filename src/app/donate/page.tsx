@@ -12,10 +12,11 @@ export default function Donate() {
   return (
     <>
       <DonateHero />
-      <CampaignCards />
+      {/* One clear path: see what a gift becomes, give it by card, then the other ways. */}
       <GiftCalculator />
-      <ETransferSection />
       <CardGiving />
+      <CampaignCards />
+      <ETransferSection />
       <InKind />
       <MoreWays />
     </>

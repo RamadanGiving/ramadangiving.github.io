@@ -34,7 +34,7 @@ const POINTS: { icon: LucideIcon; title: string; line: string; links?: { label: 
 
 export function Transparency() {
   return (
-    <section id="transparency" className="paper relative py-28 sm:py-36">
+    <section id="transparency" className="paper relative py-20 sm:py-28 lg:py-36">
       <div className="container grid gap-14 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <SectionHead

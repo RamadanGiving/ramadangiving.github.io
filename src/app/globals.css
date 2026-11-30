@@ -208,6 +208,14 @@
     @apply btn bg-ink text-white hover:bg-brand-900;
     box-shadow: 0 10px 24px -14px rgba(14, 30, 34, 0.8);
   }
+  .btn-light {
+    @apply btn text-ink;
+    background: #fff;
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  }
+  .btn-light:hover {
+    background: rgba(255, 255, 255, 0.9);
+  }
   .btn-ghost-light {
     @apply btn text-white;
     background: rgba(255, 255, 255, 0.08);
@@ -752,4 +760,13 @@ html[data-sheet-open] .pet {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
+}
+
+/* ...and on phones while a form field has focus */
+@media (max-width: 640px) {
+  html[data-field-focus] .pet {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
 }

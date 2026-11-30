@@ -103,7 +103,7 @@ const EXTRA: (FaqItem & { group: FaqGroupId; after?: string })[] = [
     group: "about",
     after: "Who runs Ramadan Giving?",
     q: "Is Ramadan Giving a registered charity?",
-    a: "Ramadan Giving operates as an initiative under Bridging Borders, a government-registered non-profit organization (NPO) in Canada.",
+    a: "No. Ramadan Giving isn't a CRA-registered charity, so donations aren't tax-deductible and we don't issue tax receipts. We operate as an initiative under Bridging Borders, a government-registered non-profit organization (NPO) in Canada.",
   },
   {
     id: "learn-more",

@@ -27,11 +27,11 @@ export function AskNurCard() {
             Still curious? <span className="serif-accent gold-text pr-1">Ask Nur.</span>
           </h2>
           <p className="lede mt-5 max-w-xl text-white/70">
-            She knows our programs, events and ways to give, and she answers right here on the page. Or write to the team: we&apos;ll get
-            back to you within 48 hours.
+            She knows our programs, events and ways to give, and she answers right here on the page. Or write to the team, and a volunteer
+            will get back to you.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <button type="button" onClick={() => openChat()} className="btn-gold px-6">
+            <button type="button" onClick={() => openChat()} className="btn-light px-6">
               <MessageCircle className="h-4 w-4" /> Ask Nur
             </button>
             <Link href="/contact" className="btn-ghost-light px-6">

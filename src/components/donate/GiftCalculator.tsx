@@ -40,7 +40,7 @@ export function GiftCalculator() {
   };
 
   return (
-    <section id="give" data-nur-aside="give" className="relative overflow-hidden bg-white py-24 sm:py-32">
+    <section id="give" data-nur-aside="give" className="relative overflow-hidden bg-white py-16 sm:py-24 lg:py-32">
       <div className="container">
         <SectionHead
           eyebrow="What it becomes"
@@ -137,14 +137,23 @@ export function GiftCalculator() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[12px] text-muted-foreground">One or the other: these are alternatives, not a bundle.</p>
+              <p className="mt-2 text-[13px] text-muted-foreground">Each line is what ${amount.toLocaleString("en-CA")} gives on its own.</p>
 
               <div className="mt-auto pt-8">
                 <div className="flex flex-wrap gap-2">
-                  <a href="#card" className="btn-ink">
-                    <CreditCard className="h-4 w-4" /> Give by card
+                  <a
+                    href={`?amount=${amount}#card`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      history.replaceState(null, "", `?amount=${amount}#card`);
+                      window.dispatchEvent(new CustomEvent("rg:donate-prefill", { detail: { amount } }));
+                      document.getElementById("card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="btn-gold"
+                  >
+                    <CreditCard className="h-4 w-4" /> Give ${amount.toLocaleString("en-CA")} by card
                   </a>
-                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-gold">
+                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-outline">
                     LaunchGood <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>

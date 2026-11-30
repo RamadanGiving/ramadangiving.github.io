@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function Karaoke({
   text,
   className,
-  dim = "rgba(14,30,34,.16)",
+  dim = "rgba(14,30,34,.5)",
   lit = "#0E1E22",
   accent = [] as string[],
 }: {
@@ -48,7 +48,7 @@ export function Karaoke({
       spans.forEach((s, i) => {
         const on = i < n;
         s.style.color = on ? (s.dataset.a ? "" : lit) : dim;
-        s.style.opacity = on || !s.dataset.a ? "1" : "0.25";
+        s.style.opacity = on || !s.dataset.a ? "1" : "0.55";
       });
     };
     const onScroll = () => {

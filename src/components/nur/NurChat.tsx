@@ -267,7 +267,8 @@ export function NurChat(p: Props) {
                 </button>
               </div>
               <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
-                {p.notice ? `${p.notice} ` : ""}Nur answers from this site. For anything personal, email givingramadan@gmail.com
+                {p.notice ? `${p.notice} ` : ""}Nur answers from this site and can make mistakes. For anything personal, or a zakat ruling, ask the
+                team: givingramadan@gmail.com
               </p>
             </form>
             )}

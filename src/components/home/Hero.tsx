@@ -66,6 +66,13 @@ export function Hero() {
               Ask Nur anything
             </button>
           </div>
+          <p className="mt-5 animate-fade-in text-[0.92rem] text-white/60 [animation-delay:520ms] [animation-fill-mode:both]">
+            Need support for your family?{" "}
+            <Link href="/contact#support" className="font-medium text-gold-200 underline decoration-gold-200/40 underline-offset-4 transition hover:decoration-gold-200">
+              We&apos;re here for you
+            </Link>
+            .
+          </p>
           <dl className="mt-12 flex animate-fade-in flex-wrap gap-x-8 gap-y-4 [animation-delay:560ms] [animation-fill-mode:both]">
             {[
               ["$517K+", "raised since 2021"],

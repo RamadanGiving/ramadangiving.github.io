@@ -451,8 +451,12 @@ const INTENTS: Intent[] = [
     words: ["zakat", "zakah", "nisab", "zakaat"],
     weight: 1.3,
     reply: () => ({
-      say: "You can work out your zakat with our calculator.",
-      more: ["If you'd like your zakat directed to a specific program, email givingramadan@gmail.com and the team will confirm what's eligible."],
+      say: "You can work out your zakat with our calculator: it's 2.5% of your net savings once they reach the nisab.",
+      more: [
+        "The nisab is the value of 595 g of silver or 85 g of gold. The calculator lets you choose, with this month's prices.",
+        "You can give it by card to our Zakat fund, or email givingramadan@gmail.com and the team will confirm which programs are eligible.",
+        "For a ruling on your own situation, please ask a scholar you trust.",
+      ],
       actions: [{ label: "Zakat calculator", href: "/zakat" }],
     }),
   },
@@ -713,9 +717,9 @@ export const TOUR: { target: string; line: string }[] = [
   { target: "#story", line: "It started in the middle of COVID with two friends and a simple belief: no one should struggle alone." },
   { target: "#impact", line: "Since 2021: $517K+ raised, 6,500+ meals and lunch bags, 3,300+ food packages." },
   { target: "#programs", line: "Five programs: the unhoused, families, Camp Giving, wellness and community." },
+  { target: "#give", line: "This is where you come in. $2 is a lunch bag, and you can slide to see what your gift becomes." },
   { target: "#moments", line: "Our latest moments live here, and every year since 2021 has its own chapter on the Impact page." },
-  { target: "#upcoming", line: "Next: Family Fun Day on January 3, and the gala on February 21, 2027." },
-  { target: "#give", line: "And this is where you come in. $2 is a lunch bag. Want to help?" },
+  { target: "#upcoming", line: "And next: Family Fun Day on January 3, then Ramadan and our gala in February. Come with us?" },
 ];
 
 export function momentCount() {
