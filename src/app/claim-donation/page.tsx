@@ -1,5 +1,7 @@
 "use client";
 
+import { CONTACT } from "@/content/site";
+import { PageHead } from "@/components/site/utility";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search, FileText, CheckCircle2, AlertCircle } from "lucide-react";
@@ -13,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export default function ClaimDonation() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [transactionId, setTransactionId] = useState("");
   const [claimToken, setClaimToken] = useState("");
   const [email, setEmail] = useState("");
@@ -21,12 +23,22 @@ export default function ClaimDonation() {
   const [donation, setDonation] = useState<any>(null);
   const [isClaimed, setIsClaimed] = useState(false);
 
-  // Redirect if not authenticated
+  // Redirect if not authenticated (once we know: a signed-in donor reloading this page is not sent away)
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.push(`/login?from=${encodeURIComponent("/claim-donation")}`);
     }
-  }, [user, router]);
+  }, [user, loading, router]);
+
+  // The code from the gift they just made, if this browser still has it.
+  useEffect(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get("claim_token") || sessionStorage.getItem("donation_claim_token");
+      if (code) setClaimToken(code);
+    } catch {
+      /* no storage: they can type it */
+    }
+  }, []);
 
   const handleSearch = async () => {
     if (!transactionId && !claimToken) {
@@ -115,26 +127,29 @@ export default function ClaimDonation() {
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-4">
-      <Card className="w-full max-w-md border-border/50">
-        <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-2xl font-bold text-foreground">Claim Your Donation</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Link your anonymous or guest donation to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
+    <div className="mx-auto w-full max-w-[600px] space-y-7">
+      <PageHead
+        eyebrow="Your account"
+        title={
+          <>
+            Claim a <span className="serif-accent text-brand-700">gift.</span>
+          </>
+        }
+        lede="Gave as a guest or anonymously? Add that gift to your account with the code you were shown after giving."
+      />
+      <Card>
+        <CardContent className="space-y-6 p-6 sm:p-8">
           {!donation ? (
             <>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="transaction-id">Transaction ID</Label>
+                  <Label htmlFor="transaction-id">Reference</Label>
                   <Input
                     id="transaction-id"
-                    placeholder="Enter transaction ID"
+                    placeholder="The reference from your gift"
                     value={transactionId}
                     onChange={(e) => setTransactionId(e.target.value)}
-                    className="h-12 rounded-xl"
+                   
                   />
                 </div>
                 <div className="relative">
@@ -146,13 +161,13 @@ export default function ClaimDonation() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="claim-token">Claim Token</Label>
+                  <Label htmlFor="claim-token">Claim code</Label>
                   <Input
                     id="claim-token"
-                    placeholder="Enter claim token"
+                    placeholder="The code shown after your gift"
                     value={claimToken}
                     onChange={(e) => setClaimToken(e.target.value)}
-                    className="h-12 rounded-xl"
+                   
                   />
                 </div>
               </div>
@@ -160,19 +175,19 @@ export default function ClaimDonation() {
               <Button
                 onClick={handleSearch}
                 disabled={isLoading || (!transactionId && !claimToken)}
-                className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold"
+                className="w-full h-12"
               >
                 <Search className="w-4 h-4 mr-2" />
-                {isLoading ? "Searching..." : "Search Donation"}
+                {isLoading ? "Looking…" : "Find my gift"}
               </Button>
             </>
           ) : (
             <>
               {isClaimed ? (
-                <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
+                <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20">
                   <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-500">
                     <AlertCircle className="w-5 h-5" />
-                    <p className="text-sm font-medium">Already Claimed</p>
+                    <p className="text-sm font-medium">Already claimed</p>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
                     This donation has already been claimed by another account.
@@ -180,10 +195,10 @@ export default function ClaimDonation() {
                 </div>
               ) : (
                 <>
-                  <div className="p-4 rounded-xl bg-secondary/30 space-y-3">
+                  <div className="p-4 rounded-2xl bg-secondary/30 space-y-3">
                     <div className="flex items-center gap-2">
                       <FileText className="w-5 h-5 text-primary" />
-                      <p className="font-medium text-foreground">Donation Found</p>
+                      <p className="font-medium text-foreground">We found your gift</p>
                     </div>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
@@ -211,14 +226,14 @@ export default function ClaimDonation() {
 
                   {donation.donor_type === "guest" && (
                     <div className="space-y-2">
-                      <Label htmlFor="email">Verify Email</Label>
+                      <Label htmlFor="email">Confirm your email</Label>
                       <Input
                         id="email"
                         type="email"
-                        placeholder={donation.guest_info?.email || "Enter email"}
+                        placeholder={donation.guest_info?.email || "you@example.com"}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="h-12 rounded-xl"
+                       
                       />
                       <p className="text-xs text-muted-foreground">
                         Enter the email address used for this donation
@@ -229,10 +244,10 @@ export default function ClaimDonation() {
                   <Button
                     onClick={handleClaim}
                     disabled={isLoading || (donation.donor_type === "guest" && !email)}
-                    className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold"
+                    className="w-full h-12"
                   >
                     <CheckCircle2 className="w-4 h-4 mr-2" />
-                    {isLoading ? "Claiming..." : "Claim Donation"}
+                    {isLoading ? "Adding…" : "Add it to my account"}
                   </Button>
 
                   <Button
@@ -255,8 +270,8 @@ export default function ClaimDonation() {
           <div className="pt-4 border-t border-border">
             <p className="text-xs text-muted-foreground text-center">
               Need help? Contact us at{" "}
-              <a href="mailto:support@ramadangiving.org" className="text-primary hover:underline">
-                support@ramadangiving.org
+              <a href={`mailto:${CONTACT.general}`} className="font-medium text-brand-700 underline-offset-4 hover:underline">
+                {CONTACT.general}
               </a>
             </p>
           </div>

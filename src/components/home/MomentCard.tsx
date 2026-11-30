@@ -1,11 +1,21 @@
-import { MapPin, Sparkles } from "lucide-react";
+import { HandHeart, HeartPulse, MapPin, ShoppingBasket, Soup, Sparkles, Tent, UsersRound, type LucideIcon } from "lucide-react";
 import { PROGRAM_LABEL, type Moment } from "@/content/site";
 import { Img } from "@/components/site/primitives";
-import { Khatam } from "@/components/site/ornaments";
 import { cn } from "@/lib/utils";
 
 /** Moments that get the brand-tinted card, so the rail has rhythm. */
 const TINTED: Moment["program"][] = ["gala", "children"];
+
+/** A moment without a photo wears its program's emblem, so a row of them isn't one star repeated. */
+const EMBLEM: Record<Moment["program"], LucideIcon> = {
+  unhoused: Soup,
+  families: ShoppingBasket,
+  children: Tent,
+  wellness: HeartPulse,
+  community: HandHeart,
+  team: UsersRound,
+  gala: Sparkles,
+};
 
 export function momentDate(m: Moment) {
   const d = new Date(`${m.date}T12:00:00`);
@@ -20,6 +30,7 @@ export function momentDate(m: Moment) {
 export function MomentCard({ m, className }: { m: Moment; className?: string }) {
   const tinted = TINTED.includes(m.program);
   const d = momentDate(m);
+  const Emblem = EMBLEM[m.program];
   return (
     <article
       className={cn(
@@ -34,7 +45,23 @@ export function MomentCard({ m, className }: { m: Moment; className?: string }) 
         </div>
       ) : (
         <div className={cn("relative flex aspect-[16/10] items-end overflow-hidden p-6", tinted ? "" : "bg-gradient-to-br from-brand-50 to-[#F6F0E2]")}>
-          <Khatam className={cn("absolute -right-10 -top-10 h-56 w-56 transition duration-700 group-hover:rotate-45", tinted ? "text-gold-500/40" : "text-brand-700/[0.12]")} />
+          <Emblem
+            aria-hidden
+            strokeWidth={0.7}
+            className={cn(
+              "absolute -bottom-9 -right-7 h-44 w-44 -rotate-6 transition duration-700 group-hover:-translate-y-1 group-hover:rotate-0",
+              tinted ? "text-gold-600/30" : "text-brand-700/[0.13]",
+            )}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              "absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-2xl bg-white/85 shadow-soft ring-1",
+              tinted ? "text-gold-700 ring-gold-500/30" : "text-brand-700 ring-brand-700/10",
+            )}
+          >
+            <Emblem className="h-5 w-5" strokeWidth={1.7} />
+          </span>
           <div className="relative">
             <p className={cn("eyebrow", tinted ? "text-gold-700" : "text-brand-700")}>{d.month} {d.year}</p>
             {d.day ? (

@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Heart, Share2, Loader2, CreditCard, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Heart, Share2, Loader2, CreditCard, CheckCircle2 } from "lucide-react";
+import { Starfield } from "@/components/site/ornaments";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import Image from "next/image";
@@ -32,15 +34,8 @@ interface Campaign {
   platform?: string | null;
 }
 
-// Impact messages based on category
-const impactMessages: Record<string, string> = {
-  "Water": "Each $100 provides clean water for a family for a year",
-  "Food": "Each $100 feeds a family for an entire month",
-  "Education": "Each $100 sponsors a child's education for 3 months",
-  "Healthcare": "Each $100 provides medical care for 5 patients",
-  "Orphans": "Each $100 supports an orphan for 2 weeks",
-  "Emergency": "Each $100 delivers emergency supplies to 10 families",
-};
+/** Said on every campaign: the one promise that holds for all of them. */
+const PROMISE = "We're 100% volunteer-run, so your gift goes to the work, not to salaries.";
 
 export default function CampaignDetailClient() {
   const { user } = useAuth();
@@ -51,6 +46,7 @@ export default function CampaignDetailClient() {
   const { data: campaign, isLoading: campaignLoading } = useQuery({
     queryKey: ["campaign", id],
     queryFn: async () => {
+      if (!supabase) throw new Error("Campaigns are not available");
       const { data, error } = await supabase
         .from("campaigns")
         .select("*")
@@ -61,6 +57,7 @@ export default function CampaignDetailClient() {
       return data as Campaign;
     },
     enabled: !!id,
+    retry: 1,
   });
 
   const handleShare = async () => {
@@ -82,16 +79,16 @@ export default function CampaignDetailClient() {
 
   if (campaignLoading) {
     return (
-      <div className="space-y-6 max-w-6xl mx-auto px-4">
+      <div className="space-y-6" aria-busy="true" aria-label="Loading the campaign">
         <div className="grid md:grid-cols-5 gap-8">
           <div className="md:col-span-3 space-y-6">
-            <Skeleton className="h-64 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-[28px]" />
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-2/3" />
           </div>
           <div className="md:col-span-2">
-            <Skeleton className="h-96 w-full rounded-2xl" />
+            <Skeleton className="h-96 w-full rounded-[28px]" />
           </div>
         </div>
       </div>
@@ -100,12 +97,26 @@ export default function CampaignDetailClient() {
 
   if (!campaign) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
-        <Heart className="w-16 h-16 text-muted-foreground/30" />
-        <p className="text-muted-foreground">Campaign not found</p>
-        <Button variant="outline" onClick={() => router.push("/programs")}>
-          Browse Campaigns
-        </Button>
+      <div className="mx-auto w-full max-w-[720px]">
+        <section className="dawn-card relative isolate overflow-hidden rounded-[32px] px-7 py-12 text-center sm:rounded-[36px] sm:px-14 sm:py-16">
+          <Starfield count={32} seed={61} className="-z-10 opacity-70" />
+          <p className="eyebrow text-gold-700">Campaigns</p>
+          <h1 className="display mx-auto mt-5 max-w-[15ch] text-[clamp(2.1rem,5vw,3.2rem)] leading-[1] text-ink">
+            This campaign isn&apos;t open <span className="serif-accent text-brand-700">right now.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-[44ch] text-[1.02rem] leading-relaxed text-ink/75">
+            It may have closed, or its page couldn&apos;t be loaded. Every way to give, including our LaunchGood campaigns and e-Transfer, is on the
+            donate page.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/donate" className="btn-gold">
+              Ways to give <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link href="/programs" className="btn-outline">
+              What we do
+            </Link>
+          </div>
+        </section>
       </div>
     );
   }
@@ -114,7 +125,6 @@ export default function CampaignDetailClient() {
   const progress = campaign.goal_amount > 0 
     ? (Number(campaign.raised_amount) / Number(campaign.goal_amount)) * 100 
     : 0;
-  const impactMessage = impactMessages[campaign.category] || "Every donation makes a difference";
 
   // Donation form component (reused)
   const DonationForm = ({ isSticky = false }: { isSticky?: boolean }) => (
@@ -182,9 +192,7 @@ export default function CampaignDetailClient() {
                 </div>
                 
                 {/* Title - More prominent */}
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight tracking-tight">
-                  {campaign.title}
-                </h1>
+                <h1 className="display-md text-ink">{campaign.title}</h1>
                 
                 {/* Description - Better typography */}
                 {campaign.description && (
@@ -264,9 +272,7 @@ export default function CampaignDetailClient() {
             {/* Section Header - Cleaner */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-border/50">
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                  Make a Donation
-                </h2>
+                <h2 className="display-sm text-ink">Make a donation</h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   Complete your donation securely below. All payments are processed by {campaign.platform === 'gofundme' ? 'GoFundMe' : 'LaunchGood'}.
                 </p>
@@ -380,7 +386,7 @@ export default function CampaignDetailClient() {
 
   // Internal campaign (existing layout)
   return (
-    <div className="max-w-6xl mx-auto px-4">
+    <div>
       {/* Back Button */}
       <Button
         variant="ghost"
@@ -396,7 +402,7 @@ export default function CampaignDetailClient() {
         {/* Left Column: Content */}
         <div className="md:col-span-3 space-y-6">
           {/* Hero Image */}
-          <div className="relative overflow-hidden rounded-2xl">
+          <div className="relative overflow-hidden rounded-[28px]">
             {campaign.image_url ? (
               <Image
                 src={campaign.image_url}
@@ -418,14 +424,10 @@ export default function CampaignDetailClient() {
           {/* Title and Category */}
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                {campaign.category}
-              </p>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-                {campaign.title}
-              </h1>
+              <p className="eyebrow text-brand-700">{campaign.category}</p>
+              <h1 className="display mt-2 text-[clamp(1.9rem,3.6vw,2.8rem)] leading-[1.02] text-ink">{campaign.title}</h1>
             </div>
-            <Button variant="ghost" size="icon" onClick={handleShare}>
+            <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share this campaign" title="Share this campaign">
               <Share2 className="w-5 h-5" />
             </Button>
           </div>
@@ -458,20 +460,16 @@ export default function CampaignDetailClient() {
 
           {/* About this Campaign - Moved UP */}
           <div className="space-y-2">
-            <h2 className="font-semibold text-foreground text-lg">About this Campaign</h2>
+            <h2 className="font-display text-lg font-semibold tracking-tight text-ink">About this campaign</h2>
             <p className="text-muted-foreground leading-relaxed">
               {campaign.description || "Help support this important cause and make a difference in people's lives."}
             </p>
           </div>
 
           {/* Impact Box - Gold Highlighted */}
-          <Card className="border-2 border-gold/40 bg-gradient-to-r from-gold/10 to-gold/5">
-            <CardContent className="p-5">
-              <p className="text-gold font-semibold text-lg text-center">
-                💛 {impactMessage}
-              </p>
-            </CardContent>
-          </Card>
+          <p className="rounded-3xl bg-gold-50 px-6 py-5 text-center text-[1.02rem] font-medium leading-snug text-gold-700 ring-1 ring-gold-500/30">
+            {PROMISE}
+          </p>
 
           {/* Mobile: Donation Form shows here */}
           <div className="md:hidden">

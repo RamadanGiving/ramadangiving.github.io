@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountNav, PageHead } from "@/components/site/utility";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Mail, Phone, MapPin, Save, Upload } from "lucide-react";
+import { User, Mail, Phone, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -96,7 +97,7 @@ export default function ProfilePage() {
 
   if (loading || isLoading) {
     return (
-      <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-96" />
       </div>
@@ -108,34 +109,35 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Profile Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your personal information</p>
-      </div>
+    <div className="space-y-7">
+      <PageHead
+        eyebrow="Your account"
+        title={
+          <>
+            Your <span className="serif-accent text-brand-700">details.</span>
+          </>
+        }
+        lede="The name and contact details we keep with your gifts."
+      />
+      <AccountNav />
 
       <form onSubmit={handleSubmit}>
         <Card className="border-border/50">
           <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
+            <CardTitle>About you</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Profile Picture */}
-            <div className="flex items-center gap-6">
-              <Avatar className="w-24 h-24">
+            <div className="flex items-center gap-5">
+              <Avatar className="h-20 w-20 shrink-0">
                 <AvatarImage src={profile?.profile_image_url} />
                 <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
                   {fullName.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <Button type="button" variant="outline" className="rounded-xl">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload Photo
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">
-                  JPG, PNG or GIF. Max size 2MB.
-                </p>
+              <div className="min-w-0">
+                <p className="truncate font-display text-xl font-semibold tracking-tight text-ink">{fullName || user.email?.split("@")[0]}</p>
+                <p className="mt-1 truncate text-sm text-muted-foreground">Signed in as {user.email}</p>
               </div>
             </div>
 
@@ -149,32 +151,32 @@ export default function ProfilePage() {
                   type="email"
                   value={user.email || ""}
                   disabled
-                  className="pl-10 h-12 rounded-xl bg-muted"
+                  className="pl-10 bg-muted"
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Email cannot be changed. Contact support if you need to update it.
+                Your email can't be changed here. Write to us if you need it updated.
               </p>
             </div>
 
             {/* Full Name */}
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor="fullName">Full name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="fullName"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="John Doe"
-                  className="pl-10 h-12 rounded-xl"
+                  placeholder="Your name"
+                  className="pl-10"
                 />
               </div>
             </div>
 
             {/* Phone */}
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Phone number</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
@@ -182,8 +184,8 @@ export default function ProfilePage() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+1 (555) 123-4567"
-                  className="pl-10 h-12 rounded-xl"
+                  placeholder="Your phone number"
+                  className="pl-10"
                 />
               </div>
             </div>
@@ -193,37 +195,37 @@ export default function ProfilePage() {
               <Label>Mailing address (optional)</Label>
               <div className="space-y-3">
                 <Input
-                  placeholder="Street Address"
+                  placeholder="Street address"
                   value={address.street}
                   onChange={(e) => setAddress({ ...address, street: e.target.value })}
-                  className="h-12 rounded-xl"
+                 
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     placeholder="City"
                     value={address.city}
                     onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    className="h-12 rounded-xl"
+                   
                   />
                   <Input
-                    placeholder="State/Province"
+                    placeholder="Province"
                     value={address.state}
                     onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                    className="h-12 rounded-xl"
+                   
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Input
-                    placeholder="ZIP/Postal Code"
+                    placeholder="Postal code"
                     value={address.zip}
                     onChange={(e) => setAddress({ ...address, zip: e.target.value })}
-                    className="h-12 rounded-xl"
+                   
                   />
                   <Input
                     placeholder="Country"
                     value={address.country}
                     onChange={(e) => setAddress({ ...address, country: e.target.value })}
-                    className="h-12 rounded-xl"
+                   
                   />
                 </div>
               </div>
@@ -232,10 +234,10 @@ export default function ProfilePage() {
             <Button
               type="submit"
               disabled={updateProfile.isPending}
-              className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold"
+              className="h-12 w-full"
             >
               <Save className="w-4 h-4 mr-2" />
-              {updateProfile.isPending ? "Saving..." : "Save Changes"}
+              {updateProfile.isPending ? "Saving…" : "Save changes"}
             </Button>
           </CardContent>
         </Card>

@@ -54,25 +54,6 @@
     --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.25);
   }
 
-  .dark {
-    --background: 192 60% 6%;
-    --foreground: 40 30% 94%;
-    --card: 192 50% 10%;
-    --card-foreground: 40 30% 94%;
-    --popover: 192 50% 10%;
-    --popover-foreground: 40 30% 94%;
-    --primary: 42 54% 55%;
-    --primary-hover: 42 54% 62%;
-    --primary-foreground: 192 60% 6%;
-    --secondary: 192 40% 14%;
-    --secondary-foreground: 40 30% 94%;
-    --muted: 192 40% 14%;
-    --muted-foreground: 40 10% 70%;
-    --border: 192 30% 18%;
-    --input: 192 30% 20%;
-    --ring: 42 54% 55%;
-  }
-
   * {
     @apply border-border;
   }
@@ -437,11 +418,39 @@
   top: 0;
   width: 0;
   height: 0;
+  /* Nothing to see: her engine reads the phone's bottom bar from here, to float clear of it. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   z-index: 60;
   pointer-events: none;
 }
 .pet[hidden] {
   display: none;
+}
+/* Stardust she leaves behind while she floats from place to place */
+.pet__dust i {
+  position: absolute;
+  width: var(--s, 7px);
+  height: var(--s, 7px);
+  margin: calc(var(--s, 7px) / -2) 0 0 calc(var(--s, 7px) / -2);
+  background: #d9b25a;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+  animation: pet-dust var(--d, 1.4s) ease-out forwards;
+}
+/* Each one is born behind her and shows as she moves on: bright for a moment, then it falls and fades. */
+@keyframes pet-dust {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) rotate(0deg);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translateY(2px) scale(1) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.3) rotate(60deg);
+  }
 }
 .pet__body {
   position: absolute;
