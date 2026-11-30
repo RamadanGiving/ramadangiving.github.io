@@ -70,7 +70,7 @@ export function JoinCta() {
   return (
     <section data-nav="dark" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <Img src="/media/2025-humans-for-humans" alt="" sizes="100vw" className="object-[50%_35%]" />
+        <Img src="/media/2025-humans-for-humans" alt="" sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#031c22]/95 via-[#031c22]/75 to-[#031c22]/30" />
       </div>
       <div className="container py-24 sm:py-32 lg:py-40">

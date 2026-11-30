@@ -61,7 +61,6 @@ export function AboutHero() {
                 alt="The Ramadan Giving team together indoors, sitting and standing in rows and smiling at the camera"
                 className="aspect-[4/5.2]"
                 sizes="(max-width: 1024px) 80vw, 30vw"
-                position="50% 100%"
                 priority
               />
             </div>
@@ -72,7 +71,6 @@ export function AboutHero() {
                 alt="A volunteer and a young girl hugging and laughing on a day out in Cairo"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 40vw, 15vw"
-                position="50% 30%"
                 priority
               />
             </div>

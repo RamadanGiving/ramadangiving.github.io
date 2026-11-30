@@ -341,7 +341,7 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
                     key={p.src}
                     className={cn(
                       "relative overflow-hidden rounded-[22px] bg-brand-900",
-                      rest.length === 1 ? "aspect-[16/9]" : rest.length === 2 ? "aspect-[4/3]" : "aspect-square",
+                      rest.length === 1 ? "aspect-[4/3]" : rest.length === 2 ? "aspect-[4/3]" : "aspect-square",
                     )}
                   >
                     <Img src={p.src} alt={p.alt} sizes="(max-width: 1024px) 33vw, 19vw" />

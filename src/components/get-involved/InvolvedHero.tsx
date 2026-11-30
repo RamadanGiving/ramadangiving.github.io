@@ -74,7 +74,6 @@ export function InvolvedHero() {
                 alt="A volunteer and a young girl laughing on a mountain of packed green grocery bags"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 55vw, 26vw"
-                position="45% 50%"
                 priority
               />
             </div>
@@ -87,7 +86,6 @@ export function InvolvedHero() {
                   src="/media/2025-camp-shoulders"
                   alt="A volunteer laughing as he carries a young boy on his shoulders"
                   sizes="(max-width: 1024px) 40vw, 18vw"
-                  className="object-[50%_25%]"
                 />
               </div>
             </div>

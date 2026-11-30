@@ -68,7 +68,6 @@ export function StoryTimeline() {
                 src="/media/2025-community"
                 alt="A large gathering of the Ramadan Giving community, sitting and standing together in a hall"
                 sizes="(max-width: 1320px) 100vw, 1280px"
-                className="object-[50%_85%]"
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#031c22]/80 via-[#031c22]/10 to-transparent" />

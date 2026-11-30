@@ -45,7 +45,6 @@ export function FundraiseAndBlood() {
                   src="/media/2025-humans-for-humans"
                   alt="Volunteers seen from behind in navy Humans for Humans sweatshirts"
                   sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-[50%_45%]"
                 />
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-9">

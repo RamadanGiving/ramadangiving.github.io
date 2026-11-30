@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { focusFor } from "@/content/media-focus";
 
 /** Fades and lifts its children in the first time they scroll into view. */
 export function Reveal({
@@ -123,6 +124,9 @@ export function Img({
   priority?: boolean;
   style?: React.CSSProperties;
 }) {
+  // Keep the people in frame: each photo's focus point, unless this use sets its own.
+  const ownPosition = style?.objectPosition !== undefined || /(^|\s)(\w+:)*object-(\[|top|bottom|left|right|center)/.test(className ?? "");
+  const focus = ownPosition ? undefined : focusFor(src);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -134,7 +138,7 @@ export function Img({
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
       className={cn("h-full w-full object-cover", className)}
-      style={style}
+      style={focus ? { ...style, objectPosition: focus } : style}
     />
   );
 }

@@ -58,10 +58,7 @@ export const metadata: Metadata = {
   // While the site is a private preview, ask search engines to stay out.
   robots: SITE_SEALED ? { index: false, follow: false, googleBot: { index: false, follow: false } } : { index: true, follow: true },
   alternates: { canonical: SITE },
-  icons: {
-    icon: [{ url: "/assets/images/logo.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/assets/images/logo.jpg", sizes: "180x180", type: "image/jpeg" }],
-  },
+  // Tab and home-screen icons come from src/app/icon.svg, favicon.ico and apple-icon.png.
 };
 
 const jsonLd = {

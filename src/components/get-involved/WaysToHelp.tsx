@@ -101,7 +101,6 @@ export function WaysToHelp() {
                   src="/media/2024-free-store"
                   alt="A volunteer sorting donated clothes for a pop-up free store"
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-[50%_22%]"
                 />
               </div>
               <div className="flex flex-1 flex-col p-8 sm:p-10">
