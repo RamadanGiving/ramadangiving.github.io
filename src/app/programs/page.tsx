@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CampaignImage } from "@/components/campaigns/CampaignImage";
-import { CAMPAIGNS, MOMENTS_2026, PROGRAMS, type ProgramId } from "@/content/site";
+import { CAMPAIGNS, MOMENTS, PROGRAMS, type ProgramId } from "@/content/site";
 import { ArchPhoto, Img, Reveal, SectionHead } from "@/components/site/primitives";
 import { ArchLine, Crescent, Starfield } from "@/components/site/ornaments";
 import { cn } from "@/lib/utils";
@@ -52,11 +52,11 @@ const RECORD: Record<ProgramId, { value: string; label: string }[]> = {
 };
 
 const PHOTOS: Record<ProgramId, [string, string]> = {
-  unhoused: ["/media/lunch-assembly", "/media/green-bags-joy"],
-  families: ["/media/grocery-packing", "/media/cairo-team"],
-  children: ["/media/camp-shoulders", "/media/camp-cairo-hug"],
-  wellness: ["/media/volunteer-smile", "/media/volunteers-duo"],
-  community: ["/media/team-cheer", "/media/hoodies-indoor"],
+  unhoused: ["/media/2025-lunch-assembly", "/media/2025-green-bags-joy"],
+  families: ["/media/2025-grocery-packing", "/media/2025-cairo-crew"],
+  children: ["/media/2025-camp-shoulders", "/media/2025-camp-cairo-court"],
+  wellness: ["/media/2025-volunteer-smile", "/media/2025-volunteers-duo"],
+  community: ["/media/2025-team-cheer", "/media/2025-hoodies-indoor"],
 };
 
 export default function ProgramsPage() {
@@ -96,7 +96,7 @@ export default function ProgramsPage() {
             </nav>
           </div>
           <div className="hidden grid-cols-3 items-end gap-3 lg:col-span-5 lg:grid">
-            {["/media/camp-facepaint", "/media/lunch-assembly-2", "/media/camp-cairo-boy"].map((src, i) => (
+            {["/media/2025-camp-facepaint", "/media/2025-lunch-assembly-2", "/media/2025-camp-cairo-boy"].map((src, i) => (
               <div key={src} className={cn("relative", i === 1 ? "-translate-y-6" : "translate-y-2")}>
                 <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
                 <ArchPhoto src={src} alt="" className="aspect-[5/7]" sizes="15vw" priority />
@@ -108,7 +108,9 @@ export default function ProgramsPage() {
 
       {/* each program */}
       {PROGRAMS.map((p, i) => {
-        const moments = MOMENTS_2026.filter((m) => m.program === p.id).slice(-3).reverse();
+        const moments = MOMENTS.filter((m) => m.program === p.id)
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 3);
         const flip = i % 2 === 1;
         return (
           <section key={p.id} id={p.id} className={cn("relative py-28 sm:py-36", i % 2 ? "paper" : "bg-white")}>
@@ -185,13 +187,16 @@ export default function ProgramsPage() {
 
                 {moments.length > 0 && (
                   <Reveal delay={160} className="mt-10">
-                    <p className="eyebrow text-[0.66rem] text-muted-foreground">In 2026</p>
+                    <p className="eyebrow text-[0.66rem] text-muted-foreground">Lately</p>
                     <ul className="mt-3 divide-y divide-black/[0.07] border-y border-black/[0.07]">
                       {moments.map((m) => (
                         <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
                           <span className="font-medium text-ink">{m.title}</span>
                           <span className="text-[13px] text-muted-foreground">
-                            {m.when ?? new Date(`${m.date}T12:00:00`).toLocaleDateString("en-CA", { month: "long", day: "numeric" })} ·{" "}
+                            {m.when
+                              ? `${m.when} ${m.date.slice(0, 4)}`
+                              : new Date(`${m.date}T12:00:00`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" })}{" "}
+                            ·{" "}
                             {m.place.split(",")[0]}
                           </span>
                         </li>

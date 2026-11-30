@@ -20,10 +20,10 @@ const ROLES = ["Lead directors", "Committee directors", "Project managers", "Gen
 
 /** What each chapter photo shows (CHAPTERS only lists the file). */
 const PHOTO_ALT: Record<string, string> = {
-  "/media/team-hoodies": "The Ramadan Giving team in matching navy sweatshirts, outdoors on a winter day",
-  "/media/waterloo-2026": "Gloved hands tucking a handwritten note of encouragement into a brown paper lunch bag",
-  "/media/volunteers-trio": "Three volunteers smiling with their arms around each other",
-  "/media/cairo-stairs": "Volunteers in matching t-shirts gathered on the front steps of a building in Cairo",
+  "/media/2025-team-hoodies": "The Ramadan Giving team in matching navy sweatshirts, outdoors on a winter day",
+  "/media/2026-waterloo": "Gloved hands tucking a handwritten note of encouragement into a brown paper lunch bag",
+  "/media/2025-volunteers-trio": "Three volunteers smiling with their arms around each other",
+  "/media/2025-cairo-stairs": "Volunteers in matching t-shirts gathered on the front steps of a building in Cairo",
 };
 
 export function HowWeWork() {
@@ -83,7 +83,7 @@ export function HowWeWork() {
           <Reveal delay={120} className="lg:col-span-7">
             <figure className="relative h-full min-h-[360px] overflow-hidden rounded-[32px] bg-brand-900 shadow-soft">
               <Img
-                src="/media/lunch-assembly-2"
+                src="/media/2025-lunch-assembly-2"
                 alt="Volunteers in gloves assembling sandwiches along a long table"
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="absolute inset-0"

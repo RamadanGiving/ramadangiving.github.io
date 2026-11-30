@@ -26,7 +26,7 @@ export function GrowthChart({
   const [table, setTable] = useState(false);
   const W = 360;
   const H = 210;
-  const padL = 40;
+  const padL = 44;
   const padR = 8;
   const padT = 26;
   const padB = 28;
@@ -71,7 +71,7 @@ export function GrowthChart({
         </table>
       ) : (
         <div className="relative mt-3">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${title}: ${data.map((d) => `${d.year} ${d.value}`).join(", ")}`}>
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label={`${title}: ${data.map((d) => `${d.year} ${d.value}`).join(", ")}`}>
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="#ECE8E0" strokeWidth={1} />

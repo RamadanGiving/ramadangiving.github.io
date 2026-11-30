@@ -67,7 +67,7 @@ export function InvolvedHero() {
             <div className="relative col-span-7">
               <ArchLine className="absolute -left-2.5 -top-2.5 h-[calc(100%_+_0.625rem)] w-[calc(100%_+_1.25rem)] text-gold-500/50" />
               <ArchPhoto
-                src="/media/green-bags-joy"
+                src="/media/2025-green-bags-joy"
                 alt="A volunteer and a young girl laughing on a mountain of packed green grocery bags"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 55vw, 26vw"
@@ -77,11 +77,11 @@ export function InvolvedHero() {
             </div>
             <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
               <div className="aspect-square overflow-hidden rounded-[22px] bg-brand-900 shadow-soft sm:rounded-[26px]">
-                <Img src="/media/volunteers-duo" alt="Two volunteers smiling side by side" sizes="(max-width: 1024px) 40vw, 18vw" priority />
+                <Img src="/media/2025-volunteers-duo" alt="Two volunteers smiling side by side" sizes="(max-width: 1024px) 40vw, 18vw" priority />
               </div>
               <div className="aspect-[6/5] overflow-hidden rounded-[22px] bg-brand-900 shadow-soft sm:rounded-[26px]">
                 <Img
-                  src="/media/camp-shoulders"
+                  src="/media/2025-camp-shoulders"
                   alt="A volunteer laughing as he carries a young boy on his shoulders"
                   sizes="(max-width: 1024px) 40vw, 18vw"
                   className="object-[50%_25%]"

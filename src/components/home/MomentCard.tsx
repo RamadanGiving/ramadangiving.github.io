@@ -9,9 +9,10 @@ const DARK: Moment["program"][] = ["gala", "children"];
 export function momentDate(m: Moment) {
   const d = new Date(`${m.date}T12:00:00`);
   return {
+    year: d.getFullYear(),
     month: d.toLocaleDateString("en-CA", { month: "short" }).replace(".", ""),
     day: m.when ? "" : String(d.getDate()),
-    label: m.when ?? d.toLocaleDateString("en-CA", { month: "long", day: "numeric" }),
+    label: m.when ? `${m.when} ${d.getFullYear()}` : d.toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" }),
   };
 }
 
@@ -34,7 +35,7 @@ export function MomentCard({ m, className }: { m: Moment; className?: string }) 
         <div className={cn("relative flex aspect-[16/10] items-end overflow-hidden p-6", dark ? "" : "bg-gradient-to-br from-brand-50 to-[#F6F0E2]")}>
           <Khatam className={cn("absolute -right-10 -top-10 h-56 w-56 transition duration-700 group-hover:rotate-45", dark ? "text-gold-300/25" : "text-brand-700/[0.12]")} />
           <div className="relative">
-            <p className={cn("eyebrow", dark ? "text-gold-300" : "text-brand-700")}>{d.month} 2026</p>
+            <p className={cn("eyebrow", dark ? "text-gold-300" : "text-brand-700")}>{d.month} {d.year}</p>
             <p className={cn("display mt-1 text-[4.2rem] leading-[0.85]", dark ? "gold-text" : "text-ink")}>{d.day || "★"}</p>
           </div>
         </div>

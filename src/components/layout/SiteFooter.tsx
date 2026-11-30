@@ -12,7 +12,7 @@ const COLS = [
     title: "Explore",
     links: [
       { name: "Programs", href: "/programs" },
-      { name: "2026, together", href: "/2026" },
+      { name: "Impact, year by year", href: "/impact" },
       { name: "Events", href: "/events" },
       { name: "Giving with Purpose Gala", href: "/gala" },
       { name: "News and stories", href: "/news" },
@@ -26,6 +26,7 @@ const COLS = [
       { name: "Volunteer", href: "/get-involved" },
       { name: "Partner with us", href: LINKS.partnerForm, external: true },
       { name: "Zakat calculator", href: "/zakat" },
+      { name: "Need support?", href: "/contact#support" },
       { name: "Questions", href: "/faq" },
       { name: "Contact", href: "/contact" },
     ],

@@ -30,21 +30,21 @@ const STEPS = [
 
 const PHOTOS = [
   {
-    src: "/media/lunch-assembly",
+    src: "/media/2025-lunch-assembly",
     alt: "Volunteers seated along long tables with blue tablecloths, assembling lunches",
     span: "col-span-2 lg:col-span-1",
     aspect: "aspect-[16/9] lg:aspect-[4/3]",
     position: "60% 50%",
   },
   {
-    src: "/media/night-crew",
+    src: "/media/2025-night-crew",
     alt: "Volunteers at night giving a thumbs up in front of a van packed with green grocery bags",
     span: "",
     aspect: "aspect-square lg:aspect-[4/3]",
     position: "50% 40%",
   },
   {
-    src: "/media/waterloo-2026",
+    src: "/media/2026-waterloo",
     alt: "Gloved hands tucking a handwritten note of encouragement into a brown paper lunch bag",
     span: "",
     aspect: "aspect-square lg:aspect-[4/3]",

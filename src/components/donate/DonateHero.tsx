@@ -56,7 +56,7 @@ export function DonateHero() {
             <div className="relative -translate-y-3">
               <ArchLine className="absolute -inset-x-2.5 -top-2.5 bottom-0 text-gold-300/50" />
               <ArchPhoto
-                src="/media/family-hug"
+                src="/media/2024-family-hug"
                 alt="A volunteer hugging a young boy"
                 className="aspect-[5/7.2]"
                 sizes="(max-width: 1024px) 55vw, 22vw"
@@ -67,11 +67,11 @@ export function DonateHero() {
             <div className="relative translate-y-10">
               <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
               <ArchPhoto
-                src="/media/waterloo-2026"
-                alt="A volunteer's gloved hand writing a note above rows of paper lunch bags"
+                src="/media/2024-camp-play"
+                alt="A boy laughing as he plays with a volunteer at a family day"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 40vw, 16vw"
-                position="62% 50%"
+                position="45% 40%"
                 priority
               />
             </div>

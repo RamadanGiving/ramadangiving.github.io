@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, CakeSlice, Droplets, Gift, Moon, Snowflake, Sun } from "lucide-react";
-import { LINKS, MOMENTS_2026 } from "@/content/site";
+import { LINKS, latestMoments } from "@/content/site";
 import { UpcomingEvents } from "@/components/home/UpcomingEvents";
 import { MomentCard } from "@/components/home/MomentCard";
 import { Reveal, SectionHead } from "@/components/site/primitives";
@@ -48,13 +48,13 @@ const SEASONS = [
 ];
 
 export default function EventsPage() {
-  const past = [...MOMENTS_2026].filter((m) => m.program !== "team").reverse();
+  const past = latestMoments(9);
   return (
     <>
       <section className="paper relative overflow-hidden pb-6 pt-36 sm:pt-44">
         <Khatam className="absolute -right-24 -top-10 h-[420px] w-[420px] text-brand-700/[0.06]" />
         <div className="container relative">
-          <p className="eyebrow animate-fade-in text-brand-700">Events · 2026–2027</p>
+          <p className="eyebrow animate-fade-in text-brand-700">Events</p>
           <h1 className="display-xl mt-6 max-w-4xl animate-fade-in text-ink [animation-delay:100ms] [animation-fill-mode:both]">
             Where we&apos;ll be <span className="serif-accent text-brand-700">next.</span>
           </h1>
@@ -109,16 +109,16 @@ export default function EventsPage() {
         <div className="container">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHead
-              eyebrow="Already this year"
+              eyebrow="Recently"
               title={
                 <>
-                  2026, <span className="serif-accent text-brand-700">so far.</span>
+                  Where we&apos;ve <span className="serif-accent text-brand-700">been.</span>
                 </>
               }
             />
             <Reveal delay={100}>
-              <Link href="/2026" className="btn-outline btn-sm">
-                The full year in review <ArrowRight className="h-4 w-4" />
+              <Link href="/impact" className="btn-outline btn-sm">
+                Every year since 2021 <ArrowRight className="h-4 w-4" />
               </Link>
             </Reveal>
           </div>

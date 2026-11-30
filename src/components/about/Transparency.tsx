@@ -50,7 +50,7 @@ export function Transparency() {
             <figure className="overflow-hidden rounded-[28px] bg-white shadow-soft ring-1 ring-black/[0.05]">
               <div className="aspect-[4/3] overflow-hidden bg-brand-900">
                 <Img
-                  src="/media/cairo-team"
+                  src="/media/2025-cairo-crew"
                   alt="Volunteers in Cairo gathered behind a row of food packages, beside a Ramadan Giving and Bridging Borders banner"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-[50%_70%]"

@@ -171,7 +171,7 @@ export default function GalaPage() {
 
       <section data-nav="dark" className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <Img src="/media/community-2025" alt="" sizes="100vw" />
+          <Img src="/media/2025-community" alt="" sizes="100vw" />
           <div className="absolute inset-0 bg-[#031c22]/85" />
         </div>
         <div className="container py-28 sm:py-36">

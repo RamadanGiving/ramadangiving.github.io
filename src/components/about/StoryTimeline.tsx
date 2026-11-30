@@ -43,20 +43,29 @@ export function StoryTimeline() {
               >
                 {i === last && <span className="absolute inset-0 animate-ping rounded-full bg-gold-400 opacity-60" />}
               </span>
-              <p className={cn("display text-[clamp(2.5rem,4.2vw,3.6rem)] leading-none tabular", i === last ? "text-gold-600" : "text-ink")}>
-                {s.year}
-              </p>
+              <Link href={`/impact#y${s.year}`} className="group/y inline-flex items-baseline gap-2" aria-label={`${s.year}, ${s.title}: see the year on our Impact page`}>
+                <span className={cn("display text-[clamp(2.5rem,4.2vw,3.6rem)] leading-none tabular transition group-hover/y:text-brand-700", i === last ? "text-gold-600" : "text-ink")}>
+                  {s.year}
+                </span>
+                <ArrowRight aria-hidden className="h-4 w-4 -translate-x-1 text-brand-700 opacity-0 transition group-hover/y:translate-x-0 group-hover/y:opacity-100" />
+              </Link>
               <h3 className="mt-4 font-display text-[1.15rem] font-semibold leading-snug tracking-tight text-ink">{s.title}</h3>
               <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">{s.line}</p>
             </Reveal>
           ))}
         </ol>
 
-        <Reveal className="mt-16 sm:mt-20">
+        <Reveal className="mt-10">
+          <Link href="/impact" className="btn-outline btn-sm">
+            Every year, in full <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </Reveal>
+
+        <Reveal className="mt-14 sm:mt-16">
           <figure className="relative overflow-hidden rounded-[32px] bg-brand-900 shadow-lift">
             <div className="aspect-[3/2] sm:aspect-[2/1] lg:aspect-[21/8]">
               <Img
-                src="/media/community-2025"
+                src="/media/2025-community"
                 alt="A large gathering of the Ramadan Giving community, sitting and standing together in a hall"
                 sizes="(max-width: 1320px) 100vw, 1280px"
                 className="object-[50%_85%]"

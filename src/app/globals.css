@@ -735,3 +735,21 @@
     display: none !important;
   }
 }
+
+/* Nur's live-call bars */
+@keyframes nurwave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+/* Nur steps aside while the phone menu is open */
+html[data-sheet-open] .pet {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}

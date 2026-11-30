@@ -11,11 +11,12 @@ import {
   GIVING_TIERS,
   IMPACT,
   LINKS,
-  MOMENTS_2026,
+  MOMENTS,
   ORG,
   PROGRAMS,
   UPCOMING,
   WRAPPED_2025,
+  YEARS,
   formatEventDate,
   nextEvent,
 } from "@/content/site";
@@ -57,7 +58,7 @@ const upcomingLines = () =>
     (e) => `${e.title}: ${formatEventDate(e)}, ${e.place}.`,
   );
 
-const DEFAULT_CHIPS = ["What's coming up?", "2026 highlights", "How can I volunteer?", "How do I donate?"];
+const DEFAULT_CHIPS = ["What's coming up?", "Our highlights", "How can I volunteer?", "How do I donate?"];
 
 const INTENTS: Intent[] = [
   {
@@ -81,7 +82,7 @@ const INTENTS: Intent[] = [
         "Ask me about programs, events, volunteering or giving. You can also pick me up and throw me, I bounce.",
         "I answer from what's on this site, so for anything personal, the team is one email away: givingramadan@gmail.com.",
       ],
-      chips: ["Give me a tour", "What is Ramadan Giving?", "2026 highlights"],
+      chips: ["Give me a tour", "What is Ramadan Giving?", "Our highlights"],
       mood: "happy",
     }),
   },
@@ -106,7 +107,7 @@ const INTENTS: Intent[] = [
         `We operate under ${ORG.parent}, a government-registered non-profit. ${ORG.tagline} ${ORG.motto}`,
       ],
       actions: [{ label: "Our story", href: "/about" }],
-      chips: ["What programs do you run?", "Who founded it?", "2026 highlights"],
+      chips: ["What programs do you run?", "Who founded it?", "Our highlights"],
     }),
   },
   {
@@ -136,14 +137,14 @@ const INTENTS: Intent[] = [
   },
   {
     id: "unhoused",
-    phrases: ["lunch bag", "lunch bags", "winter kit", "winter kits", "hot meal", "hot meals", "the unhoused", "homeless people", "care kit"],
+    phrases: ["lunch bag", "lunch bags", "winter kit", "winter kits", "hot meal", "hot meals", "the unhoused", "homeless people", "the homeless", "for the homeless", "care kit"],
     words: ["unhoused", "homeless", "homelessness", "lunch", "meals", "meal", "winter", "kits", "sandwich", "shelter", "warm", "cold"],
     reply: () => {
       const p = PROGRAMS[0];
       return {
         say: "We pack lunch bags, cook hot meals and build winter care kits for our unhoused neighbours, in Toronto, Hamilton, Waterloo, Ottawa and beyond.",
         more: [
-          "In 2026 alone: 710+ lunch bags in one Hamilton day in February, ~180 hot meals and 150+ winter kits at -21°C in Waterloo, and ice cream stations in the summer heat.",
+          "In 2026 alone: 710+ lunch bags in one Hamilton day in February, 180 hot meals and 250 winter kits at -21°C in Waterloo, and ice cream stations in the summer heat.",
           `$2 provides a lunch bag. $10 provides a winter care kit. E-transfer: ${p.give.email}.`,
         ],
         actions: [
@@ -272,7 +273,7 @@ const INTENTS: Intent[] = [
     words: ["waterloo", "kitchener", "cambridge", "kw", "guelph"],
     weight: 1.2,
     reply: () => ({
-      say: "On January 24, 2026, one of the coldest days of the year, we held our first winter outreach in Waterloo: ~180 hot meals and 150+ winter care kits.",
+      say: "On January 24, 2026, one of the coldest days of the year, we held our first winter outreach in Waterloo: 180 hot meals and 250 winter kits, with more than 60 volunteers.",
       more: [
         "60+ volunteers, with Muslim Social Services, Wijhah Initiative and Rommana Café. The Savvy Butcher and Wholly Halal donated the chicken.",
         "We also had a booth at SWAY's Ramadan Market in Kitchener, and distributions in Cambridge in Ramadan.",
@@ -294,9 +295,9 @@ const INTENTS: Intent[] = [
   {
     id: "where",
     phrases: ["where are you", "where do you work", "which cities", "where is", "your location", "where are you based"],
-    words: ["where", "location", "locations", "cities", "city", "toronto", "mississauga", "gta", "ontario", "based", "milton", "oakville"],
+    words: ["where", "location", "locations", "cities", "city", "toronto", "mississauga", "gta", "ontario", "based", "milton", "oakville", "london"],
     reply: () => ({
-      say: "We started in the GTA and Cairo. Today we show up across Ontario: Toronto, Mississauga, Hamilton, Waterloo, Kitchener, Cambridge, Milton and Ottawa, and in Egypt.",
+      say: "We started in the GTA and Cairo. Today we show up across Ontario: Toronto, Mississauga, Hamilton, Waterloo, Kitchener, Cambridge, Milton, London and Ottawa, and in Egypt.",
       actions: [{ label: "See where we show up", href: "/#where" }],
       chips: ["Tell me about Ottawa", "Tell me about Egypt"],
     }),
@@ -352,19 +353,13 @@ const INTENTS: Intent[] = [
   },
   {
     id: "highlights",
-    phrases: ["2026 highlights", "this year", "year in review", "what did you do", "what happened", "best moments", "your achievements"],
-    words: ["highlights", "highlight", "2026", "achievements", "achieved", "accomplished", "recap", "moments", "proud"],
+    phrases: ["our highlights", "your highlights", "year in review", "year by year", "what did you do", "what happened", "best moments", "your achievements", "your journey", "over the years"],
+    words: ["highlights", "highlight", "achievements", "achieved", "accomplished", "recap", "moments", "proud", "journey", "history", "years", "progress", "grown", "growth"],
     reply: () => ({
-      say: "2026 was a year of firsts: our Ottawa chapter, our first wellness day for women impacted by cancer, our first Waterloo outreach, and our first annual gala, Giving with Purpose.",
-      more: [
-        "January: ~180 hot meals and 150+ winter kits at -21°C in Waterloo.",
-        "February: 710+ lunch bags in Hamilton in a single day.",
-        "March: 400 grocery bags at McMaster, featured in The Hamilton Spectator.",
-        "July: our 3rd annual Camp Day for 100+ children with 90+ volunteers.",
-        "And a brand-new 2027–28 team just joined the family.",
-      ],
-      actions: [{ label: "See 2026 in full", href: "/2026" }],
-      chips: ["What about 2025?", "What's coming up?"],
+      say: "Six years of showing up, and every year bigger than the last. Here's each one in a line:",
+      more: YEARS.map((y) => `${y.year}, ${y.title}: ${y.numbers.slice(0, 2).map((n) => `${n.value} ${n.label}`).join(", ")}.`),
+      actions: [{ label: "Impact, year by year", href: "/impact" }],
+      chips: ["What happened in 2026?", "Tell me about 2024", "What's coming up?"],
       mood: "happy",
     }),
   },
@@ -376,8 +371,8 @@ const INTENTS: Intent[] = [
     reply: () => ({
       say: "2025 was our biggest year yet. Here's RG 2025 Wrapped:",
       more: WRAPPED_2025.slice(0, 9).map((w) => `${w.value} ${w.label}`),
-      actions: [{ label: "Our story", href: "/about" }],
-      chips: ["2026 highlights"],
+      actions: [{ label: "See 2025", href: "/impact#y2025" }],
+      chips: ["Our highlights"],
     }),
   },
   {
@@ -390,8 +385,27 @@ const INTENTS: Intent[] = [
         "We've grown every year: 130 meals and lunch bags in 2021, 2,615 in 2025.",
         "80+ team members and hundreds of volunteers, all unpaid, across 10+ cities in Ontario and Egypt.",
       ],
-      actions: [{ label: "See our impact", href: "/#impact" }],
-      chips: ["2026 highlights", "How do I donate?"],
+      actions: [{ label: "Impact, year by year", href: "/impact" }],
+      chips: ["Our highlights", "How do I donate?"],
+    }),
+  },
+  {
+    id: "support",
+    phrases: ["i need help", "we need help", "need support", "need food", "need groceries", "my family needs", "can you help me", "can you help us", "get help", "ask for help", "request help", "food bank", "i am homeless", "i'm homeless", "help my family", "struggling to"],
+    words: ["hungry", "struggling", "assistance", "afford"],
+    weight: 1.2,
+    reply: () => ({
+      say: "I'm really glad you reached out. Email givingramadan@gmail.com or message us on Instagram with your city and what you need, and a volunteer will get back to you.",
+      more: [
+        "Every family gets a call, so we can bring what you actually need, with dignity and privacy.",
+        "We serve everyone, of every faith and background.",
+        "If you're in immediate danger, please call 911.",
+      ],
+      actions: [
+        { label: "How to get support", href: "/contact#support" },
+        { label: "Email us", href: `mailto:${CONTACT.general}`, external: true },
+      ],
+      chips: ["What's coming up?", "Is it only for Muslims?"],
     }),
   },
   {
@@ -620,6 +634,35 @@ function amountReply(question: string): NurReply | null {
   };
 }
 
+/** Intents about a topic, which should keep a question like "the 2026 gala" even when it names a year. */
+const TOPICAL = new Set(["gala", "ramadan", "familyfunday", "children", "wellness", "blood", "egypt", "ottawa", "waterloo", "hamilton", "unhoused", "families", "donate", "volunteer", "etransfer", "zakat", "partner", "contact", "team", "founder"]);
+
+/** "What happened in 2024?": that year's chapter, from the Impact page. */
+function yearReply(question: string, bestId: string | undefined, bestScore: number): NurReply | null {
+  const m = question.match(/\b(202[1-6])\b/);
+  if (!m) return null;
+  if (bestId && TOPICAL.has(bestId) && bestScore >= 1) return null;
+  const y = YEARS.find((x) => x.year === Number(m[1]));
+  if (!y) return null;
+  const firstSentence = y.story.split(/(?<=[.!?])\s/)[0];
+  const moments = MOMENTS.filter((x) => x.date.startsWith(String(y.year)) && x.program !== "team").slice(-4).reverse();
+  const others = YEARS.filter((x) => x.year !== y.year)
+    .sort((a, b) => Math.abs(a.year - y.year) - Math.abs(b.year - y.year))
+    .slice(0, 2)
+    .map((x) => `What about ${x.year}?`);
+  return {
+    intent: `year-${y.year}`,
+    say: `${y.year}: ${y.title}. ${firstSentence}`,
+    more: [
+      ...y.numbers.map((n) => `${n.value} ${n.label}`),
+      ...moments.map((x) => `${x.when ?? new Date(`${x.date}T12:00:00`).toLocaleDateString("en-CA", { month: "long" })}: ${x.title}`),
+    ],
+    actions: [{ label: `See ${y.year}`, href: `/impact#y${y.year}` }],
+    chips: [...others, "Our highlights"],
+    mood: "happy",
+  };
+}
+
 export function think(question: string): NurReply {
   const byAmount = amountReply(question);
   if (byAmount) return byAmount;
@@ -636,6 +679,8 @@ export function think(question: string): NurReply {
     score *= intent.weight ?? 1;
     if (!best || score > best.score) best = { id: intent.id, score, reply: intent.reply };
   }
+  const byYear = yearReply(question, best?.id, best?.score ?? 0);
+  if (byYear) return byYear;
   if (best && best.score >= 0.65) return { intent: best.id, ...best.reply() };
   return {
     intent: "fallback",
@@ -648,8 +693,8 @@ export function think(question: string): NurReply {
 
 export const GREETING: NurReply = {
   intent: "hello",
-  say: "Assalamu alaikum! I'm Nur. Ask me anything about Ramadan Giving: our programs, 2026 highlights, events, volunteering or giving.",
-  chips: ["Give me a tour", "2026 highlights", "What's coming up?", "How can I volunteer?"],
+  say: "Assalamu alaikum! I'm Nur. Ask me anything about Ramadan Giving: our programs, any year since 2021, events, volunteering or giving.",
+  chips: ["Give me a tour", "Our highlights", "What's coming up?", "How can I volunteer?"],
   mood: "happy",
 };
 
@@ -657,7 +702,7 @@ export const GREETING: NurReply = {
 export const ASIDES: Record<string, string> = {
   impact: "Every one of those numbers was packed, cooked or carried by a volunteer.",
   programs: "Psst: $2 is a whole lunch bag. Tap me if you want to know more.",
-  moments: "This year had so many firsts. Swipe through them with me!",
+  moments: "Our latest, newest first. Every card is a day volunteers showed up!",
   where: "From Ottawa all the way to Cairo. That's 9,244 km of showing up.",
   upcoming: "Family Fun Day is completely free. Share it with a family who needs it?",
   give: "Slide it! I love watching the lunch bags pile up.",
@@ -668,11 +713,11 @@ export const TOUR: { target: string; line: string }[] = [
   { target: "#story", line: "It started in the middle of COVID with two friends and a simple belief: no one should struggle alone." },
   { target: "#impact", line: "Since 2021: $517K+ raised, 6,500+ meals and lunch bags, 3,300+ food packages." },
   { target: "#programs", line: "Five programs: the unhoused, families, Camp Giving, wellness and community." },
-  { target: "#moments", line: "2026 was full of firsts: Ottawa, a wellness day, Waterloo and our first annual gala." },
+  { target: "#moments", line: "Our latest moments live here, and every year since 2021 has its own chapter on the Impact page." },
   { target: "#upcoming", line: "Next: Family Fun Day on January 3, and the gala on February 21, 2027." },
   { target: "#give", line: "And this is where you come in. $2 is a lunch bag. Want to help?" },
 ];
 
 export function momentCount() {
-  return MOMENTS_2026.length;
+  return MOMENTS.length;
 }

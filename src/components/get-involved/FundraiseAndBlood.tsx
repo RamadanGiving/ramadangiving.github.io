@@ -42,10 +42,10 @@ export function FundraiseAndBlood() {
             <article className="card-lux flex h-full flex-col overflow-hidden">
               <div className="relative aspect-[16/9] overflow-hidden bg-brand-900 sm:aspect-[2/1]">
                 <Img
-                  src="/media/team-cheer"
-                  alt="Volunteers cheering together and making peace signs, some in Camp Giving t-shirts"
+                  src="/media/2025-humans-for-humans"
+                  alt="Volunteers seen from behind in navy Humans for Humans sweatshirts"
                   sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-[50%_30%]"
+                  className="object-[50%_45%]"
                 />
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-9">

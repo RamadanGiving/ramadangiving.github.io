@@ -11,15 +11,17 @@ import { cn } from "@/lib/utils";
  */
 const STARS = [
   { id: "ottawa", name: "Ottawa", x: 720, y: 64, lx: 16, ly: 6, anchor: "start", note: "Our newest chapter, launched March 2026 by Amina and Dalia.", big: true },
-  { id: "toronto", name: "Toronto", x: 520, y: 262, lx: 16, ly: 6, anchor: "start", note: "Downtown winter kits and the YMCA youth shelter, three years running.", big: true },
+  { id: "toronto", name: "Toronto", x: 520, y: 262, lx: 16, ly: 6, anchor: "start", note: "Warm meals and haircuts downtown, and winter kits with the YMCA.", big: true },
   { id: "mississauga", name: "Mississauga", x: 430, y: 300, lx: 0, ly: 30, anchor: "middle", note: "Camp Day, Family Fun Day and the Giving with Purpose gala." },
   { id: "milton", name: "Milton", x: 372, y: 228, lx: 0, ly: -18, anchor: "middle", note: "Food packages with the students of YMA Milton." },
   { id: "hamilton", name: "Hamilton", x: 360, y: 372, lx: 16, ly: 6, anchor: "start", note: "Lunch bags downtown and packing days at McMaster.", big: true },
   { id: "cambridge", name: "Cambridge", x: 246, y: 326, lx: 0, ly: 30, anchor: "middle", note: "Ramadan distributions in March 2026." },
   { id: "waterloo", name: "Waterloo", x: 196, y: 238, lx: 0, ly: -18, anchor: "middle", note: "Winter outreach on the coldest day of the year." },
   { id: "kitchener", name: "Kitchener", x: 122, y: 300, lx: -16, ly: 6, anchor: "end", note: "SWAY's Ramadan Market, February 2026." },
+  { id: "london", name: "London", x: 92, y: 392, lx: 16, ly: 6, anchor: "start", note: "Winter kits and hot meals for the unhoused, March 2025." },
 ];
 const LINKS: [string, string][] = [
+  ["london", "kitchener"],
   ["kitchener", "waterloo"],
   ["waterloo", "cambridge"],
   ["cambridge", "hamilton"],
@@ -47,7 +49,7 @@ export function WhereMap() {
               From Ottawa <span className="serif-accent gold-text">to Cairo.</span>
             </>
           }
-          lede="Wherever our volunteers live, we show up: eight cities across Ontario, and 9,244 km away in Egypt."
+          lede="Wherever our volunteers live, we show up: nine cities across Ontario, and 9,244 km away in Egypt."
         />
 
         <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-center">

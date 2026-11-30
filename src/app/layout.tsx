@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: SITE,
     siteName: "Ramadan Giving",
-    images: [{ url: "/og-card.jpg", width: 1200, height: 630, alt: "Ramadan Giving: Carrying the spirit of Ramadan, all year. Nur, in an RG scarf, under a gold crescent." }],
+    images: [{ url: "/og-card.jpg", width: 1200, height: 630, alt: "Ramadan Giving: Carrying the spirit of Ramadan, all year. A gold crescent over three arch-framed photos of our volunteers." }],
     locale: "en_CA",
     type: "website",
   },

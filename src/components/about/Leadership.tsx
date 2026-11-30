@@ -47,7 +47,7 @@ export function Leadership() {
             <div className="relative mx-auto max-w-[440px] lg:sticky lg:top-28">
               <ArchLine className="absolute -left-3 -top-3 h-[calc(100%_+_0.75rem)] w-[calc(100%_+_1.5rem)] text-gold-500/45" />
               <ArchPhoto
-                src="/media/team-stairs"
+                src="/media/2025-team-stairs"
                 alt="Ramadan Giving team members in matching sweatshirts sitting together on a staircase, making heart shapes with their hands"
                 className="aspect-[4/5]"
                 sizes="(max-width: 1024px) 90vw, 36vw"

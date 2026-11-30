@@ -1,7 +1,7 @@
 ---
 title: "Growing Impact Year After Year: 2021–2024"
 excerpt: "Since 2021, Ramadan Giving has steadily expanded its reach, serving more families and individuals with essential food and meals each year. Here's a look at our progress."
-image: "/media/cairo-stairs.webp"
+image: "/media/2025-cairo-stairs.webp"
 category: "impact"
 categoryLabel: "Impact"
 author: "Ramadan Giving Team"

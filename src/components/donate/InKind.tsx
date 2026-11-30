@@ -54,7 +54,7 @@ export function InKind() {
         <Reveal className="relative lg:order-1 lg:col-span-6">
           <div className="relative aspect-[6/5] overflow-hidden rounded-[32px] bg-brand-900 shadow-lift">
             <Img
-              src="/media/night-crew"
+              src="/media/2025-night-crew"
               alt="Volunteers in winter coats giving a thumbs up at night, beside a truck loaded with bags"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />

@@ -109,10 +109,10 @@ const EXTRA: (FaqItem & { group: FaqGroupId; after?: string })[] = [
     id: "learn-more",
     group: "about",
     q: "How can I learn more about your programs and impact?",
-    a: "Explore our programs, look back on 2026 with us, read the stories on our news page, or follow us on Instagram for updates and ways to get involved.",
+    a: "Explore our programs, walk through our impact year by year since 2021, read the stories on our news page, or follow us on Instagram for updates and ways to get involved.",
     actions: [
       { label: "Programs", href: "/programs" },
-      { label: "2026, together", href: "/2026" },
+      { label: "Impact, year by year", href: "/impact" },
       { label: "News and stories", href: "/news" },
       instagram,
     ],

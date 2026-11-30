@@ -8,16 +8,16 @@ import { cn } from "@/lib/utils";
 
 /** A row of arches, highest in the middle. On phones only the middle three show. */
 const FACES = [
-  { src: "/media/volunteer-smile", alt: "A smiling volunteer in a cream coat and hijab", offset: "translate-y-8", position: "45% 40%" },
-  { src: "/media/camp-facepaint", alt: "A volunteer with a smiling girl in face paint and a Camp Giving t-shirt", offset: "translate-y-3", position: "55% 40%" },
+  { src: "/media/2025-volunteer-smile", alt: "A smiling volunteer in a cream coat and hijab", offset: "translate-y-8", position: "45% 40%" },
+  { src: "/media/2025-camp-facepaint", alt: "A volunteer with a smiling girl in face paint and a Camp Giving t-shirt", offset: "translate-y-3", position: "55% 40%" },
   {
-    src: "/media/night-crew",
+    src: "/media/2025-night-crew",
     alt: "Volunteers at night giving a thumbs up in front of a van packed with green grocery bags",
     offset: "-translate-y-2",
     position: "50% 50%",
   },
-  { src: "/media/family-hug", alt: "A volunteer hugging a little boy in a plaid shirt", offset: "translate-y-3", position: "50% 45%" },
-  { src: "/media/volunteers-duo", alt: "Two volunteers smiling side by side", offset: "translate-y-8", position: "50% 45%" },
+  { src: "/media/2024-family-hug", alt: "A volunteer hugging a little boy in a plaid shirt", offset: "translate-y-3", position: "50% 45%" },
+  { src: "/media/2025-volunteers-duo", alt: "Two volunteers smiling side by side", offset: "translate-y-8", position: "50% 45%" },
 ];
 
 export function AboutClosing() {

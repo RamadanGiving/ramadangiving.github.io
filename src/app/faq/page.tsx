@@ -63,7 +63,7 @@ export default function Faq() {
             <div className="relative mx-auto max-w-[340px] sm:max-w-[360px]">
               <ArchLine className="absolute -inset-x-3 -top-3 bottom-0 text-gold-500/60" />
               <ArchPhoto
-                src="/media/volunteers-trio"
+                src="/media/2025-volunteers-trio"
                 alt="Three Ramadan Giving volunteers smiling together"
                 className="aspect-[5/6.6]"
                 sizes="(max-width: 1024px) 80vw, 30vw"

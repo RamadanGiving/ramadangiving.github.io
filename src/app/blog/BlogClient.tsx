@@ -336,9 +336,9 @@ export default function BlogClient({ initialPosts, postsPerPage }: BlogClientPro
               <div className="relative lg:col-span-5">
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { src: '/media/team-cheer', alt: 'The Ramadan Giving team cheering together' },
-                    { src: '/media/camp-facepaint', alt: 'A volunteer and a girl with face paint, hugging' },
-                    { src: '/media/lunch-assembly-2', alt: 'Volunteers assembling sandwiches for lunch bags' },
+                    { src: '/media/2025-team-cheer', alt: 'The Ramadan Giving team cheering together' },
+                    { src: '/media/2025-camp-facepaint', alt: 'A volunteer and a girl with face paint, hugging' },
+                    { src: '/media/2025-lunch-assembly-2', alt: 'Volunteers assembling sandwiches for lunch bags' },
                   ].map((p, i) => (
                     <div
                       key={p.src}

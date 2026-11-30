@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowUp, Compass, EyeOff, Mic, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowUp, AudioLines, Compass, EyeOff, Mic, MicOff, PhoneOff, Volume2, VolumeX, X } from "lucide-react";
 import type { NurReply } from "./brain";
+import type { LiveState } from "./eesi";
 import { NurFace } from "./NurFace";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,16 @@ export interface ChatMessage {
   text?: string;
   reply?: NurReply;
   words: number;
+  /** Still arriving from EESI. */
+  streaming?: boolean;
+}
+
+export interface LiveView {
+  state: LiveState;
+  caption: string;
+  disclosure: string;
+  muted: boolean;
+  error: string;
 }
 
 interface Props {
@@ -36,7 +47,22 @@ interface Props {
   hidden: boolean;
   onHide: () => void;
   onShow: () => void;
+  canLive: boolean;
+  live: LiveView;
+  onStartLive: () => void;
+  onEndLive: () => void;
+  onMuteLive: () => void;
+  /** EESI's recording notice for the text conversation, when connected. */
+  notice?: string;
 }
+
+const LIVE_LABEL: Record<LiveState, string> = {
+  connecting: "Calling Nur…",
+  listening: "Listening",
+  thinking: "Thinking…",
+  speaking: "Nur is speaking",
+  off: "",
+};
 
 export function NurChat(p: Props) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -91,13 +117,18 @@ export function NurChat(p: Props) {
             <div className="flex items-start justify-between gap-2 border-b border-black/[0.06] py-3.5 pl-[96px] pr-2 sm:pl-[118px] sm:pr-3">
               <div className="min-w-0 pt-0.5">
                 <p className="font-display text-[1.05rem] font-semibold tracking-tight text-ink">Nur</p>
-                <p className="truncate text-xs text-muted-foreground">Your guide to RG</p>
+                <p className="truncate text-xs text-muted-foreground">{p.live.state !== "off" ? "On a live call" : "Your guide to RG"}</p>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
+                {p.canLive && p.live.state === "off" && (
+                  <IconBtn label="Talk to Nur, live" onClick={p.onStartLive} gold>
+                    <AudioLines className="h-[17px] w-[17px]" />
+                  </IconBtn>
+                )}
                 <IconBtn label="Take the tour" onClick={p.onTour}>
                   <Compass className="h-[17px] w-[17px]" />
                 </IconBtn>
-                {p.canVoice && (
+                {p.canVoice && !p.canLive && (
                   <IconBtn label={p.voiceOn ? "Mute Nur's voice" : "Hear Nur's voice"} onClick={p.onToggleVoice} active={p.voiceOn}>
                     {p.voiceOn ? <Volume2 className="h-[17px] w-[17px]" /> : <VolumeX className="h-[17px] w-[17px]" />}
                   </IconBtn>
@@ -115,7 +146,7 @@ export function NurChat(p: Props) {
               {p.messages.map((m) =>
                 m.from === "you" ? (
                   <div key={m.id} className="flex justify-end">
-                    <p className="max-w-[82%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2.5 text-[0.95rem] leading-snug text-white">
+                    <p dir="auto" className="max-w-[82%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2.5 text-[0.95rem] leading-snug text-white">
                       {m.text}
                     </p>
                   </div>
@@ -138,6 +169,43 @@ export function NurChat(p: Props) {
               )}
             </div>
 
+            {p.live.state !== "off" ? (
+              <div className="border-t border-black/[0.06] p-3">
+                <div className="rounded-[22px] bg-[#06262D] p-3 pl-4 text-white shadow-lift">
+                  <div className="flex items-center gap-3">
+                    <LiveWave state={p.live.state} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold" aria-live="polite">
+                        {LIVE_LABEL[p.live.state]}
+                      </p>
+                      <p className="line-clamp-2 text-[12.5px] leading-snug text-white/70">
+                        {p.live.caption || (p.live.state === "connecting" ? "Allow the microphone to talk." : "Say salam, and ask anything.")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={p.onMuteLive}
+                      aria-pressed={p.live.muted}
+                      aria-label={p.live.muted ? "Unmute your microphone" : "Mute your microphone"}
+                      className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full transition", p.live.muted ? "bg-white text-ink" : "bg-white/10 text-white hover:bg-white/20")}
+                    >
+                      {p.live.muted ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={p.onEndLive}
+                      aria-label="End the call"
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E5484D] text-white transition hover:bg-[#d23c41]"
+                    >
+                      <PhoneOff className="h-[18px] w-[18px]" />
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
+                  {p.live.disclosure || "Live voice by EESI. Speak naturally; you can interrupt Nur anytime."}
+                </p>
+              </div>
+            ) : (
             <form
               className="border-t border-black/[0.06] p-3"
               onSubmit={(e) => {
@@ -145,6 +213,16 @@ export function NurChat(p: Props) {
                 p.onSend(p.draft);
               }}
             >
+              {p.live.error && <p className="mb-2 px-2 text-center text-[12px] font-medium text-[#B4232A]">{p.live.error}</p>}
+              {p.canLive && !p.live.error && p.messages.filter((m) => m.from === "you").length === 0 && (
+                <button
+                  type="button"
+                  onClick={p.onStartLive}
+                  className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-[#06262D] py-2.5 text-[13.5px] font-semibold text-white shadow-soft transition hover:bg-[#0A3A43]"
+                >
+                  <AudioLines className="h-4 w-4 text-gold-300" /> Talk with Nur, out loud
+                </button>
+              )}
               <div className="flex items-center gap-2 rounded-full bg-[#F5F2EB] p-1.5 pl-4 ring-1 ring-black/[0.05] focus-within:ring-2 focus-within:ring-gold-400/70">
                 <input
                   ref={inputRef}
@@ -153,9 +231,20 @@ export function NurChat(p: Props) {
                   placeholder={p.listening ? "Listening…" : "Ask about events, programs, giving…"}
                   className="min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink/40"
                   aria-label="Your question for Nur"
+                  dir="auto"
                   enterKeyHint="send"
                 />
-                {p.canListen && (
+                {p.canLive ? (
+                  <button
+                    type="button"
+                    onClick={p.onStartLive}
+                    aria-label="Talk to Nur, live"
+                    title="Talk to Nur, live"
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-black/5 hover:text-ink"
+                  >
+                    <Mic className="h-[18px] w-[18px]" />
+                  </button>
+                ) : p.canListen && (
                   <button
                     type="button"
                     onClick={p.onToggleListen}
@@ -178,9 +267,10 @@ export function NurChat(p: Props) {
                 </button>
               </div>
               <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
-                Nur answers from this site. For anything personal, email givingramadan@gmail.com
+                {p.notice ? `${p.notice} ` : ""}Nur answers from this site. For anything personal, email givingramadan@gmail.com
               </p>
             </form>
+            )}
           </div>
         </div>
       )}
@@ -193,11 +283,13 @@ function IconBtn({
   onClick,
   children,
   active,
+  gold,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   active?: boolean;
+  gold?: boolean;
 }) {
   return (
     <button
@@ -208,6 +300,7 @@ function IconBtn({
       className={cn(
         "grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-black/5 hover:text-ink",
         active && "bg-gold-100 text-gold-700",
+        gold && "bg-gold-100 text-gold-700 hover:bg-gold-200 hover:text-gold-700",
       )}
     >
       {children}
@@ -227,17 +320,18 @@ function NurBubble({
   onClose: () => void;
 }) {
   const r = m.reply!;
-  const words = r.say.split(/\s+/);
-  const done = m.words >= words.length;
+  const words = r.say.split(/[ \t]+/);
+  const done = !m.streaming && m.words >= words.length;
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-[#F3EFE6] px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-ink">
-        <p>
+        <p dir="auto" className="whitespace-pre-line">
           {words.map((w, i) => (
             <span key={i} className={cn("transition-opacity duration-200", i < m.words ? "opacity-100" : "opacity-0")}>
-              {w}{" "}
+              <Linked word={w} />{" "}
             </span>
           ))}
+          {m.streaming && <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-ink/60" aria-hidden />}
         </p>
         {done && r.more && r.more.length > 0 && (
           <ul className="mt-2 animate-fade-in space-y-1.5 text-[0.9rem] text-ink/80">
@@ -291,5 +385,50 @@ function NurBubble({
         </div>
       )}
     </div>
+  );
+}
+
+/** A word from Nur, as a link when it is one (a page, a form, an email). */
+function Linked({ word }: { word: string }) {
+  const m = word.match(/^(.*?)((?:https?:\/\/|www\.)[^\s]+?|[\w.+-]+@[\w-]+\.[\w.-]+?)([.,;:!?)\]]*)$/);
+  if (!m) return <>{word}</>;
+  const [, before, target, after] = m;
+  const email = target.includes("@") && !target.startsWith("http");
+  const href = email ? `mailto:${target}` : target.startsWith("http") ? target : `https://${target}`;
+  const internal = !email && /^https?:\/\/(www\.)?ramadangiving\.ca/.test(href);
+  const label = internal ? href.replace(/^https?:\/\/(www\.)?ramadangiving\.ca/, "") || "/" : target.replace(/^https?:\/\//, "");
+  return (
+    <>
+      {before}
+      <a
+        href={internal ? label : href}
+        target={email || internal ? undefined : "_blank"}
+        rel="noopener noreferrer"
+        className="font-medium text-brand-700 underline decoration-brand-700/30 underline-offset-2 [overflow-wrap:anywhere] hover:decoration-brand-700"
+      >
+        {internal ? `ramadangiving.ca${label === "/" ? "" : label}` : label}
+      </a>
+      {after}
+    </>
+  );
+}
+
+/** Five bars that move with the call: still while listening, busy while Nur talks. */
+function LiveWave({ state }: { state: LiveState }) {
+  const busy = state === "speaking";
+  const think = state === "thinking" || state === "connecting";
+  return (
+    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full bg-gold-400/15">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span
+          key={i}
+          className={cn(
+            "w-[3px] rounded-full bg-gold-300",
+            busy ? "animate-[nurwave_0.9s_ease-in-out_infinite]" : think ? "animate-pulse" : "",
+          )}
+          style={{ height: busy ? 18 : think ? 10 : [6, 10, 14, 10, 6][i], animationDelay: `${i * 0.12}s` }}
+        />
+      ))}
+    </span>
   );
 }

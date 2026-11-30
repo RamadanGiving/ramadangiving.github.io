@@ -15,7 +15,7 @@ const SMALL_LOOK = { accessory: "crescent" };
 
 const MAIN = [
   { name: "Programs", href: "/programs" },
-  { name: "2026", href: "/2026" },
+  { name: "Impact", href: "/impact" },
   { name: "Events", href: "/events" },
   { name: "About", href: "/about" },
   { name: "Get involved", href: "/get-involved" },
@@ -26,6 +26,7 @@ const MORE = [
   { name: "News and stories", href: "/news", line: "Recaps, press and volunteer voices" },
   { name: "Zakat calculator", href: "/zakat", line: "Work out what you owe, simply" },
   { name: "Questions", href: "/faq", line: "Tax receipts, volunteering, who we serve" },
+  { name: "Need support?", href: "/contact#support", line: "Food, winter items and help for families" },
   { name: "Contact", href: "/contact", line: "givingramadan@gmail.com" },
 ];
 
@@ -39,6 +40,12 @@ export function SiteNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+
+  // While the phone menu is open, Nur steps aside so she doesn't cover its links.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-sheet-open", sheet);
+    return () => document.documentElement.removeAttribute("data-sheet-open");
+  }, [sheet]);
 
   useEffect(() => {
     let raf = 0;

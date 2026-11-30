@@ -10,7 +10,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { ASIDES, GREETING, TOUR, think, type NurReply } from "./brain";
 import { canListen, canSpeak, listen, speak, stopSpeaking, warmVoices } from "./voice";
-import { NurChat, type ChatMessage } from "./NurChat";
+import { NurChat, type ChatMessage, type LiveView } from "./NurChat";
+import { NurText, canTalkLive, eesiConfigured, primeAudio, startLive, type LiveCall } from "./eesi";
 
 export interface PetController {
   stage(at: () => { x: number; y: number }, opts?: { size?: number }): void;
@@ -75,6 +76,11 @@ const store = {
 let uid = 0;
 const nextId = () => `m${++uid}`;
 
+/** EESI writes plain text, but tidy any stray Markdown. */
+const tidy = (t: string) => t.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, "").trim();
+
+const LIVE_OFF: LiveView = { state: "off", caption: "", disclosure: "", muted: false, error: "" };
+
 export function NurRoot({ children }: { children: React.ReactNode }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const petRef = useRef<PetController | null>(null);
@@ -91,6 +97,11 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const [voiceOn, setVoiceOn] = useState(false);
   const [listening, setListening] = useState(false);
   const [draft, setDraft] = useState("");
+  const [live, setLive] = useState<LiveView>(LIVE_OFF);
+  const liveRef = useRef<LiveCall | null>(null);
+  const textRef = useRef<NurText | null>(null);
+  const eesiDownUntil = useRef(0);
+  const [chatNotice, setChatNotice] = useState("");
 
   const chatOpenRef = useRef(false);
   const touringRef = useRef(false);
@@ -199,24 +210,131 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       if (!q) return;
       setMessages((m) => [...m, { id: nextId(), from: "you", text: q, words: 0 }]);
       setDraft("");
-      setTyping(true);
       petRef.current?.mood("surprised", 0.4);
-      setTimeout(
-        () => {
-          setTyping(false);
-          const r = think(q);
-          if (r.tour) {
-            reply(r);
-            setTimeout(() => startTourRef.current(), 900);
-            return;
+
+      // On a live call, a typed question goes into the call.
+      if (liveRef.current) {
+        liveRef.current.ask(q);
+        return;
+      }
+
+      const local = think(q);
+      const useLocal = () => {
+        setTyping(true);
+        setTimeout(
+          () => {
+            setTyping(false);
+            reply(local);
+            if (local.tour) setTimeout(() => startTourRef.current(), 900);
+          },
+          380 + Math.min(700, q.length * 12),
+        );
+      };
+      if (local.tour || !eesiConfigured() || Date.now() < eesiDownUntil.current) {
+        useLocal();
+        return;
+      }
+
+      // Nur on EESI: the answer streams in; the local brain adds its buttons.
+      setTyping(true);
+      const id = nextId();
+      let shown = false;
+      const pet = petRef.current;
+      textRef.current ??= new NurText();
+      textRef.current
+        .ask(q, (soFar) => {
+          const say = tidy(soFar);
+          if (!say) return;
+          if (!shown) {
+            shown = true;
+            setTyping(false);
+            setMessages((m) => [...m, { id, from: "nur", reply: { intent: "eesi", say }, words: 1e6, streaming: true }]);
+          } else {
+            setMessages((m) => m.map((x) => (x.id === id ? { ...x, reply: { ...x.reply!, say } } : x)));
           }
-          reply(r);
-        },
-        380 + Math.min(700, q.length * 12),
-      );
+          pet?.speak(0.25 + Math.random() * 0.5);
+        })
+        .then((full) => {
+          setTyping(false);
+          pet?.speak(0);
+          const confident = local.intent !== "fallback";
+          const final: NurReply = {
+            intent: "eesi",
+            say: tidy(full) || local.say,
+            actions: confident ? local.actions : undefined,
+            chips: confident ? local.chips : ["What's coming up?", "How can I volunteer?", "How do I donate?"],
+            mood: local.mood,
+          };
+          setMessages((m) =>
+            shown ? m.map((x) => (x.id === id ? { ...x, reply: final, streaming: false } : x)) : [...m, { id, from: "nur", reply: final, words: 1e6 }],
+          );
+          if (final.mood === "happy") pet?.hop();
+          if (voiceRef.current && canSpeak()) {
+            stopVoiceRef.current();
+            stopVoiceRef.current = speak(final.say, () => pet?.speak(0.5 + Math.random() * 0.4), () => pet?.speak(0));
+          }
+        })
+        .catch(() => {
+          // EESI unreachable: answer from the local brain and try EESI again in a minute.
+          eesiDownUntil.current = Date.now() + 60_000;
+          setTyping(false);
+          pet?.speak(0);
+          if (!shown) reply(local);
+        });
     },
     [reply],
   );
+
+  // ── live voice on EESI ───────────────────────────────────────────────────
+  const endLive = useCallback(() => {
+    liveRef.current?.close();
+    liveRef.current = null;
+  }, []);
+
+  const startLiveCall = useCallback(async () => {
+    if (liveRef.current) return;
+    primeAudio(); // inside the tap, so audio may start
+    stopVoiceRef.current();
+    stopListenRef.current();
+    setListening(false);
+    const pet = petRef.current;
+    setLive({ ...LIVE_OFF, state: "connecting" });
+    try {
+      liveRef.current = await startLive({
+        state: (state) => {
+          setLive((l) => (l.state === state ? l : { ...l, state }));
+          pet?.listening(state === "listening");
+        },
+        caption: (caption) => setLive((l) => ({ ...l, caption })),
+        replied: (say) => setMessages((m) => [...m, { id: nextId(), from: "nur", reply: { intent: "eesi-voice", say: tidy(say) }, words: 1e6 }]),
+        said: (text) => setMessages((m) => [...m, { id: nextId(), from: "you", text, words: 0 }]),
+        level: (v) => pet?.speak(v),
+        disclosure: (disclosure) => setLive((l) => ({ ...l, disclosure })),
+        ended: () => {
+          liveRef.current = null;
+          pet?.listening(false);
+          pet?.speak(0);
+          setLive((l) => ({ ...LIVE_OFF, error: l.state === "connecting" ? "Nur couldn't connect just now. You can still type." : "" }));
+        },
+      });
+    } catch (err) {
+      liveRef.current = null;
+      pet?.listening(false);
+      const denied = (err as Error)?.name === "NotAllowedError" || (err as Error)?.name === "SecurityError";
+      setLive({
+        ...LIVE_OFF,
+        error: denied ? "Nur needs your microphone to talk. You can still type." : "Nur couldn't connect just now. You can still type.",
+      });
+    }
+  }, []);
+
+  const toggleMuteLive = useCallback(() => {
+    setLive((l) => {
+      const muted = !l.muted;
+      liveRef.current?.mute(muted);
+      return { ...l, muted };
+    });
+  }, []);
 
   const openChat = useCallback(
     (question?: string) => {
@@ -239,9 +357,21 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const closeChat = useCallback(() => {
     stopVoiceRef.current();
     stopListenRef.current();
+    liveRef.current?.close();
+    liveRef.current = null;
+    textRef.current?.close();
     setListening(false);
     setChatOpen(false);
   }, []);
+
+  // Open the EESI conversation with the panel, so its recording notice shows before the first question.
+  useEffect(() => {
+    if (!chatOpen || !eesiConfigured() || Date.now() < eesiDownUntil.current) return;
+    const text = (textRef.current ??= new NurText());
+    text.onDisclosure = (t) => setChatNotice(t);
+    if (text.disclosure) setChatNotice(text.disclosure);
+    text.warm();
+  }, [chatOpen]);
 
   // Stand on the panel while it's open; back to the corner when it closes.
   useEffect(() => {
@@ -486,6 +616,12 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
             setHidden(true);
           }}
           onShow={() => setHidden(false)}
+          canLive={ready && canTalkLive()}
+          live={live}
+          onStartLive={startLiveCall}
+          onEndLive={endLive}
+          onMuteLive={toggleMuteLive}
+          notice={chatNotice}
         />
       )}
     </NurContext.Provider>

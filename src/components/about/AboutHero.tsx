@@ -57,7 +57,7 @@ export function AboutHero() {
             <div className="relative ml-auto w-[80%]">
               <ArchLine className="absolute -left-3 -top-3 h-[calc(100%_+_0.75rem)] w-[calc(100%_+_1.5rem)] text-gold-300/45" />
               <ArchPhoto
-                src="/media/team-2026"
+                src="/media/2026-team"
                 alt="The Ramadan Giving team together indoors, sitting and standing in rows and smiling at the camera"
                 className="aspect-[4/5.2]"
                 sizes="(max-width: 1024px) 80vw, 30vw"
@@ -68,7 +68,7 @@ export function AboutHero() {
             <div className="absolute bottom-0 left-0 w-[40%] drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)]">
               <ArchLine className="absolute -left-2 -top-2 h-[calc(100%_+_0.5rem)] w-[calc(100%_+_1rem)] text-gold-300/60" />
               <ArchPhoto
-                src="/media/camp-cairo-hug"
+                src="/media/2025-camp-cairo-hug"
                 alt="A volunteer and a young girl hugging and laughing on a day out in Cairo"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 40vw, 15vw"

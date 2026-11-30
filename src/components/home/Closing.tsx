@@ -49,7 +49,7 @@ export function Partners() {
         <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow text-brand-700">In good company</p>
-            <h2 className="display-sm mt-4 max-w-xl text-ink">Partners, sponsors and neighbours who showed up with us in 2026.</h2>
+            <h2 className="display-sm mt-4 max-w-xl text-ink">Partners, sponsors and neighbours who show up with us.</h2>
           </div>
           <a href={LINKS.partnerForm} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
             Partner with us <ArrowUpRight className="h-4 w-4" />
@@ -70,7 +70,7 @@ export function JoinCta() {
   return (
     <section data-nav="dark" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <Img src="/media/humans-for-humans" alt="" sizes="100vw" className="object-[50%_35%]" />
+        <Img src="/media/2025-humans-for-humans" alt="" sizes="100vw" className="object-[50%_35%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#031c22]/95 via-[#031c22]/75 to-[#031c22]/30" />
       </div>
       <div className="container py-32 sm:py-40">

@@ -1,7 +1,7 @@
 ---
 title: "Ramadan Giving 2025: A Record-Breaking Year of Community Impact"
 excerpt: "1,965 lunch bags, 530 winter kits, and over $108K raised for Gaza relief. See how our community came together for our most impactful year yet."
-image: "/media/community-2025.webp"
+image: "/media/2025-community.webp"
 category: "announcement"
 categoryLabel: "Announcement"
 author: "Ramadan Giving Team"

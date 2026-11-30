@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.ramadangiving.ca';
   
   // Static pages
-  const routes = ['/2026', '/programs', '/events', '/about', '/get-involved', '/gala', '/news', '/faq', '/contact', '/zakat'];
+  const routes = ['/impact', '/programs', '/events', '/about', '/get-involved', '/gala', '/news', '/faq', '/contact', '/zakat'];
   const staticPages: MetadataRoute.Sitemap = [
     ...routes.map((r) => ({ url: `${baseUrl}${r}/`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 })),
     {

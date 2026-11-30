@@ -67,7 +67,7 @@ const impactOptions = [
     },
     {
         amount: 100,
-        impact: "10 hot meals for the unhoused",
+        impact: "50 lunch bags for our unhoused neighbours",
         icon: Sparkles,
         color: "from-accent/20 to-accent/5",
         borderColor: "border-accent/30",

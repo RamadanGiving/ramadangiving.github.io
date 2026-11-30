@@ -59,7 +59,7 @@ export const LINKS = {
 export const IMPACT = {
   raised: { value: 517, prefix: "$", suffix: "K+", label: "raised for relief and humanitarian aid since 2021" },
   // 2021–2024: 2,449 (130 + 670 + 759 + 890) · 2025: 2,115 lunch boxes + 500 hot meals ·
-  // 2026: 150 (Hamilton, Jan) + ~180 (Waterloo) + 710 (Hamilton, Feb) + 400 (Hamilton, Jun) = 6,504.
+  // 2026: 150 (Hamilton, Jan) + 180 (Waterloo, press release) + 710 (Hamilton, Feb) + 400 (Hamilton, Jun) = 6,504.
   meals: { value: 6500, suffix: "+", label: "hot meals and lunch bags shared with our unhoused neighbours" },
   // 2021–2024: 2,104 (554 + 360 + 530 + 660) · 2025: 460 GTA + 370 Egypt · 2026: 400 grocery bags (Spectator).
   packages: { value: 3300, suffix: "+", label: "food and grocery packages for families in Ontario and Egypt" },
@@ -93,7 +93,7 @@ export const WRAPPED_2025 = [
 
 export const STATS_2026 = [
   { value: 1440, suffix: "+", label: "lunch bags and hot meals", note: "Hamilton, Waterloo and more" },
-  { value: 250, suffix: "", label: "winter care kits", note: "on the coldest days of the year" },
+  { value: 350, suffix: "", label: "winter care kits", note: "on the coldest days of the year" },
   { value: 400, suffix: "", label: "grocery bags packed", note: "at McMaster, in Ramadan" },
   { value: 100, suffix: "+", label: "kids at Camp Day", note: "with 90+ volunteers" },
   { value: 3, suffix: "", label: "firsts", note: "Ottawa chapter, wellness day, Waterloo outreach" },
@@ -125,7 +125,7 @@ export const PROGRAMS: Program[] = [
     who: "People experiencing homelessness across Ontario",
     includes: ["Lunch bags", "Hot meals", "Winter care kits", "Hygiene and feminine care kits", "Clothing and boots", "Summer relief stations"],
     give: { amount: 2, what: "provides a lunch bag for someone experiencing homelessness", email: CONTACT.fundraising },
-    image: "/media/lunch-assembly",
+    image: "/media/2025-lunch-assembly",
     accent: "from-[#0A4B59] to-[#12707F]",
   },
   {
@@ -138,7 +138,7 @@ export const PROGRAMS: Program[] = [
     who: "Refugee and low-income families in the GTA and Egypt",
     includes: ["Grocery packages", "Meat packages", "Toy drives", "Pop-up free store", "Needs assessments"],
     give: { amount: 25, what: "provides a bag of groceries for a family in the GTA", email: CONTACT.fundraising },
-    image: "/media/grocery-packing",
+    image: "/media/2025-grocery-packing",
     accent: "from-[#7A5A12] to-[#C9A54E]",
   },
   {
@@ -151,7 +151,7 @@ export const PROGRAMS: Program[] = [
     who: "Refugee, orphaned and vulnerable children, and their families",
     includes: ["Annual GTA Camp Day", "Cairo camp days", "Gift bags for every child", "Pop-up free store", "Family Fun Day"],
     give: { what: "Your sadaqah can create memories, laughter and belonging for a child.", email: CONTACT.camp, url: LINKS.donateCamp },
-    image: "/media/camp-boy",
+    image: "/media/2025-camp-boy",
     accent: "from-[#5B3FA0] to-[#9C7BE0]",
   },
   {
@@ -164,7 +164,7 @@ export const PROGRAMS: Program[] = [
     who: "Women impacted by cancer, families facing childhood illness, and patients who need blood",
     includes: ["Wellness day for women impacted by cancer", "Blood drives", "Stem cell registry booths", "Family Fun Day for families facing childhood illness"],
     give: { what: "Support wellness days, blood drives and Family Fun Day.", email: CONTACT.general, url: LINKS.donatePrograms },
-    image: "/media/volunteer-smile",
+    image: "/media/2025-volunteer-smile",
     accent: "from-[#A33B5C] to-[#E58BA8]",
   },
   {
@@ -177,7 +177,7 @@ export const PROGRAMS: Program[] = [
     who: "Volunteers, families and neighbours of every background",
     includes: ["Community halaqas", "Giving with Purpose Iftar Gala", "Bake sales", "Community markets", "Volunteer appreciation"],
     give: { what: "Host a bake sale, a tournament or a drive with us.", url: LINKS.partnerForm },
-    image: "/media/team-cheer",
+    image: "/media/2025-team-cheer",
     accent: "from-[#0B5D4A] to-[#2FA37F]",
   },
 ];
@@ -197,7 +197,317 @@ export interface Moment {
   quote?: { text: string; by: string };
 }
 
-export const MOMENTS_2026: Moment[] = [
+/**
+ * Every moment, oldest first. 2021–2025 come from our own Instagram posts (flyers, recaps
+ * and RG 2025 Wrapped); 2026 from the 2026 captions. Images are named by year in /media.
+ */
+export const MOMENTS: Moment[] = [
+  // ── 2021 ──────────────────────────────────────────────────────────────
+  {
+    id: "rg-begins",
+    date: "2021-04-13",
+    title: "Ramadan Giving begins",
+    place: "Greater Toronto Area and Cairo",
+    program: "families",
+    summary:
+      "Two friends, the middle of COVID, and our first Ramadan: fundraisers for warm meals and food packages in the GTA, and food packages for families in Cairo.",
+    image: "/media/2021-team-gta",
+  },
+  {
+    id: "halaqas-2021",
+    date: "2021-04-21",
+    title: "Halaqas and an iftar, online",
+    place: "Online",
+    program: "community",
+    summary:
+      "Four virtual halaqas, from mental health in the holy month to prophetic resilience, and a virtual community iftar with games and prizes.",
+  },
+  {
+    id: "cairo-2021",
+    date: "2021-04-30",
+    title: "Cairo doubles the goal",
+    place: "Cairo, Egypt",
+    program: "families",
+    summary: "200 food packages reached families in Cairo, and then our community doubled the goal, raising $4,000.",
+    stats: [
+      { value: "200", label: "food packages" },
+      { value: "$4,000", label: "raised, double the goal" },
+    ],
+    image: "/media/2021-cairo-packages",
+  },
+  // ── 2022 ──────────────────────────────────────────────────────────────
+  {
+    id: "hamilton-2022",
+    date: "2022-04-23",
+    title: "Lunch bags for downtown Hamilton",
+    place: "Umar Mosque, Hamilton",
+    program: "unhoused",
+    summary: "Volunteers packed lunch bags at Umar Mosque and handed them out to people experiencing homelessness in downtown Hamilton.",
+    image: "/media/2022-lunch-prep",
+  },
+  {
+    id: "ramadan-2022",
+    date: "2022-04-27",
+    title: "630+ lunch bags, 200 family packages",
+    place: "Greater Toronto Area and Egypt",
+    program: "families",
+    summary:
+      "Our Ramadan 2022 total: lunch bags across the GTA, family food packages in Egypt, and food packs for families and family shelters in Mississauga and Hamilton.",
+    stats: [
+      { value: "630+", label: "lunch bags in the GTA" },
+      { value: "200", label: "family food packages in Egypt" },
+    ],
+  },
+  // ── 2023 ──────────────────────────────────────────────────────────────
+  {
+    id: "hamilton-2023",
+    date: "2023-04-09",
+    title: "$2 shelter lunch bags",
+    place: "Hamilton, ON",
+    program: "unhoused",
+    summary: "Lunch bags for shelters and people experiencing homelessness in downtown Hamilton, $2 each, packed by volunteers.",
+  },
+  {
+    id: "families-2023",
+    date: "2023-04-16",
+    title: "Food packages and a toy drive",
+    place: "Venture X Mississauga and McMaster University",
+    program: "families",
+    summary:
+      "Food packages for families in the GTA, packed at Venture X Mississauga, with new toys from our toy drive at McMaster for the children.",
+    image: "/media/2023-lunch-notes",
+  },
+  // ── 2024 ──────────────────────────────────────────────────────────────
+  {
+    id: "toronto-2024",
+    date: "2024-03-17",
+    title: "Warm meals and haircuts downtown",
+    place: "Downtown Toronto",
+    program: "unhoused",
+    summary: "Warm meals and free haircuts for people experiencing homelessness in downtown Toronto.",
+  },
+  {
+    id: "halaqa-2024",
+    date: "2024-03-20",
+    title: "A community halaqa and iftar",
+    place: "University of Toronto Mississauga",
+    program: "community",
+    summary: "Mental health and self-care from an Islamic perspective, with Sheikh Sohaib Zuberi, then iftar together.",
+  },
+  {
+    id: "gaza-2024",
+    date: "2024-03-29",
+    title: "Together for Gaza",
+    place: "L'Azzurra Ballroom",
+    program: "gala",
+    summary:
+      "A fundraising iftar for Gaza relief, with vendors, sponsors and a full ballroom. By May, our community had raised over $197,000 for Humanity Auxilium's water, food and medical relief in Gaza.",
+    stats: [{ value: "$197K+", label: "raised for relief in Gaza" }],
+    partners: ["Humanity Auxilium"],
+    image: "/media/2024-gaza-iftar",
+  },
+  {
+    id: "lunch-2024",
+    date: "2024-03-31",
+    title: "Lunch bags for the GTA",
+    place: "Greater Toronto Area",
+    program: "unhoused",
+    summary: "Volunteers packed and handed out lunch bags to people experiencing homelessness across the GTA.",
+    image: "/media/2024-ramadan-packing",
+  },
+  {
+    id: "families-2024",
+    date: "2024-04-06",
+    title: "Groceries and toys for families",
+    place: "McMaster University and across the GTA",
+    program: "families",
+    summary: "Free non-perishable food packages for families across the GTA, with new toys from our toy drive at McMaster.",
+  },
+  {
+    id: "hike-2024",
+    date: "2024-06-01",
+    title: "A community hike for Gaza",
+    place: "Rattray Marsh Conservation Area, Mississauga",
+    program: "community",
+    summary:
+      "A walk in the woods to hear first-hand from Dr. Kamran Karatela and Dr. Saif Ullah, just back from medical missions in Gaza with Humanity Auxilium.",
+    image: "/media/2024-gaza-hike",
+  },
+  {
+    id: "camp-2024",
+    date: "2024-06-15",
+    title: "Our first GTA Camp Day",
+    place: "Al-Manarat Heights Islamic School",
+    program: "children",
+    summary:
+      "A one-day camp full of joy and community for refugee and underprivileged children, with a pop-up free store stocked by your donations.",
+    first: "First Camp Day",
+    image: "/media/2024-camp-day",
+  },
+  {
+    id: "potluck-2024",
+    date: "2024-06-23",
+    title: "A potluck for Gazan families",
+    place: "Palestine House, Mississauga",
+    program: "community",
+    summary: "Food, games and connection, as we welcomed recently arrived Gazan families into the community.",
+  },
+  {
+    id: "egypt-2024",
+    date: "2024-12-05",
+    title: "460 food packs in Cairo",
+    place: "Cairo and Giza, Egypt",
+    program: "families",
+    summary: "Our first 2024 distribution in Egypt packed 460 food packs. The second brought 106 more to families in El-Saf, Giza.",
+    stats: [
+      { value: "460", label: "food packs, first distribution" },
+      { value: "106", label: "more in El-Saf, Giza" },
+    ],
+  },
+  {
+    id: "bake-sale-2024",
+    date: "2024-12-27",
+    title: "A charity bake sale",
+    place: "Hamilton Mountain Masjid",
+    program: "community",
+    summary: "Baked goods for a good cause, with every dollar going to Ramadan Giving's work.",
+  },
+  // ── 2025 ──────────────────────────────────────────────────────────────
+  {
+    id: "winter-2025",
+    date: "2025-01-19",
+    title: "Winter care kits and hot meals",
+    place: "Hamilton Mountain Mosque",
+    program: "unhoused",
+    summary: "Volunteers assembled winter care kits and cooked hot meals for people in need across the GTA.",
+    image: "/media/2025-green-bags-joy",
+  },
+  {
+    id: "soulful-2025",
+    date: "2025-02-02",
+    title: "Soulful Conversations",
+    place: "McMaster University, Hamilton",
+    program: "community",
+    summary:
+      "A weekly halaqa series on calm in chaos, tawakkul, faith and well-being, and chasing meaning, with Hassan El Esaby, Sister Sarah Yaqoob, Dr. Ibrahim Mohammad and Imam Yasin Dwyer.",
+  },
+  {
+    id: "toronto-2025",
+    date: "2025-02-16",
+    title: "Kits for downtown Toronto",
+    place: "YMCA, downtown Toronto",
+    program: "unhoused",
+    summary: "A day with RG at the YMCA, then out onto the streets to hand kits to our neighbours in downtown Toronto.",
+  },
+  {
+    id: "gaza-2025",
+    date: "2025-03-08",
+    title: "Together for Gaza, again",
+    place: "Greater Toronto Area",
+    program: "gala",
+    summary: "Nineteen vendors and a room full of neighbours. Across 2025, our community raised $108K+ for humanitarian relief in Gaza.",
+    stats: [
+      { value: "$108K+", label: "for relief in Gaza in 2025" },
+      { value: "19", label: "vendors" },
+    ],
+  },
+  {
+    id: "london-2025",
+    date: "2025-03-13",
+    title: "Keeping London warm",
+    place: "London, ON",
+    program: "unhoused",
+    summary: "Winter kits and hot meals for people experiencing homelessness in London, Ontario.",
+    stats: [
+      { value: "150", label: "winter kits" },
+      { value: "150", label: "hot meals" },
+    ],
+  },
+  {
+    id: "ramadan-2025",
+    date: "2025-03-17",
+    title: "780+ lunch bags in Ramadan",
+    place: "McMaster University, Hamilton",
+    program: "unhoused",
+    summary: "Sunday after Sunday in Ramadan, volunteers packed lunch bags at McMaster for our unhoused neighbours. Humans for humans.",
+    stats: [{ value: "780+", label: "lunch bags" }],
+    image: "/media/2025-team-cheer",
+  },
+  {
+    id: "toys-2025",
+    date: "2025-03-23",
+    title: "A toy drive for every child",
+    place: "McMaster University, Hamilton",
+    program: "families",
+    summary: "New toys, given out with family food packs to vulnerable families across the GTA.",
+    stats: [{ value: "140+", label: "toy bags in 2025" }],
+    image: "/media/2025-toy-drive",
+  },
+  {
+    id: "camp-gta-2025",
+    date: "2025-06-15",
+    when: "June",
+    title: "111 kids at GTA Camp Day",
+    place: "Greater Toronto Area",
+    program: "children",
+    summary:
+      "Our second GTA Camp Day: games, crafts, face paint and a pop-up free store stocked by your donations, for refugee and underprivileged children.",
+    stats: [{ value: "111", label: "children" }],
+    image: "/media/2025-camp-gta-hug",
+  },
+  {
+    id: "egypt-2025",
+    date: "2025-08-01",
+    when: "Summer",
+    title: "Food and meat packs in Egypt",
+    place: "Cairo, Egypt",
+    program: "families",
+    summary: "Food packages and meat packs for families in Egypt, packed and delivered by our Cairo team.",
+    stats: [
+      { value: "370+", label: "food packages in 2025" },
+      { value: "330", label: "meat packs" },
+    ],
+    image: "/media/2025-cairo-crew",
+  },
+  {
+    id: "camp-cairo-2025",
+    date: "2025-08-27",
+    when: "Summer",
+    title: "Camp day in Cairo",
+    place: "Cairo, Egypt",
+    program: "children",
+    summary: "63 children, including children evacuated from Gaza, spent a whole day simply being kids.",
+    stats: [{ value: "63", label: "children" }],
+    image: "/media/2025-camp-cairo-hug",
+  },
+  {
+    id: "packing-2025",
+    date: "2025-11-12",
+    title: "A fall packing day",
+    place: "Greater Toronto Area",
+    program: "families",
+    summary: "Grocery bags for families and lunch bags for our unhoused neighbours, packed side by side.",
+    image: "/media/2025-grocery-packing",
+  },
+  {
+    id: "planning-2026",
+    date: "2025-12-08",
+    title: "Planning 2026",
+    place: "Greater Toronto Area",
+    program: "team",
+    summary: "The 2026 team sat down together to plan the year ahead.",
+    image: "/media/2026-team",
+  },
+  {
+    id: "toronto-winter-2025",
+    date: "2025-12-27",
+    title: "Winter kits in downtown Toronto",
+    place: "Downtown Toronto",
+    program: "unhoused",
+    summary: "Winter kits, sleeping bags and hot sandwiches for people experiencing homelessness, on a cold December night.",
+    image: "/media/2025-night-crew",
+  },
+  // ── 2026 ──────────────────────────────────────────────────────────────
   {
     id: "team-kickoff",
     date: "2026-01-08",
@@ -206,6 +516,7 @@ export const MOMENTS_2026: Moment[] = [
     program: "team",
     summary: "Our first team meeting of the year: so many ideas, so many projects, and a whole lot of heart behind what's to come.",
     partners: ["VentureX Mississauga"],
+    image: "/media/2026-team",
   },
   {
     id: "hamilton-winter",
@@ -228,15 +539,15 @@ export const MOMENTS_2026: Moment[] = [
     place: "Chandler Mowat Community Centre, Waterloo",
     program: "unhoused",
     summary:
-      "At -21°C, more than 60 volunteers cooked, packed and delivered across Waterloo and Kitchener. Our first winter outreach in Waterloo. The community hit the $3K goal the day before.",
+      "At -21°C, more than 60 volunteers cooked, packed and delivered across Waterloo and Kitchener, with hot chocolate, winter boots and jackets too. Our first winter outreach in Waterloo.",
     stats: [
-      { value: "~180", label: "hot meals" },
-      { value: "150+", label: "winter care kits" },
+      { value: "180", label: "hot meals" },
+      { value: "250", label: "winter kits" },
       { value: "60+", label: "volunteers" },
     ],
     partners: ["Muslim Social Services WR", "Wijhah Initiative", "Rommana Café", "The Savvy Butcher", "Wholly Halal"],
     first: "First Waterloo outreach",
-    image: "/media/waterloo-2026",
+    image: "/media/2026-waterloo",
     quote: {
       text: "This work goes beyond distributing supplies. It's about ensuring people feel seen, respected, and supported.",
       by: "Nora Abdalaal, Founder and CEO",
@@ -392,6 +703,157 @@ export const MOMENTS_2026: Moment[] = [
   },
 ];
 
+
+/** Moments in one year, newest first. */
+export function momentsIn(year: number) {
+  return MOMENTS.filter((m) => m.date.startsWith(String(year))).reverse();
+}
+
+/** The most recent moments across every year, newest first. */
+export function latestMoments(count = 12, opts: { includeTeam?: boolean } = {}) {
+  return [...MOMENTS]
+    .filter((m) => opts.includeTeam || m.program !== "team")
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, count);
+}
+
+export interface YearChapter {
+  year: number;
+  title: string;
+  kicker: string;
+  story: string;
+  numbers: { value: string; label: string }[];
+  more?: string[];
+  note?: string;
+  photos: { src: string; alt: string }[];
+  /** Recent years get the full treatment; early years a compact card. */
+  depth: "full" | "compact";
+}
+
+/** Our story, year by year, newest first. Every figure is sourced above or in YEARLY. */
+export const YEARS: YearChapter[] = [
+  {
+    year: 2026,
+    title: "New chapters",
+    kicker: "Ottawa · Waterloo · A Moment For You · our first gala",
+    story:
+      "A new chapter in Ottawa, our first winter outreach in Waterloo at -21°C, a wellness day for women navigating cancer, a blood drive and our first annual gala. Six years in, still 100% volunteer-run, with some of our biggest distribution days yet.",
+    numbers: [
+      { value: "1,440+", label: "lunch bags and hot meals" },
+      { value: "350", label: "winter care kits" },
+      { value: "400", label: "grocery bags, packed at McMaster" },
+      { value: "100+", label: "kids at our 3rd Camp Day" },
+    ],
+    note: "2026 so far, counted from the recap of each distribution.",
+    photos: [
+      { src: "/media/2026-waterloo", alt: "Gloved hands tucking a handwritten note into a lunch bag in Waterloo" },
+      { src: "/media/2026-team", alt: "The 2026 Ramadan Giving team together" },
+    ],
+    depth: "full",
+  },
+  {
+    year: 2025,
+    title: "Our biggest year yet",
+    kicker: "RG 2025 Wrapped",
+    story:
+      "More than 2,100 lunch boxes and 500 hot meals for our unhoused neighbours, winter kits from Hamilton to London, $108K+ for humanitarian relief in Gaza, and camp days for 174 children in the GTA and in Cairo.",
+    numbers: [
+      { value: "2,115+", label: "lunch boxes" },
+      { value: "500+", label: "winter kits" },
+      { value: "$108K+", label: "for relief in Gaza" },
+      { value: "174", label: "kids at camp days, GTA and Cairo" },
+    ],
+    more: ["500+ hot meals", "460 food packages in the GTA", "370+ food packages and 330 meat packs in Egypt", "140+ toy bags", "5 community halaqas in Ramadan", "19 vendors at Together for Gaza"],
+    photos: [
+      { src: "/media/2025-team-gta", alt: "The 2025 GTA team, more than a hundred volunteers, in one room" },
+      { src: "/media/2025-camp-friends", alt: "A girl with a paper hand cut-out and a volunteer, smiling at Camp Giving" },
+      { src: "/media/2025-team-cheer", alt: "Volunteers cheering together in Ramadan 2025" },
+      { src: "/media/2025-team-cairo", alt: "The 2025 Cairo team on the steps" },
+    ],
+    depth: "full",
+  },
+  {
+    year: 2024,
+    title: "Together for Gaza",
+    kicker: "$197K+ for Gaza · our first Camp Day",
+    story:
+      "Our community raised over $197,000 for Humanity Auxilium's water, food and medical relief in Gaza. We held our first GTA Camp Day, hiked for Gaza, welcomed newly arrived Gazan families, and kept showing up for neighbours, from warm meals and haircuts downtown to 460 food packs in Cairo.",
+    numbers: [
+      { value: "$197K+", label: "raised for relief in Gaza" },
+      { value: "890", label: "hot meals and lunch bags" },
+      { value: "660", label: "food packages" },
+      { value: "1st", label: "GTA Camp Day" },
+    ],
+    photos: [
+      { src: "/media/2024-gaza-speaker", alt: "A speaker in a keffiyeh at the podium of Together for Gaza" },
+      { src: "/media/2024-team-gta", alt: "The 2024 GTA team together" },
+      { src: "/media/2024-gaza-hike", alt: "The community hike for Gaza at Rattray Marsh" },
+      { src: "/media/2024-camp-day", alt: "Children and volunteers at a 2024 Camp Giving day" },
+    ],
+    depth: "full",
+  },
+  {
+    year: 2023,
+    title: "Ramadan, in more places",
+    kicker: "Hamilton · Mississauga · Cairo",
+    story:
+      "Two years in, more than a thousand food packs had reached families in the GTA and Cairo. In 2023 we added $2 shelter lunch bags in Hamilton, food packages at Venture X Mississauga, and a toy drive at McMaster.",
+    numbers: [
+      { value: "759", label: "hot meals and lunch bags" },
+      { value: "530", label: "food packages" },
+    ],
+    photos: [
+      { src: "/media/2023-team-gta", alt: "The 2023 GTA team together" },
+      { src: "/media/2023-lunch-notes", alt: "Lunch boxes with handwritten notes: Have a great Sunday night" },
+    ],
+    depth: "compact",
+  },
+  {
+    year: 2022,
+    title: "The family grows",
+    kicker: "Hamilton · Mississauga · Egypt",
+    story:
+      "We put out the call, 'Join our team', and volunteers answered: lunch bags for downtown Hamilton, food packs for families and family shelters, and 200 family food packages in Egypt.",
+    numbers: [
+      { value: "670", label: "hot meals and lunch bags" },
+      { value: "360", label: "food packages" },
+    ],
+    photos: [
+      { src: "/media/2022-team-gta", alt: "The 2022 GTA team together" },
+      { src: "/media/2022-lunch-prep", alt: "A volunteer preparing sandwiches for lunch bags" },
+    ],
+    depth: "compact",
+  },
+  {
+    year: 2021,
+    title: "Where it began",
+    kicker: "The GTA and Cairo",
+    story:
+      "In the middle of COVID, two friends and a simple belief: no one should struggle alone. Our first Ramadan funded warm meals and food packages in the GTA and food packages for families in Cairo, where the community doubled our goal.",
+    numbers: [
+      { value: "554", label: "food packages" },
+      { value: "130", label: "hot meals and lunch bags" },
+    ],
+    photos: [
+      { src: "/media/2021-team-gta", alt: "The first GTA team in 2021, masked, with green food bags" },
+      { src: "/media/2021-team-cairo", alt: "The first Cairo team in 2021 with food packages" },
+    ],
+    depth: "compact",
+  },
+];
+
+/** The family, year after year. */
+export const TEAM_PHOTOS = [
+  { year: 2021, place: "GTA", src: "/media/2021-team-gta" },
+  { year: 2021, place: "Cairo", src: "/media/2021-team-cairo" },
+  { year: 2022, place: "GTA", src: "/media/2022-team-gta" },
+  { year: 2023, place: "GTA", src: "/media/2023-team-gta" },
+  { year: 2024, place: "GTA", src: "/media/2024-team-gta" },
+  { year: 2025, place: "GTA", src: "/media/2025-team-gta" },
+  { year: 2025, place: "Cairo", src: "/media/2025-team-cairo" },
+  { year: 2026, place: "GTA", src: "/media/2026-team" },
+] as const;
+
 export interface UpcomingEvent {
   id: string;
   start: string; // ISO date-time, local time in Toronto
@@ -460,6 +922,7 @@ export const LOCATIONS = [
   { city: "Kitchener", region: "ON", x: 0.425, y: 0.655, note: "SWAY Ramadan Market" },
   { city: "Cambridge", region: "ON", x: 0.45, y: 0.67, note: "Ramadan distributions" },
   { city: "Milton", region: "ON", x: 0.49, y: 0.645, note: "With YMA Milton" },
+  { city: "London", region: "ON", x: 0.4, y: 0.7, note: "Winter kits and hot meals, March 2025" },
   { city: "Ottawa", region: "ON", x: 0.79, y: 0.42, note: "Our newest chapter" },
 ] as const;
 
@@ -507,19 +970,19 @@ export const CAMPAIGNS = [
     title: "Support our programs",
     line: "Lunch bags, groceries, winter care and more, wherever the need is greatest.",
     href: LINKS.donatePrograms,
-    image: "/media/green-bags-joy",
+    image: "/media/2025-green-bags-joy",
   },
   {
     title: "Food packages for families in Egypt",
     line: "Meat and non-perishable food packages for vulnerable families.",
     href: LINKS.donateEgypt,
-    image: "/media/cairo-team",
+    image: "/media/2025-cairo-crew",
   },
   {
     title: "Psychosocial support for children",
     line: "Camp Giving for refugee, orphaned and vulnerable children in the GTA and Egypt.",
     href: LINKS.donateCamp,
-    image: "/media/camp-cairo-hug",
+    image: "/media/2025-camp-cairo-hug",
   },
 ] as const;
 
@@ -533,12 +996,12 @@ export const VALUES = [
 ] as const;
 
 export const STORY = [
-  { year: "2021", title: "Two friends, one belief", line: "In the middle of COVID, food packages for families in the GTA and in Cairo." },
-  { year: "2022", title: "Hot meals and lunch bags", line: "670 meals and lunch bags as the volunteer family grows." },
-  { year: "2023", title: "Year-round, not only Ramadan", line: "759 meals and 530 food packs; camp days begin." },
-  { year: "2024", title: "Showing up for Gaza", line: "Community walks, hikes and fundraisers raise $197K+ for relief." },
+  { year: "2021", title: "Where it began", line: "In the middle of COVID: food packages for families in the GTA and in Cairo." },
+  { year: "2022", title: "The family grows", line: "670 hot meals and lunch bags, and 200 family food packages in Egypt." },
+  { year: "2023", title: "In more places", line: "759 meals, 530 food packs and a toy drive at McMaster." },
+  { year: "2024", title: "Together for Gaza", line: "$197K+ for relief in Gaza, and our first GTA Camp Day." },
   { year: "2025", title: "Our biggest year yet", line: "2,115+ lunch boxes, $108K+ for Gaza, camps in the GTA and Cairo." },
-  { year: "2026", title: "New chapters", line: "Ottawa, wellness days, blood drives and a gala with purpose." },
+  { year: "2026", title: "New chapters", line: "Ottawa, Waterloo, a wellness day, a blood drive and our first gala." },
 ] as const;
 
 export const PEOPLE = [
@@ -557,10 +1020,10 @@ export const PEOPLE = [
 ] as const;
 
 export const CHAPTERS = [
-  { name: "Greater Toronto and Hamilton", line: "Where it started: distributions, camps and our gala.", image: "/media/team-hoodies" },
-  { name: "Waterloo Region", line: "Winter outreach with local partners since January 2026.", image: "/media/waterloo-2026" },
-  { name: "Ottawa", line: "Launched in March 2026 by Amina and Dalia.", image: "/media/volunteers-trio" },
-  { name: "Cairo, Egypt", line: "Food and meat packs, orphanage camp days, Gaza evacuee children.", image: "/media/cairo-stairs" },
+  { name: "Greater Toronto and Hamilton", line: "Where it started: distributions, camps and our gala.", image: "/media/2025-team-hoodies" },
+  { name: "Waterloo Region", line: "Winter outreach with local partners since January 2026.", image: "/media/2026-waterloo" },
+  { name: "Ottawa", line: "Launched in March 2026 by Amina and Dalia.", image: "/media/2025-volunteers-trio" },
+  { name: "Cairo, Egypt", line: "Food and meat packs, orphanage camp days, Gaza evacuee children.", image: "/media/2025-cairo-stairs" },
 ] as const;
 
 export const FAQS = [

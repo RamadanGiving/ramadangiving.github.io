@@ -135,8 +135,8 @@ export function WaysToHelp() {
             <article className="card-lux flex h-full flex-col overflow-hidden">
               <div className="relative aspect-[16/9] overflow-hidden bg-brand-900 sm:aspect-[2/1]">
                 <Img
-                  src="/media/grocery-packing"
-                  alt="A volunteer filling a green reusable bag at a packing table"
+                  src="/media/2024-free-store"
+                  alt="A volunteer sorting donated clothes for a pop-up free store"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-[50%_22%]"
                 />

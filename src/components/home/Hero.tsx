@@ -84,12 +84,12 @@ export function Hero() {
           <div className="relative mx-auto grid max-w-[520px] grid-cols-[1fr_1.25fr_1fr] items-end gap-3 sm:gap-4">
             <div className="relative translate-y-6">
               <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
-              <ArchPhoto src="/media/camp-boy" alt="A smiling boy in a Camp Giving t-shirt" className="aspect-[5/7]" sizes="(max-width: 1024px) 30vw, 14vw" priority />
+              <ArchPhoto src="/media/2025-camp-boy" alt="A smiling boy in a Camp Giving t-shirt" className="aspect-[5/7]" sizes="(max-width: 1024px) 30vw, 14vw" priority />
             </div>
             <div className="relative -translate-y-4">
               <ArchLine className="absolute -inset-x-2.5 -top-2.5 bottom-0 text-gold-300/50" />
               <ArchPhoto
-                src="/media/team-hoodies"
+                src="/media/2025-team-hoodies"
                 alt="The Ramadan Giving team in Humans for Humans hoodies"
                 className="aspect-[5/7.6]"
                 sizes="(max-width: 1024px) 40vw, 18vw"
@@ -99,7 +99,7 @@ export function Hero() {
             </div>
             <div className="relative translate-y-10">
               <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
-              <ArchPhoto src="/media/grocery-packing" alt="A volunteer packing a grocery bag" className="aspect-[5/7]" sizes="(max-width: 1024px) 30vw, 14vw" priority />
+              <ArchPhoto src="/media/2025-grocery-packing" alt="A volunteer packing a grocery bag" className="aspect-[5/7]" sizes="(max-width: 1024px) 30vw, 14vw" priority />
             </div>
           </div>
           <div className="glass-dark absolute -bottom-6 left-0 hidden animate-float items-center gap-3 rounded-2xl px-4 py-3 sm:flex lg:-left-10">
