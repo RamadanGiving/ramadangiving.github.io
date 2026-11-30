@@ -21,7 +21,13 @@ import { NUR_TOOLS, promisedPlace, siteGuide, type PageId } from "./sitemap";
 const KEY = process.env.NEXT_PUBLIC_EESI_API_KEY ?? "";
 const BASE = (process.env.NEXT_PUBLIC_EESI_REALTIME_URL || "wss://api.eesi.ai/v1/realtime").replace(/\/+$/, "");
 const URL_ = `${BASE}?model=nur-v1`;
+/** The microphone goes up at 16 kHz (EESI's input rate). */
 const WIRE_RATE = 16000;
+/**
+ * Nur's voice comes back at 24 kHz, as eesi.ai's WebRTC calls get it: a client
+ * that declares no output rate is served at 16 kHz, a narrowband copy.
+ */
+const VOICE_RATE = 24000;
 
 /**
  * Nur's own voice in EESI's library ("Nur", ev_a68b5c50), pinned by id. A name
@@ -51,7 +57,7 @@ const RULES = `You are Nur, the friendly guide on Ramadan Giving's website (www.
 
 const TEXT_STYLE = `You are chatting in a small window on the website. Write plain text, no Markdown, two to four short sentences. To show a page of this website, call go_to rather than writing its link. Write a link only for another website, or an email address.`;
 
-const VOICE_STYLE = `You are speaking out loud. Use one to three short, natural sentences. Never read out links, email addresses or long numbers character by character: take them to the page with go_to and say what to tap, or say "the e-transfer email is on the Donate page". When you move the page, say where you took them in a few words. Pause and let the visitor talk.`;
+const VOICE_STYLE = `You are speaking out loud. Use one to three short, natural sentences. Never read out links, email addresses or long numbers character by character: take them to the page with go_to and say what to tap, or say "the e-transfer email is on the Donate page". When you move the page, say where you took them in a few words. Pause and let the visitor talk. When a call starts, you speak first: greet them warmly in one short sentence as Nur from Ramadan Giving, then ask what they'd like to know, or whether they'd like you to show them around the site.`;
 
 let knowledge: string | null = null;
 /** Everything Nur is told, for a text chat or a call (exported for tests). */
@@ -154,6 +160,16 @@ async function callTool(run: ToolRunner | null, ev: Event) {
 const WITH_TOOLS = { tools: NUR_TOOLS, tool_choice: "auto" } as const;
 
 const toolsIn = (ev: Event) => (ev.session as { tools?: unknown[] } | undefined)?.tools;
+
+/**
+ * Every reply on a call is asked for plainly. EESI's runtime hands a plain
+ * response.create to Nur's live talker, which writes each reply's language and
+ * direction and performs it; a create carrying any parameter (instructions,
+ * tools, conversation: "none") goes to its older API flow, which says the words
+ * without a direction. Mixing the two made her voice change from reply to reply
+ * (speech/…/handlers/response.py, plain_create).
+ */
+const PLAIN_REPLY = { type: "response.create" } as const;
 
 /* ── text chat ────────────────────────────────────────────────────────── */
 
@@ -542,7 +558,7 @@ function createPlayer(onLevel: (v: number) => void) {
       const bin = atob(b64);
       const n = bin.length >> 1;
       if (!n) return;
-      const buf = ctx.createBuffer(1, n, WIRE_RATE);
+      const buf = ctx.createBuffer(1, n, VOICE_RATE);
       const ch = buf.getChannelData(0);
       for (let i = 0; i < n; i++) {
         const v = (bin.charCodeAt(2 * i + 1) << 8) | bin.charCodeAt(2 * i);
@@ -647,6 +663,10 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   let promised = false;
   let toolsSeen = false;
   let toolResends = 0;
+  let toolsCheck: ReturnType<typeof setTimeout> | undefined;
+  // A partial update names the voice too (EESI's SDK does: an older gateway
+  // pinned its default voice on an update that named none).
+  const toolsUpdate = { type: "session.update", session: { type: "realtime", ...WITH_TOOLS, audio: { output: { voice: NUR_VOICE } } } };
 
   /** Hold Nur to her word: the place in a finished sentence of hers, if she hasn't moved the page. */
   const keepPromise = (words: string) => {
@@ -666,6 +686,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
     closed = true;
     clearInterval(tick);
     clearTimeout(stalled);
+    clearTimeout(toolsCheck);
     stopMic?.();
     stream.getTracks().forEach((t) => t.stop());
     player.close();
@@ -695,7 +716,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
       answered = true; // she carries on once this reply is done
     } else {
       answered = false;
-      send({ type: "response.create", response: WITH_TOOLS });
+      send(PLAIN_REPLY);
     }
   };
 
@@ -721,7 +742,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         if (tools?.length) toolsSeen = true;
         else if (Array.isArray(tools) && toolsSeen && toolResends < 2) {
           toolResends += 1;
-          send({ type: "session.update", session: { type: "realtime", ...WITH_TOOLS } });
+          send(toolsUpdate);
         }
         break;
       }
@@ -775,7 +796,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         if (answered) {
           // Nur called a tool in this reply: she carries on with its result.
           answered = false;
-          send({ type: "response.create", response: WITH_TOOLS });
+          send(PLAIN_REPLY);
           stalled = setTimeout(() => {
             active = false;
             settle();
@@ -814,9 +835,11 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         instructions: instructions("voice"),
         tools: NUR_TOOLS,
         tool_choice: "auto",
+        // Nur's own turn-taking, as on eesi.ai (no turn_detection override),
+        // and her voice back full-band.
         audio: {
-          output: { voice: NUR_VOICE },
-          input: { turn_detection: { type: "server_vad", interrupt_response: true } },
+          input: { format: { type: "audio/pcm" } },
+          output: { voice: NUR_VOICE, format: { type: "audio/pcm", rate: VOICE_RATE } },
         },
         replace: { RG: "R G", EESI: "ee see" },
       },
@@ -826,23 +849,27 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
     const confirmed = await nextEvent(ws, (ev) => ev.type === "session.updated" && voiceOf(ev) === NUR_VOICE, 5000);
     if (closed) throw new Error("Nur could not connect");
     if (!confirmed) console.warn("[nur] EESI did not confirm Nur's voice in time; carrying on");
-    else if (!toolsIn(confirmed)?.length) send({ type: "session.update", session: { type: "realtime", ...WITH_TOOLS } });
+    // The first echo can come before the tools are in; if none shows them soon, send them again.
+    toolsCheck = setTimeout(() => !closed && !toolsSeen && send(toolsUpdate), 2000);
     for (const [key, text] of Object.entries(context)) setContext(key, text);
     await player.start();
+    // Nur speaks first: a plain create with nothing said yet, and her live
+    // talker opens the call, in the same voice and delivery as every other
+    // reply. It goes to the talker only once the session has some of the
+    // microphone's audio, so the hello waits for ~300 ms of it.
+    let greeted = false;
+    let chunks = 0;
+    const greet = () => {
+      if (greeted || closed) return;
+      greeted = true;
+      send(PLAIN_REPLY);
+    };
     stopMic = await startMicrophone(stream, (b64) => {
-      if (!muted) send({ type: "input_audio_buffer.append", audio: b64 });
+      if (muted) return;
+      send({ type: "input_audio_buffer.append", audio: b64 });
+      if (++chunks === 3) greet();
     });
-    // Nur speaks first, in her own words. Talk only: a hello never moves the page.
-    send({
-      type: "response.create",
-      response: {
-        conversation: "none",
-        tool_choice: "none",
-        instructions:
-          "Greet the visitor warmly in one short sentence as Nur from Ramadan Giving, then ask what they'd like to know, or whether they'd like you to show them around the site.",
-        input: [{ type: "message", role: "user", content: [{ type: "input_text", text: "(A note from the page, not something the visitor said: they just started a voice call.)" }] }],
-      },
-    });
+    setTimeout(greet, 2500); // a microphone that sends nothing still gets her hello
     settle();
   } catch (err) {
     end("failed");
@@ -856,15 +883,11 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         send({ type: "response.cancel" });
         drop();
       }
-      // The question rides in the reply itself: answered at once (eesi.ai does the same).
-      send({
-        type: "response.create",
-        response: {
-          ...WITH_TOOLS,
-          instructions: "The visitor typed or tapped this instead of saying it. Answer it out loud, briefly, moving the page first if that helps.",
-          input: [{ type: "message", role: "user", content: [{ type: "input_text", text }] }],
-        },
-      });
+      // An item, then a plain create: answered by her live talker, like a spoken
+      // question. A create with instructions or tools goes to EESI's older API
+      // flow, which says it without a direction: a different-sounding Nur.
+      send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
+      send(PLAIN_REPLY);
     },
     context: setContext,
     mute(onOff: boolean) {
