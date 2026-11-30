@@ -19,7 +19,7 @@
  */
 import { buildKnowledge } from "@/content/knowledge";
 import { VOICE_RATE, fromBase64, openCallAudio } from "./audio";
-import { NUR_TOOLS, promisedPlace, siteGuide, type PageId } from "./sitemap";
+import { NUR_TOOLS, promisedPlace, siteGuide, writtenPlace, type PageId } from "./sitemap";
 
 const KEY = process.env.NEXT_PUBLIC_EESI_API_KEY ?? "";
 const BASE = (process.env.NEXT_PUBLIC_EESI_REALTIME_URL || "wss://api.eesi.ai/v1/realtime").replace(/\/+$/, "");
@@ -157,6 +157,8 @@ async function callTool(run: ToolRunner | null, ev: Event) {
  * reply that carries its own tools can still move the page.
  */
 const WITH_TOOLS = { tools: NUR_TOOLS, tool_choice: "auto" } as const;
+/** Added to a visitor's "end the tour": said plainly, so she answers in words instead of reaching for go_to. */
+const STAY_PUT = "(Stop the tour here and leave the page where it is. Say one short, warm line, then ask what else I'd like to know.)";
 
 const toolsIn = (ev: Event) => (ev.session as { tools?: unknown[] } | undefined)?.tools;
 
@@ -383,16 +385,20 @@ export class NurText {
     });
   }
 
-  /** Ask; `onDelta` gets the reply so far as it streams. */
-  async ask(question: string, onDelta: (soFar: string) => void): Promise<string> {
+  /**
+   * Ask; `onDelta` gets the reply so far as it streams. With `still`, Nur answers in words
+   * only and the page stays where it is (the visitor asked her to stop moving it).
+   */
+  async ask(question: string, onDelta: (soFar: string) => void, opts: { still?: boolean } = {}): Promise<string> {
     if (this.turn) this.fail(new Error("superseded"));
     if (this.idle) clearTimeout(this.idle);
     await this.ensure();
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) throw new Error("Nur could not connect");
-    return this.start(onDelta, 20_000, { ...WITH_TOOLS, output_modalities: ["text"] }, {
+    const tools = opts.still ? { tool_choice: "none" as const } : WITH_TOOLS;
+    return this.start(onDelta, 20_000, { ...tools, output_modalities: ["text"] }, {
       type: "message",
       role: "user",
-      content: [{ type: "input_text", text: question }],
+      content: [{ type: "input_text", text: opts.still ? `${question} ${STAY_PUT}` : question }],
     });
   }
 
@@ -534,7 +540,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   /** Hold Nur to her word: the place in a finished sentence of hers, if she hasn't moved the page. */
   const keepPromise = (words: string) => {
     if (movedSinceHeard || promised || !on.promised) return;
-    const place = promisedPlace(words);
+    const place = promisedPlace(words) ?? writtenPlace(words);
     if (!place) return;
     promised = true;
     movedSinceHeard = true;

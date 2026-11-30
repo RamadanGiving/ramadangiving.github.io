@@ -33,17 +33,17 @@ export function MoreWays() {
     <section id="zakat" className="bg-white py-16 sm:py-24 lg:py-32">
       <div className="container grid gap-6 lg:grid-cols-2">
         <Reveal>
-          <article className="night relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
+          <article className="dawn-card relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
             <Starfield count={40} seed={31} className="-z-10 opacity-60" />
-            <Khatam className="absolute -right-16 -top-16 -z-10 h-64 w-64 text-gold-300/20" />
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/[0.08] text-gold-200 ring-1 ring-white/10">
+            <Khatam className="absolute -right-16 -top-16 -z-10 h-64 w-64 text-gold-500/60" />
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/70 text-gold-700 ring-1 ring-ink/10">
               <Calculator className="h-5 w-5" strokeWidth={1.8} />
             </span>
-            <p className="eyebrow mt-7 text-gold-300">Zakat</p>
-            <h2 className="display-sm mt-3 text-white">
+            <p className="eyebrow mt-7 text-gold-700">Zakat</p>
+            <h2 className="display-sm mt-3 text-ink">
               Paying <span className="serif-accent gold-text pr-1">zakat?</span>
             </h2>
-            <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-white/70">
+            <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-ink/75">
               Work out what you owe with our calculator. For zakat-directed giving, email {CONTACT.general} so the team can confirm
               eligible programs.
             </p>
@@ -51,7 +51,7 @@ export function MoreWays() {
               <Link href="/zakat" className="btn-gold">
                 Zakat calculator <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Zakat")}`} className="btn-ghost-light">
+              <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Zakat")}`} className="btn-outline">
                 <Mail className="h-4 w-4" /> Email the team
               </a>
             </div>

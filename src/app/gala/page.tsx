@@ -63,34 +63,34 @@ export default function GalaPage() {
   const left = useCountdown(GALA.start);
   return (
     <>
-      <section data-nav="dark" className="night relative isolate overflow-hidden">
-        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.16]" />
+      <section className="dawn relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
         <Starfield count={130} seed={88} className="-z-10" />
         <Crescent className="absolute left-1/2 top-24 -z-10 h-[300px] w-[300px] -translate-x-1/2 rotate-[-18deg] opacity-[0.12] sm:h-[460px] sm:w-[460px]" />
         <div className="container relative pb-24 pt-36 text-center sm:pb-32 sm:pt-44">
-          <p className="eyebrow animate-fade-in text-gold-300">Second annual fundraising gala</p>
+          <p className="eyebrow animate-fade-in text-gold-700">Second annual fundraising gala</p>
           <h1 className="mt-7 animate-fade-in [animation-delay:100ms] [animation-fill-mode:both]">
-            <span className="display block text-[clamp(3rem,9vw,8rem)] leading-[0.9] text-white">Giving with</span>
+            <span className="display block text-[clamp(3rem,9vw,8rem)] leading-[0.9] text-ink">Giving with</span>
             <span className="serif-accent gold-text block text-[clamp(3.4rem,10vw,9rem)] leading-[0.95]">Purpose</span>
           </h1>
-          <p className="mt-8 flex animate-fade-in flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[1.05rem] text-white/80 [animation-delay:220ms] [animation-fill-mode:both]">
+          <p className="mt-8 flex animate-fade-in flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[1.05rem] text-ink/85 [animation-delay:220ms] [animation-fill-mode:both]">
             <span>Sunday, February 21, 2027</span>
-            <span className="hidden h-1 w-1 rounded-full bg-gold-300 sm:block" />
+            <span className="hidden h-1 w-1 rounded-full bg-gold-500 sm:block" />
             <span className="flex items-center gap-1.5">
               <MapPin className="h-4 w-4" /> Verdi, Mississauga
             </span>
           </p>
-          <p className="lede mx-auto mt-6 max-w-2xl animate-fade-in text-white/65 [animation-delay:300ms] [animation-fill-mode:both]">
+          <p className="lede mx-auto mt-6 max-w-2xl animate-fade-in text-ink/70 [animation-delay:300ms] [animation-fill-mode:both]">
             An evening to come together, share a meal in Ramadan and support community and volunteer-led work in Canada and Egypt.
             Tickets and speakers are announced soon.
           </p>
           <div className="mx-auto mt-10 flex max-w-md justify-center gap-2 sm:gap-3">
             {["days", "hours", "minutes", "seconds"].map((u, i) => (
-              <div key={u} className="glass-dark min-w-[72px] flex-1 rounded-2xl px-2 py-3 sm:min-w-[92px]">
-                <p className="font-display text-[clamp(1.8rem,5vw,2.6rem)] font-semibold leading-none tracking-tight text-white tabular">
+              <div key={u} className="glass min-w-[72px] flex-1 rounded-2xl px-2 py-3 sm:min-w-[92px]">
+                <p className="font-display text-[clamp(1.8rem,5vw,2.6rem)] font-semibold leading-none tracking-tight text-ink tabular">
                   {left ? String(left[i]).padStart(2, "0") : "––"}
                 </p>
-                <p className="mt-1.5 text-[10px] uppercase tracking-[0.2em] text-white/50">{u}</p>
+                <p className="mt-1.5 text-[10px] uppercase tracking-[0.2em] text-ink/65">{u}</p>
               </div>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default function GalaPage() {
             <a href={LINKS.galaSaveTheDate} target="_blank" rel="noopener noreferrer" className="btn-gold px-6">
               Save the date <ArrowUpRight className="h-4 w-4" />
             </a>
-            <button type="button" onClick={() => downloadIcs(GALA)} className="btn-ghost-light px-6">
+            <button type="button" onClick={() => downloadIcs(GALA)} className="btn-outline px-6">
               <CalendarPlus className="h-4 w-4" /> Add to calendar
             </button>
           </div>
@@ -157,11 +157,11 @@ export default function GalaPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {SPEAKERS_2026.map((s, i) => (
               <Reveal key={s.name} delay={(i % 2) * 100}>
-                <article className="relative h-full overflow-hidden rounded-[28px] bg-ink p-7 text-white">
-                  <Khatam className="absolute -right-10 -top-10 h-40 w-40 text-gold-300/15" />
-                  <span className="chip-light relative">{s.role}</span>
-                  <h3 className="display relative mt-5 text-[1.6rem] leading-[1.05]">{s.name}</h3>
-                  <p className="relative mt-3 text-[0.93rem] leading-relaxed text-white/65">{s.line}</p>
+                <article className="dawn-card relative h-full overflow-hidden rounded-[28px] p-7">
+                  <Khatam className="absolute -right-10 -top-10 h-40 w-40 text-gold-500/30" />
+                  <span className="chip relative text-ink/70">{s.role}</span>
+                  <h3 className="display relative mt-5 text-[1.6rem] leading-[1.05] text-ink">{s.name}</h3>
+                  <p className="relative mt-3 text-[0.93rem] leading-relaxed text-ink/70">{s.line}</p>
                 </article>
               </Reveal>
             ))}
@@ -169,33 +169,41 @@ export default function GalaPage() {
         </div>
       </section>
 
-      <section data-nav="dark" className="relative isolate overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <Img src="/media/2025-community" alt="" sizes="100vw" />
-          <div className="absolute inset-0 bg-[#031c22]/85" />
-        </div>
-        <div className="container py-20 sm:py-28 lg:py-36">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section className="dawn relative isolate overflow-hidden">
+        <div className="container py-20 sm:py-28 lg:py-32">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
             <Reveal>
-              <p className="eyebrow text-gold-300">March 8, 2025 · Oakville</p>
-              <h2 className="display-md mt-5 text-white">
+              <p className="eyebrow flex items-center gap-2 text-brand-700">
+                <span className="h-px w-6 bg-brand-700/40" />
+                March 8, 2025 · Oakville
+              </p>
+              <h2 className="display-md mt-5 text-ink">
                 Together for <span className="serif-accent gold-text">Gaza.</span>
               </h2>
-              <p className="lede mt-6 text-white/70">
+              <p className="lede mt-6 text-ink/70">
                 The year before, our fundraising dinner with Humanity Auxilium and AURA raised over $108,000 for humanitarian relief in Gaza,
                 with more than 19 vendors helping make it happen.
               </p>
+              <div className="mt-9 grid max-w-md grid-cols-2 gap-4">
+                {[
+                  ["$108K+", "raised for relief in Gaza"],
+                  ["19+", "vendors"],
+                ].map(([v, l]) => (
+                  <div key={l} className="glass rounded-3xl p-6">
+                    <p className="display text-[clamp(2.1rem,3.6vw,3rem)] leading-none text-ink">{v}</p>
+                    <p className="mt-2 text-[0.92rem] text-ink/65">{l}</p>
+                  </div>
+                ))}
+              </div>
             </Reveal>
-            <Reveal delay={120} className="grid grid-cols-2 gap-4">
-              {[
-                ["$108K+", "raised for relief in Gaza"],
-                ["19+", "vendors"],
-              ].map(([v, l]) => (
-                <div key={l} className="glass-dark rounded-3xl p-7">
-                  <p className="display text-[clamp(2.4rem,4.5vw,3.6rem)] leading-none text-white">{v}</p>
-                  <p className="mt-2 text-[0.95rem] text-white/60">{l}</p>
-                </div>
-              ))}
+            <Reveal delay={120}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-brand-100 shadow-lift ring-1 ring-black/5">
+                <Img
+                  src="/media/2025-community"
+                  alt="A large gathering of the Ramadan Giving community, sitting and standing together in a hall"
+                  sizes="(max-width: 1024px) 100vw, 46vw"
+                />
+              </div>
             </Reveal>
           </div>
         </div>

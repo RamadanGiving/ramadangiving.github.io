@@ -48,7 +48,7 @@ export function Transparency() {
           />
           <Reveal delay={120} className="mt-10">
             <figure className="overflow-hidden rounded-[28px] bg-white shadow-soft ring-1 ring-black/[0.05]">
-              <div className="aspect-[4/3] overflow-hidden bg-brand-900">
+              <div className="aspect-[4/3] overflow-hidden bg-brand-100">
                 <Img
                   src="/media/2025-cairo-crew"
                   alt="Volunteers in Cairo gathered behind a row of food packages, beside a Ramadan Giving and Bridging Borders banner"

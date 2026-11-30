@@ -16,14 +16,13 @@ const ICON: Record<(typeof VALUES)[number]["title"], LucideIcon> = {
 
 export function Values() {
   return (
-    <section id="values" data-nav="dark" className="night relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
-      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.08]" />
+    <section id="values" className="dawn relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
+      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
       <Starfield count={60} seed={27} className="-z-10 opacity-60" />
-      <Khatam className="absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] text-gold-300/[0.08]" />
+      <Khatam className="absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] text-gold-500/25" />
 
       <div className="container">
         <SectionHead
-          dark
           eyebrow="Our values"
           title={
             <>
@@ -37,17 +36,17 @@ export function Values() {
           {VALUES.map((v, i) => {
             const Icon = ICON[v.title];
             return (
-              <Reveal as="li" key={v.title} delay={(i % 3) * 90} className="group border-t border-white/15 pt-7">
+              <Reveal as="li" key={v.title} delay={(i % 3) * 90} className="group border-t border-ink/10 pt-7">
                 <div className="flex items-center justify-between">
-                  <span className="eyebrow text-gold-300">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="eyebrow text-gold-700">{String(i + 1).padStart(2, "0")}</span>
                   <Icon
-                    className="h-6 w-6 text-gold-200/70 transition duration-500 group-hover:-translate-y-0.5 group-hover:text-gold-200"
+                    className="h-6 w-6 text-gold-500/90 transition duration-500 group-hover:-translate-y-0.5 group-hover:text-gold-700"
                     strokeWidth={1.5}
                     aria-hidden
                   />
                 </div>
-                <h3 className="display mt-6 text-[clamp(1.75rem,2.6vw,2.3rem)] leading-[1.05] text-white">{v.title}</h3>
-                <p className="mt-3 max-w-[24rem] text-[1rem] leading-relaxed text-white/65">{v.line}</p>
+                <h3 className="display mt-6 text-[clamp(1.75rem,2.6vw,2.3rem)] leading-[1.05] text-ink">{v.title}</h3>
+                <p className="mt-3 max-w-[24rem] text-[1rem] leading-relaxed text-ink/70">{v.line}</p>
               </Reveal>
             );
           })}

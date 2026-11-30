@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CakeSlice, Droplet, GraduationCap, Instagram, Trophy } from "lucide-react";
+import { ArrowUpRight, CakeSlice, Droplet, GraduationCap, Heart, Instagram, Trophy, Users } from "lucide-react";
 import { CONTACT, LINKS } from "@/content/site";
 import { Img, Reveal, SectionHead } from "@/components/site/primitives";
 import { Starfield } from "@/components/site/ornaments";
@@ -40,7 +40,7 @@ export function FundraiseAndBlood() {
         <div className="mt-16 grid gap-6 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <article className="card-lux flex h-full flex-col overflow-hidden">
-              <div className="relative aspect-[16/9] overflow-hidden bg-brand-900 sm:aspect-[2/1]">
+              <div className="relative aspect-[16/9] overflow-hidden bg-brand-100 sm:aspect-[2/1]">
                 <Img
                   src="/media/2025-humans-for-humans"
                   alt="Volunteers seen from behind in navy Humans for Humans sweatshirts"
@@ -73,37 +73,46 @@ export function FundraiseAndBlood() {
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-5" id="blood-drives">
-            <article className="night relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
+            <article className="dawn-card relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
               <Starfield count={40} seed={44} className="-z-10 opacity-60" />
-              <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(229,139,168,0.22),transparent)]" />
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E58BA8]/15 text-[#F4B6CA] ring-1 ring-[#E58BA8]/30">
+              <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(229,139,168,0.3),transparent)]" />
+              <Droplet className="absolute -bottom-12 -right-10 -z-10 hidden h-72 w-72 text-[#E58BA8]/30 lg:block" strokeWidth={0.5} aria-hidden />
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E58BA8]/20 text-[#B23A62] ring-1 ring-[#E58BA8]/45">
                 <Droplet className="h-7 w-7" strokeWidth={1.6} aria-hidden />
               </span>
-              <p className="eyebrow mt-8 text-gold-300">Blood drives</p>
-              <h3 className="display mt-4 text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.02] text-white">
+              <p className="eyebrow mt-8 text-gold-700">Blood drives</p>
+              <h3 className="display mt-4 text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.02] text-ink">
                 Roll up <span className="serif-accent gold-text pr-1">your sleeves.</span>
               </h3>
-              <p className="mt-5 text-[1rem] leading-relaxed text-white/75">
+              <p className="mt-5 text-[1rem] leading-relaxed text-ink/75">
                 In June 2026 we hosted a blood drive with Canadian Blood Services, during National Blood Donor Week. With Life
                 Bridge, we also run stem cell registry booths at our events.
               </p>
+              <dl className="mt-8 grid grid-cols-2 gap-3">
+                <div className="flex flex-col rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-ink/[0.05]">
+                  <dt className="order-3 mt-2 text-[13px] leading-snug text-ink/70">lives one donation can help save</dt>
+                  <dd className="order-2 mt-4 font-display text-[clamp(1.9rem,3vw,2.5rem)] font-semibold leading-none tracking-tight text-gold-700">
+                    Up to 3
+                  </dd>
+                  <dd className="order-1 flex gap-1 text-[#B23A62]" aria-hidden>
+                    {[0, 1, 2].map((i) => (
+                      <Heart key={i} className="h-5 w-5 fill-[#E58BA8]/35" strokeWidth={1.7} />
+                    ))}
+                  </dd>
+                </div>
+                <div className="flex flex-col rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-ink/[0.05]">
+                  <dt className="order-3 mt-2 text-[13px] leading-snug text-ink/70">new donors Canada needs</dt>
+                  <dd className="order-2 mt-4 font-display text-[clamp(1.9rem,3vw,2.5rem)] font-semibold leading-none tracking-tight text-gold-700">
+                    1M
+                  </dd>
+                  <dd className="order-1 flex text-[#B23A62]" aria-hidden>
+                    <Users className="h-5 w-5" strokeWidth={1.7} />
+                  </dd>
+                </div>
+              </dl>
               <div className="mt-auto pt-10">
-                <dl className="grid grid-cols-2 gap-4 border-t border-white/10 pt-7">
-                  <div className="flex flex-col-reverse justify-end">
-                    <dt className="mt-2 text-[13px] leading-snug text-white/60">lives one donation can help save</dt>
-                    <dd className="font-display text-[clamp(2rem,3.2vw,2.6rem)] font-semibold leading-none tracking-tight text-gold-200">
-                      Up to 3
-                    </dd>
-                  </div>
-                  <div className="flex flex-col-reverse justify-end">
-                    <dt className="mt-2 text-[13px] leading-snug text-white/60">new donors Canada needs</dt>
-                    <dd className="font-display text-[clamp(2rem,3.2vw,2.6rem)] font-semibold leading-none tracking-tight text-gold-200">
-                      1M
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-8 text-[0.95rem] text-white/70">Follow {CONTACT.instagramHandle} to hear about the next drive.</p>
-                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm mt-4">
+                <p className="max-w-[26ch] text-[0.95rem] text-ink/75">Follow {CONTACT.instagramHandle} to hear about the next drive.</p>
+                <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-ink btn-sm mt-4">
                   <Instagram className="h-4 w-4" aria-hidden /> Follow on Instagram
                 </a>
               </div>

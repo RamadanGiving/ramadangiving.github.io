@@ -39,23 +39,23 @@ export function MissionVision() {
           </Reveal>
 
           <Reveal delay={120}>
-            <article className="night relative isolate flex h-full flex-col overflow-hidden rounded-3xl p-8 shadow-lift sm:p-11">
+            <article className="dawn-card relative isolate flex h-full flex-col overflow-hidden rounded-3xl p-8 shadow-lift sm:p-11">
               <Starfield count={36} seed={8} className="-z-10 opacity-60" />
               <div className="absolute -bottom-24 -right-24 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(233,205,132,0.18),transparent)]" />
               <div className="flex items-start justify-between gap-4">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/[0.08] text-gold-200 ring-1 ring-white/10">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/70 text-gold-700 ring-1 ring-ink/10">
                   <Eye className="h-6 w-6" strokeWidth={1.6} aria-hidden />
                 </span>
-                <p lang="ar" dir="rtl" aria-hidden className="font-arabic text-[1.7rem] leading-none text-gold-200/80">
+                <p lang="ar" dir="rtl" aria-hidden className="font-arabic text-[1.7rem] leading-none text-gold-500/90">
                   {ORG.mottoArabic}
                 </p>
               </div>
               <div className="mt-auto pt-10">
-                <h3 className="eyebrow text-gold-300">Our vision</h3>
-                <p className="display-sm mt-4 text-white max-sm:text-[1.45rem]">
+                <h3 className="eyebrow text-gold-700">Our vision</h3>
+                <p className="display-sm mt-4 text-ink max-sm:text-[1.45rem]">
                   Humans supporting <span className="serif-accent gold-text pr-1">humans.</span>
                 </p>
-                <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-white/70">
+                <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-ink/75">
                   We envision communities coming together so everyone, everywhere, can live with dignity, care, compassion and
                   opportunity.
                 </p>

@@ -190,7 +190,7 @@ export default function BlogClient({ initialPosts, postsPerPage }: BlogClientPro
                 href={`/blog/${featuredPost.slug}`}
                 className="group grid overflow-hidden rounded-[32px] bg-white shadow-lift ring-1 ring-black/5 lg:grid-cols-12"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-brand-900 lg:col-span-7 lg:aspect-auto lg:min-h-[480px]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-brand-100 lg:col-span-7 lg:aspect-auto lg:min-h-[480px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={postImage(featuredPost.image)}
@@ -201,23 +201,23 @@ export default function BlogClient({ initialPosts, postsPerPage }: BlogClientPro
                     className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="night relative isolate flex flex-col justify-between overflow-hidden p-8 sm:p-10 lg:col-span-5 lg:p-12">
+                <div className="dawn relative isolate flex flex-col justify-between overflow-hidden p-8 sm:p-10 lg:col-span-5 lg:p-12">
                   <Starfield count={40} seed={9} className="-z-10 opacity-60" />
                   <Crescent className="absolute -right-12 -top-12 -z-10 h-40 w-40 rotate-12 opacity-60" glow={false} />
                   <div>
-                    <p className="eyebrow text-gold-300">Featured story</p>
-                    {featuredPost.categoryLabel && <span className="chip-light mt-6">{featuredPost.categoryLabel}</span>}
-                    <h2 className="display mt-4 text-[clamp(1.9rem,3vw,2.7rem)] leading-[1.04] text-white">{featuredPost.title}</h2>
+                    <p className="eyebrow text-gold-700">Featured story</p>
+                    {featuredPost.categoryLabel && <span className="chip mt-6">{featuredPost.categoryLabel}</span>}
+                    <h2 className="display mt-4 text-[clamp(1.9rem,3vw,2.7rem)] leading-[1.04] text-ink">{featuredPost.title}</h2>
                     {featuredPost.excerpt && (
-                      <p className="mt-5 line-clamp-4 text-[1rem] leading-relaxed text-white/70">{featuredPost.excerpt}</p>
+                      <p className="mt-5 line-clamp-4 text-[1rem] leading-relaxed text-ink/75">{featuredPost.excerpt}</p>
                     )}
                   </div>
                   <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-                    <p className="text-[13px] text-white/55">
+                    <p className="text-[13px] text-ink/65">
                       {featuredPost.author} ·{' '}
                       <time dateTime={postDateTime(featuredPost.date)}>{formatPostDate(featuredPost.date)}</time>
                     </p>
-                    <span className="btn-light btn-sm">
+                    <span className="btn-ink btn-sm">
                       Read the story <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </div>
@@ -342,7 +342,7 @@ export default function BlogClient({ initialPosts, postsPerPage }: BlogClientPro
                   ].map((p, i) => (
                     <div
                       key={p.src}
-                      className={cn('aspect-[3/4] overflow-hidden rounded-2xl bg-brand-900 shadow-soft', i === 1 && 'translate-y-5')}
+                      className={cn('aspect-[3/4] overflow-hidden rounded-2xl bg-brand-100 shadow-soft', i === 1 && 'translate-y-5')}
                     >
                       <Img src={p.src} alt={p.alt} sizes="(max-width: 1024px) 30vw, 14vw" />
                     </div>

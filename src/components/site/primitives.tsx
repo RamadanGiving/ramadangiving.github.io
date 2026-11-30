@@ -160,7 +160,7 @@ export function ArchPhoto({
   position?: string;
 }) {
   return (
-    <div className={cn("arch relative overflow-hidden bg-brand-900", className)}>
+    <div className={cn("arch relative overflow-hidden bg-brand-100", className)}>
       <Img src={src} alt={alt} sizes={sizes} priority={priority} style={position ? { objectPosition: position } : undefined} />
     </div>
   );
@@ -172,25 +172,23 @@ export function SectionHead({
   lede,
   className,
   align = "left",
-  dark,
 }: {
   eyebrow?: string;
   title: React.ReactNode;
   lede?: React.ReactNode;
   className?: string;
   align?: "left" | "center";
-  dark?: boolean;
 }) {
   return (
     <Reveal className={cn("max-w-3xl", align === "center" && "mx-auto text-center", className)}>
       {eyebrow && (
-        <p className={cn("eyebrow mb-5 flex items-center gap-2", align === "center" && "justify-center", dark ? "text-gold-300" : "text-brand-700")}>
-          <span className={cn("h-px w-6", dark ? "bg-gold-300/60" : "bg-brand-700/40")} />
+        <p className={cn("eyebrow mb-5 flex items-center gap-2 text-brand-700", align === "center" && "justify-center")}>
+          <span className="h-px w-6 bg-brand-700/40" />
           {eyebrow}
         </p>
       )}
-      <h2 className={cn("display-md", dark ? "text-white" : "text-ink")}>{title}</h2>
-      {lede && <p className={cn("lede mt-5", dark ? "text-white/70" : "text-muted-foreground")}>{lede}</p>}
+      <h2 className="display-md text-ink">{title}</h2>
+      {lede && <p className="lede mt-5 text-muted-foreground">{lede}</p>}
     </Reveal>
   );
 }

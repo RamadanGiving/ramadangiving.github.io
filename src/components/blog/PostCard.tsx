@@ -16,7 +16,7 @@ export function PostCard({ post, className, eager }: { post: PostData; className
         className,
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-brand-900">
+      <div className="relative aspect-[16/10] overflow-hidden bg-brand-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={postImage(post.image)}
@@ -27,7 +27,7 @@ export function PostCard({ post, className, eager }: { post: PostData; className
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
         {post.categoryLabel && (
-          <span className="chip-light absolute left-4 top-4 bg-black/25 text-white backdrop-blur-md">{post.categoryLabel}</span>
+          <span className="absolute left-4 top-4 inline-flex items-center rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink shadow-soft backdrop-blur-md">{post.categoryLabel}</span>
         )}
       </div>
 

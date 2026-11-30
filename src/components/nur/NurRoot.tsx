@@ -12,10 +12,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ASIDES, TOUR, think, type NurReply } from "./brain";
-import { NurChat, type ChatMessage, type LiveView } from "./NurChat";
+import { ASIDES, TOUR, think, type NurAction, type NurReply } from "./brain";
+import { NurChat, type ChatMessage, type LiveView, type NurView } from "./NurChat";
 import { NurText, canTalkLive, eesiConfigured, startLive, type LiveCall, type ToolRunner } from "./eesi";
-import { GIFT_CAUSES, SITE, pageAt, pageById, placeName, promisedPlace, tourStop } from "./sitemap";
+import { GIFT_CAUSES, SITE, pageAt, pageById, placeName, promisedPlace, tourStop, withoutWrittenCalls, writtenCalls } from "./sitemap";
 
 export interface PetController {
   stage(at: () => { x: number; y: number }, opts?: { size?: number }): void;
@@ -81,7 +81,8 @@ let uid = 0;
 const nextId = () => `m${++uid}`;
 
 /** EESI writes plain text, but tidy any stray Markdown. */
-const tidy = (t: string) => t.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, "").trim();
+/** Her words as the visitor reads them: no markdown marks, and no call she wrote out instead of making. */
+const tidy = (t: string) => withoutWrittenCalls(t.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, ""));
 
 const LIVE_OFF: LiveView = { state: "off", caption: "", disclosure: "", muted: false, error: "" };
 
@@ -153,7 +154,16 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [live, setLive] = useState<LiveView>(LIVE_OFF);
-  const [compact, setCompact] = useState(false);
+  // "mini": Nur on a slim bar, speaking in her own bubble (the default). "full": the whole conversation.
+  const [view, setViewState] = useState<NurView>("mini");
+  const viewRef = useRef<NurView>("mini");
+  viewRef.current = view;
+  /** The visitor opened the whole chat themselves: Nur doesn't shrink it on her own (except on a phone, to show a page). */
+  const choseFullRef = useRef(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+  /** What the visitor just said on a call, for the bar. */
+  const [heard, setHeard] = useState("");
+  const heardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const liveRef = useRef<LiveCall | null>(null);
   const textRef = useRef<NurText | null>(null);
   const eesiDownUntil = useRef(0);
@@ -191,6 +201,68 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         if (mouthTimer.current) clearInterval(mouthTimer.current);
       }
     }, 120);
+  }, []);
+
+  // ── her bubble: what she says while the chat is minimized ───────────────
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const askRef = useRef<(q: string) => void>(() => {});
+  const mini = useCallback(() => chatOpenRef.current && viewRef.current === "mini" && !!petRef.current, []);
+
+  const hushBubble = useCallback(() => {
+    if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = null;
+    const pet = petRef.current;
+    if (!pet || !chatOpenRef.current) return;
+    pet.speech("");
+    pet.offer([], () => {});
+  }, []);
+
+  /**
+   * Nur's words in her own speech bubble, with up to three things to tap under
+   * them: a button the site adds (Donate, a form) first, then follow-ups. It
+   * stays until the visitor moves on, or for `lingerMs`.
+   */
+  const sayBubble = useCallback(
+    (words: string, opts: { chips?: string[]; actions?: NurAction[]; lingerMs?: number } = {}) => {
+      const pet = petRef.current;
+      if (!pet) return;
+      if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+      bubbleTimer.current = null;
+      const action = opts.actions?.[0];
+      const actionLabel = action ? `${action.label} ${action.external ? "↗" : "→"}` : null;
+      const choices = [...(actionLabel ? [actionLabel] : []), ...(opts.chips ?? [])].slice(0, 3);
+      pet.speech(words);
+      pet.offer(
+        choices,
+        (picked) => {
+          pet.speech("");
+          if (action && picked === actionLabel) {
+            if (action.external) window.open(action.href, action.href.startsWith("mailto:") ? "_self" : "_blank", "noopener");
+            else router.push(action.href);
+          } else askRef.current(picked);
+        },
+        words,
+      );
+      if (opts.lingerMs) bubbleTimer.current = setTimeout(hushBubble, opts.lingerMs);
+    },
+    [hushBubble, router],
+  );
+
+  const setView = useCallback(
+    (next: NurView) => {
+      choseFullRef.current = next === "full";
+      store.set("rg.nur.view", next);
+      if (next === "full") hushBubble();
+      setViewState(next);
+    },
+    [hushBubble],
+  );
+
+  // The view the visitor left it in.
+  useEffect(() => {
+    if (store.get("rg.nur.view") !== "full") return;
+    choseFullRef.current = true;
+    setViewState("full");
   }, []);
 
   // ── mount the companion ──────────────────────────────────────────────────
@@ -263,7 +335,9 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           pet.mood("happy", 1);
         }
       }, 450);
-      if (window.innerWidth < 640 && chatOpenRef.current) setCompact(true);
+      // Show the page: the chat steps down to Nur and her bubble. Always on a
+      // phone, where the whole chat would cover what she just opened.
+      if (chatOpenRef.current && viewRef.current === "full" && (!choseFullRef.current || window.innerWidth < 640)) setViewState("mini");
 
       const where = placeName(page, shown?.id);
       note(where);
@@ -355,6 +429,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     const pet = petRef.current;
     const msg: ChatMessage = { id: nextId(), from: "nur", reply: r, words: 0 };
     setMessages((m) => [...m, msg]);
+    if (mini()) sayBubble(r.say, { chips: r.chips, actions: r.actions });
     if (r.mood && pet) pet.mood(r.mood, 1.6);
     if (r.mood === "happy" && pet) pet.hop();
     const total = r.say.split(/\s+/).length;
@@ -370,7 +445,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         pet?.speak(0);
       }
     }, 55);
-  }, []);
+  }, [mini, sayBubble]);
 
   const startTourRef = useRef<() => void>(() => {});
 
@@ -381,8 +456,10 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       setMessages((m) => [...m, { id: nextId(), from: "you", text: q, words: 0 }]);
       setDraft("");
       petRef.current?.mood("surprised", 0.4);
-      if (TOUR_ASK.test(q)) tourModeRef.current = true;
-      if (/^end the tour/i.test(q)) tourModeRef.current = false;
+      // "End the tour" ends it: she answers in words and the page stays where it is.
+      const ending = /^(end|stop) the tour/i.test(q);
+      if (TOUR_ASK.test(q) && !ending) tourModeRef.current = true;
+      if (ending) tourModeRef.current = false;
 
       // On a live call, a typed question goes into the call.
       if (liveRef.current) {
@@ -393,7 +470,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       const local = think(q);
       // Without an EESI key (a local copy of the site), the built-in answers and tour stand in.
       if (!eesiConfigured()) {
-        if (local.tour) {
+        if (local.tour && !ending) {
           startTourRef.current();
           return;
         }
@@ -411,6 +488,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       // Nur answers through EESI, moving the page herself when it helps; the
       // site only adds its buttons under her words.
       setTyping(true);
+      if (mini()) sayBubble("…");
       movedRef.current = null;
       const id = nextId();
       let shown = false;
@@ -419,6 +497,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         .ask(q, (soFar) => {
           const say = tidy(soFar);
           if (!say) return;
+          if (mini()) pet?.speech(say);
           if (!shown) {
             shown = true;
             setTyping(false);
@@ -427,16 +506,22 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
             setMessages((m) => m.map((x) => (x.id === id ? { ...x, reply: { ...x.reply!, say } } : x)));
           }
           pet?.speak(0.25 + Math.random() * 0.5);
-        })
-        .then((full) => {
+        }, { still: ending })
+        .then(async (full) => {
           setTyping(false);
           pet?.speak(0);
+          // She wrote a call into her reply instead of making it: carry it out for her.
+          if (!movedRef.current && !ending) {
+            for (const call of writtenCalls(full).slice(0, 1)) await runToolRef.current(call.name, call.args);
+          }
           // She wrote that she's taking them somewhere without calling go_to: take them.
-          const said = movedRef.current ? null : promisedPlace(full);
+          const said = movedRef.current || ending ? null : promisedPlace(full);
           if (said) void navigate(said.page, said.section ?? null);
           const moved = movedRef.current ?? (said ? { page: said.page, section: said.section ?? null, tourNext: undefined } : null);
           const confident = local.intent !== "fallback" && !local.tour;
           let chips = confident ? local.chips : ["What's coming up?", "How can I volunteer?", "How do I donate?"];
+          const onTour = tourModeRef.current;
+          if (ending) chips = AFTER_TOUR_CHIPS;
           if (tourModeRef.current) {
             if (moved && moved.tourNext === null) {
               tourModeRef.current = false; // the last stop
@@ -444,38 +529,37 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
             } else chips = TOUR_CHIPS;
           }
           // She already took them there: keep only the buttons that go somewhere else.
-          const actions = confident ? local.actions?.filter((a) => a.external || !moved) : undefined;
+          // On her tour the choices are the next stop or the end, nothing else.
+          const actions = confident && !onTour && !ending ? local.actions?.filter((a) => a.external || !moved) : undefined;
           const final: NurReply = { intent: "eesi", say: tidy(full), actions, chips, mood: local.mood };
           if (!final.say) {
-            if (!moved) throw new Error("empty");
-            final.say = "Here you go.";
+            if (ending) final.say = "Of course, we can stop here. What else would you like to know?";
+            else if (!moved) throw new Error("empty");
+            else final.say = "Here you go.";
           }
           setMessages((m) =>
             shown ? m.map((x) => (x.id === id ? { ...x, reply: final, streaming: false } : x)) : [...m, { id, from: "nur", reply: final, words: 1e6 }],
           );
+          if (mini()) sayBubble(final.say, { chips: final.chips, actions: final.actions });
           if (final.mood === "happy") pet?.hop();
         })
         .catch((err: Error) => {
           setTyping(false);
           pet?.speak(0);
-          if (shown || err?.message === "superseded" || err?.message === "closed") return;
-          setMessages((m) => [
-            ...m,
-            {
-              id,
-              from: "nur",
-              reply: {
-                intent: "offline",
-                say: "Sorry, I couldn't connect just now. Please try again in a moment, or write to the team at givingramadan@gmail.com.",
-                chips: [q],
-              },
-              words: 1e6,
-            },
-          ]);
+          if (err?.message === "superseded" || err?.message === "closed") return;
+          if (shown) {
+            // What she had written stands; take the caret and the "…" away.
+            if (mini()) hushBubble();
+            return;
+          }
+          const sorry = "Sorry, I couldn't connect just now. Please try again in a moment, or write to the team at givingramadan@gmail.com.";
+          setMessages((m) => [...m, { id, from: "nur", reply: { intent: "offline", say: sorry, chips: [q] }, words: 1e6 }]);
+          if (mini()) sayBubble(sorry, { chips: [q] });
         });
     },
-    [navigate, reply, text],
+    [hushBubble, mini, navigate, reply, sayBubble, text],
   );
+  askRef.current = ask;
 
   // ── live voice on EESI ───────────────────────────────────────────────────
   const endLive = useCallback(() => {
@@ -489,16 +573,43 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     startingRef.current = true;
     const pet = petRef.current;
     setLive({ ...LIVE_OFF, state: "connecting" });
+    // A call is for looking at the page while she talks: step down to the bar.
+    hushBubble();
+    if (!choseFullRef.current) setViewState("mini");
+    let was = "connecting";
     try {
       liveRef.current = await startLive(
         {
           state: (state) => {
             setLive((l) => (l.state === state ? l : { ...l, state }));
             pet?.listening(state === "listening");
+            if (state === was) return;
+            // Her words stay up while she speaks, and a moment after.
+            if (state === "speaking" && bubbleTimer.current) {
+              clearTimeout(bubbleTimer.current);
+              bubbleTimer.current = null;
+            } else if (was === "speaking" && mini()) {
+              if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+              bubbleTimer.current = setTimeout(hushBubble, 2600);
+            }
+            was = state;
           },
-          caption: (caption) => setLive((l) => ({ ...l, caption })),
+          caption: (heard) => {
+            const caption = withoutWrittenCalls(heard);
+            setLive((l) => ({ ...l, caption }));
+            if (!caption || !mini()) return;
+            // New words: whatever was about to put the last ones away no longer applies.
+            if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+            bubbleTimer.current = null;
+            pet?.speech(caption);
+          },
           replied: (say) => setMessages((m) => [...m, { id: nextId(), from: "nur", reply: { intent: "eesi-voice", say: tidy(say) }, words: 1e6 }]),
-          said: (heard) => setMessages((m) => [...m, { id: nextId(), from: "you", text: heard, words: 0 }]),
+          said: (words) => {
+            setMessages((m) => [...m, { id: nextId(), from: "you", text: words, words: 0 }]);
+            setHeard(words);
+            if (heardTimer.current) clearTimeout(heardTimer.current);
+            heardTimer.current = setTimeout(() => setHeard(""), 5000);
+          },
           level: (v) => pet?.speak(v),
           disclosure: (disclosure) => setLive((l) => ({ ...l, disclosure })),
           tool: (name, args) => runToolRef.current(name, args),
@@ -510,6 +621,8 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
             liveRef.current = null;
             pet?.listening(false);
             pet?.speak(0);
+            hushBubble();
+            setHeard("");
             setLive((l) => ({ ...LIVE_OFF, error: l.state === "connecting" ? "Nur couldn't connect just now. You can still type." : "" }));
           },
         },
@@ -526,7 +639,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     } finally {
       startingRef.current = false;
     }
-  }, []);
+  }, [hushBubble, mini]);
 
   const toggleMuteLive = useCallback(() => {
     setLive((l) => {
@@ -551,12 +664,14 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         } else {
           setMessages((m) => m.map((x) => (x.id === id ? { ...x, reply: { ...x.reply!, say } } : x)));
         }
+        if (mini() && !liveRef.current) petRef.current?.speech(say);
         petRef.current?.speak(0.25 + Math.random() * 0.5);
       })
       .then((full) => {
         petRef.current?.speak(0);
         const say = tidy(full);
         if (!say) return;
+        if (mini() && !liveRef.current) sayBubble(say, { chips });
         setMessages((m) =>
           shown
             ? m.map((x) => (x.id === id ? { ...x, reply: { intent: "hello", say, chips, mood: "happy" }, streaming: false } : x))
@@ -567,8 +682,9 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         petRef.current?.speak(0);
         // No hello is fine: the suggestions in the empty chat still invite a question.
         setMessages((m) => m.filter((x) => x.id !== id));
+        if (mini() && !liveRef.current) sayBubble("Salam! Ask me anything about Ramadan Giving.", { chips: chips.slice(0, 3) });
       });
-  }, [text]);
+  }, [mini, sayBubble, text]);
 
   const openChat = useCallback(
     (question?: string) => {
@@ -578,14 +694,19 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         pet.speech("");
       }
       offeringRef.current = false;
+      // Without the companion there is no bubble to speak in: the whole chat it is.
+      if (!pet) setViewState("full");
+      chatOpenRef.current = true;
       setChatOpen(true);
       if (!greetedRef.current) {
         greetedRef.current = true;
         if (!question && eesiConfigured()) greet();
+        else if (!question && pet && viewRef.current === "mini")
+          sayBubble("Salam! Ask me anything about Ramadan Giving.", { chips: ["Our highlights", "What's coming up?", "How can I volunteer?"] });
       }
       if (question) setTimeout(() => ask(question), 400);
     },
-    [ask, greet],
+    [ask, greet, sayBubble],
   );
 
   const closeChat = useCallback(() => {
@@ -593,9 +714,10 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     liveRef.current = null;
     textRef.current?.close();
     tourModeRef.current = false;
-    setCompact(false);
+    hushBubble();
+    setHeard("");
     setChatOpen(false);
-  }, []);
+  }, [hushBubble]);
 
   // Open the EESI conversation with the panel, so its recording notice shows before the first question.
   useEffect(() => {
@@ -606,24 +728,41 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     t.warm();
   }, [chatOpen, text]);
 
-  // Stand on the panel while it's open; back to the corner when it closes.
+  // Stand on the bar or the panel while it's open; back to the corner when it closes.
   useEffect(() => {
     const pet = petRef.current;
     if (!pet || gate) return;
     if (chatOpen) {
       pet.stage(
         () => {
+          if (viewRef.current === "mini") {
+            // On the right end of the bar, so her bubble opens above it.
+            const r = dockRef.current?.getBoundingClientRect();
+            return r ? { x: r.right - 46, y: r.top + 8 } : { x: innerWidth - 66, y: innerHeight - 76 };
+          }
           const r = panelRef.current?.getBoundingClientRect();
           if (!r) return { x: innerWidth - 80, y: innerHeight - 40 };
           return { x: r.left + 62, y: r.top + 10 };
         },
-        { size: innerWidth < 640 ? 70 : 86 },
+        { size: view === "mini" ? 68 : innerWidth < 640 ? 70 : 86 },
       );
       pet.mood("happy", 1.2);
     } else {
       pet.release();
     }
-  }, [chatOpen, gate, ready]);
+  }, [chatOpen, gate, ready, view]);
+
+  // A tap on the page puts her bubble away (the bar stays): the page is what they came to see.
+  useEffect(() => {
+    if (!chatOpen || view !== "mini") return;
+    const away = (e: PointerEvent) => {
+      if (liveRef.current) return; // on a call her words follow her voice
+      if (e.target instanceof Element && e.target.closest("[data-nur-ui]")) return;
+      hushBubble();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [chatOpen, view, hushBubble]);
 
   // Tap her to talk.
   useEffect(() => {
@@ -813,9 +952,10 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Leaving a page mid-sentence: hush.
+  // Leaving a page mid-remark: hush. Not while a conversation is open: there
+  // the page changes because she is taking them somewhere, mid-sentence.
   useEffect(() => {
-    petRef.current?.speech("");
+    if (!chatOpenRef.current) petRef.current?.speech("");
   }, [pathname]);
 
   const setHidden = useCallback((h: boolean) => {
@@ -861,8 +1001,10 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           onEndLive={endLive}
           onMuteLive={toggleMuteLive}
           notice={chatNotice}
-          compact={compact}
-          onCompact={setCompact}
+          view={view}
+          onView={setView}
+          dockRef={dockRef}
+          heard={heard}
         />
       )}
     </NurContext.Provider>

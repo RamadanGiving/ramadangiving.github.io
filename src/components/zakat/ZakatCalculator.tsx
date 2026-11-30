@@ -123,8 +123,8 @@ function PriceField({ id, label, value, onChange }: { id: string; label: string;
 function Line({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-3">
-      <dt className="text-white/60">{label}</dt>
-      <dd className={cn("tabular font-medium text-white", className)}>{value}</dd>
+      <dt className="text-ink/65">{label}</dt>
+      <dd className={cn("tabular font-medium text-ink", className)}>{value}</dd>
     </div>
   );
 }
@@ -244,14 +244,14 @@ export function ZakatCalculator({ className }: { className?: string }) {
 
       {/* ── result ───────────────────────────────────────────────────────── */}
       <Reveal delay={120} className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-        <div className="night relative isolate overflow-hidden rounded-[32px] p-7 shadow-lift sm:p-9">
+        <div className="dawn-card relative isolate overflow-hidden rounded-[32px] p-7 shadow-lift sm:p-9">
           <Starfield count={50} seed={8} className="-z-10 opacity-70" />
           <Crescent className="absolute -right-14 -top-14 -z-10 h-44 w-44 rotate-12 opacity-60" />
 
-          <p className="eyebrow text-gold-300">{due ? "Zakat due" : "2.5% of your net assets"}</p>
-          <p className="display mt-4 text-[clamp(3.4rem,7vw,5.4rem)] leading-[0.9] text-white">
+          <p className="eyebrow text-gold-700">{due ? "Zakat due" : "2.5% of your net assets"}</p>
+          <p className="display mt-4 text-[clamp(3.4rem,7vw,5.4rem)] leading-[0.9] text-ink">
             <span className="gold-text tabular pr-1">${dollars.toLocaleString("en-CA")}</span>
-            <span className="tabular text-[0.42em] tracking-tight text-white/55">.{cents}</span>
+            <span className="tabular text-[0.42em] tracking-tight text-ink/65">.{cents}</span>
           </p>
 
           <p className="mt-5">
@@ -259,23 +259,23 @@ export function ZakatCalculator({ className }: { className?: string }) {
               className={cn(
                 "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-medium",
                 !started
-                  ? "bg-white/[0.08] text-white/70"
+                  ? "bg-white/70 text-ink/75"
                   : due
-                    ? "bg-gold-300/15 text-gold-200 ring-1 ring-gold-300/30"
-                    : "bg-white/[0.08] text-white/75 ring-1 ring-white/15",
+                    ? "bg-gold-100 text-gold-700 ring-1 ring-gold-500/40"
+                    : "bg-white/70 text-ink/75 ring-1 ring-ink/10",
               )}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full", due ? "bg-gold-300" : "bg-white/50")} />
+              <span className={cn("h-1.5 w-1.5 rounded-full", due ? "bg-gold-500" : "bg-ink/25")} />
               {!started ? "Enter your assets to begin" : due ? "Above the nisab: zakat is due" : "Below the nisab: not obligatory"}
             </span>
           </p>
 
           <div className="mt-7">
-            <div className="flex items-baseline justify-between text-[12.5px] text-white/55">
+            <div className="flex items-baseline justify-between text-[12.5px] text-ink/65">
               <span>Net assets towards the nisab</span>
               <span className="tabular">≈ {money(nisab)}</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/70">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-brand-400 via-gold-400 to-gold-200 transition-[width] duration-700 ease-out"
                 style={{ width: `${toNisab}%` }}
@@ -283,7 +283,7 @@ export function ZakatCalculator({ className }: { className?: string }) {
             </div>
           </div>
 
-          <dl className="mt-7 divide-y divide-white/10 border-y border-white/10 text-[0.95rem]">
+          <dl className="mt-7 divide-y divide-ink/10 border-y border-ink/10 text-[0.95rem]">
             <Line label="Total assets" value={money(totalAssets)} />
             <Line label="Less debts" value={`-${money(totalDebts)}`} className={totalDebts > 0 ? "text-rose-300" : undefined} />
             <Line label="Net zakatable assets" value={money(Math.max(netAssets, 0))} />
@@ -296,24 +296,24 @@ export function ZakatCalculator({ className }: { className?: string }) {
                 <Calculator className="h-4 w-4" /> Give {money(Math.ceil(zakatDue))} as zakat
               </Link>
             )}
-            <a href={mailto} className="btn-ghost-light px-5">
+            <a href={mailto} className="btn-outline px-5">
               <Mail className="h-4 w-4" /> Email the team
             </a>
           </div>
 
           {netAssets < nisab && totalAssets > 0 && (
-            <p className="mt-5 text-[13px] leading-relaxed text-white/65">
+            <p className="mt-5 text-[13px] leading-relaxed text-ink/70">
               Your net assets ({money(netAssets)}) are below the nisab threshold ({money(nisab)}). Zakat is not obligatory, but voluntary
               charity is always rewarded.{" "}
-              <Link href="/donate#give" className="font-medium text-gold-200 underline decoration-gold-200/40 underline-offset-4 hover:decoration-gold-200">
+              <Link href="/donate#give" className="font-medium text-gold-700 underline decoration-gold-600/50 underline-offset-4 hover:decoration-gold-600">
                 Give sadaqah (voluntary charity)
               </Link>
             </p>
           )}
 
-          <p className="mt-6 border-t border-white/10 pt-5 text-[13px] leading-relaxed text-white/60">
+          <p className="mt-6 border-t border-ink/10 pt-5 text-[13px] leading-relaxed text-ink/70">
             For zakat-directed giving, email{" "}
-            <a href={mailto} className="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+            <a href={mailto} className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
               {CONTACT.general}
             </a>{" "}
             so the team can confirm eligible programs.
