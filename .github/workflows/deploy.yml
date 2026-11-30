@@ -37,6 +37,8 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+          # Nur on EESI realtime. Ships in the page: use a dedicated, low-balance EESI key.
+          NEXT_PUBLIC_EESI_API_KEY: ${{ secrets.NEXT_PUBLIC_EESI_API_KEY }}
           NODE_ENV: production
       
       - name: Copy .nojekyll and CNAME to output

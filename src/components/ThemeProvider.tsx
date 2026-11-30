@@ -18,7 +18,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <NextThemesProvider
       attribute="class"
       defaultTheme="light"
-      enableSystem
+      forcedTheme="light"
+      enableSystem={false}
       storageKey="ramadan-giving-theme"
     >
       <ThemeContextWrapper>{children}</ThemeContextWrapper>

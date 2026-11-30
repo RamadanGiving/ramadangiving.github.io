@@ -1,171 +1,126 @@
 "use client";
 
-import { Calculator, Info, Coins, Gem, Briefcase, Building2, CreditCard } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, Info, Mail } from "lucide-react";
+import { CONTACT } from "@/content/site";
+import { Reveal, SectionHead } from "@/components/site/primitives";
+import { Khatam } from "@/components/site/ornaments";
+import { GOLD_PRICE_PER_GRAM, PRICES_AS_OF, SILVER_PRICE_PER_GRAM, ZakatCalculator, money, nisabFor } from "@/components/zakat/ZakatCalculator";
+
+const STEPS = [
+  {
+    title: "Add up what you own",
+    line: "Cash and bank savings, gold, investments and stocks, and business assets.",
+  },
+  {
+    title: "Take away what you owe",
+    line: "Outstanding debts come off the total. What's left is your net zakatable wealth.",
+  },
+  {
+    title: "Check it against the nisab",
+    line: `The nisab is the value of 595 g of silver (about ${money(nisabFor("silver"))}) or 85 g of gold (about ${money(nisabFor("gold"))}). At or above it, zakat is 2.5%. Below it, zakat isn't obligatory.`,
+  },
+];
 
 export default function Zakat() {
-  const router = useRouter();
-  const [cash, setCash] = useState("");
-  const [gold, setGold] = useState("");
-  const [investments, setInvestments] = useState("");
-  const [businessAssets, setBusinessAssets] = useState("");
-  const [debts, setDebts] = useState("");
-
-  // Gold price per gram (approximate)
-  const goldPricePerGram = 75;
-
-  const goldValue = (Number(gold) || 0) * goldPricePerGram;
-  const totalAssets =
-    (Number(cash) || 0) +
-    goldValue +
-    (Number(investments) || 0) +
-    (Number(businessAssets) || 0);
-  const totalDebts = Number(debts) || 0;
-  const netAssets = totalAssets - totalDebts;
-  const zakatDue = Math.max(netAssets * 0.025, 0);
-  const nisab = 5500; // Approximate nisab threshold
-
-  const inputFields = [
-    {
-      label: "Cash & Bank Savings",
-      value: cash,
-      onChange: setCash,
-      icon: Coins,
-      placeholder: "$0",
-    },
-    {
-      label: "Gold (in grams)",
-      value: gold,
-      onChange: setGold,
-      icon: Gem,
-      placeholder: "0g",
-      suffix: `≈ $${goldValue.toLocaleString()}`,
-    },
-    {
-      label: "Investments & Stocks",
-      value: investments,
-      onChange: setInvestments,
-      icon: Briefcase,
-      placeholder: "$0",
-    },
-    {
-      label: "Business Assets",
-      value: businessAssets,
-      onChange: setBusinessAssets,
-      icon: Building2,
-      placeholder: "$0",
-    },
-  ];
-
   return (
-    <div className="space-y-6 max-w-lg mx-auto px-4">
-      <div className="text-center pt-6">
-        <h1 className="text-2xl font-bold text-foreground mb-2">Zakat Calculator</h1>
-        <p className="text-muted-foreground">Calculate your obligatory charity</p>
-      </div>
+    <>
+      {/* ── hero + calculator ────────────────────────────────────────────── */}
+      <section className="paper relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.06]" />
+        <Khatam className="absolute -right-36 -top-24 -z-10 h-[520px] w-[520px] text-brand-700/[0.05]" />
 
-      <Card className="border-border/50">
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Info className="w-4 h-4" />
-            <span>Nisab threshold: ${nisab.toLocaleString()}</span>
+        <div className="container pb-24 pt-36 sm:pb-32 sm:pt-44">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <p className="eyebrow flex animate-fade-in items-center gap-2 text-brand-700">
+                <span className="h-px w-6 bg-brand-700/40" />
+                Zakat calculator
+              </p>
+              <h1 className="display-lg mt-6 animate-fade-in text-ink [animation-delay:80ms] [animation-fill-mode:both]">
+                Zakat, <span className="serif-accent pr-1 text-brand-700">made simple.</span>
+              </h1>
+              <p className="lede mt-7 max-w-2xl animate-fade-in text-muted-foreground [animation-delay:180ms] [animation-fill-mode:both]">
+                Your obligatory charity, worked out in seconds: add up what you own, take away what you owe, and see your 2.5%.
+              </p>
+            </div>
+            <dl className="flex animate-fade-in flex-wrap gap-2 [animation-delay:260ms] [animation-fill-mode:both] lg:col-span-4 lg:justify-end">
+              {[
+                ["Rate", "2.5%"],
+                ["Gold", `$${GOLD_PRICE_PER_GRAM}/g`],
+                ["Silver", `$${SILVER_PRICE_PER_GRAM}/g`],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-baseline gap-2 rounded-full bg-white px-4 py-2 shadow-soft ring-1 ring-black/[0.06]">
+                  <dt className="eyebrow text-[0.6rem] text-muted-foreground">{k}</dt>
+                  <dd className="tabular font-display text-[0.98rem] font-semibold tracking-tight text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Asset Input Fields */}
-          <div className="space-y-3">
-            <p className="text-sm font-semibold text-foreground">Your Assets</p>
-            {inputFields.map((field) => (
-              <div key={field.label}>
-                <label className="text-sm font-medium text-muted-foreground mb-1.5 flex items-center gap-2">
-                  <field.icon className="w-4 h-4" />
-                  {field.label}
-                </label>
-                <input
-                  type="number"
-                  placeholder={field.placeholder}
-                  value={field.value}
-                  onChange={(e) => field.onChange(e.target.value)}
-                  className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200"
-                />
-                {field.suffix && field.value && (
-                  <p className="text-xs text-muted-foreground mt-1">{field.suffix}</p>
-                )}
-              </div>
+
+          <ZakatCalculator className="mt-14" />
+        </div>
+      </section>
+
+      {/* ── how it works ─────────────────────────────────────────────────── */}
+      <section className="bg-white py-16 sm:py-24 lg:py-32">
+        <div className="container">
+          <SectionHead
+            eyebrow="How it works"
+            title={
+              <>
+                Three steps to <span className="serif-accent text-brand-700">your zakat.</span>
+              </>
+            }
+            lede="Zakat is an obligatory charity: 2.5% of your net zakatable wealth, once it reaches the nisab."
+          />
+
+          <ol className="mt-14 grid gap-5 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <Reveal as="li" key={s.title} delay={i * 100} className="card-lux group relative isolate overflow-hidden p-7 sm:p-8">
+                <Khatam className="absolute -right-12 -top-12 -z-10 h-40 w-40 text-brand-700/[0.07] transition duration-700 group-hover:rotate-45" />
+                <span className="serif-accent text-[3.2rem] leading-none text-gold-600">{i + 1}</span>
+                <h3 className="display mt-5 text-[1.55rem] leading-[1.08] text-ink">{s.title}</h3>
+                <p className="mt-3 text-[0.98rem] leading-relaxed text-muted-foreground">{s.line}</p>
+              </Reveal>
             ))}
+          </ol>
+
+          <div className="mt-6 grid gap-5 lg:grid-cols-12">
+            <Reveal className="lg:col-span-7">
+              <div className="flex h-full gap-4 rounded-[28px] bg-paper p-7 ring-1 ring-black/5 sm:p-8">
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+                <div>
+                  <p className="font-medium text-ink">About these numbers</p>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">
+                    Prices are in Canadian dollars as of {PRICES_AS_OF}, and you can change them in the calculator. The silver nisab is
+                    about {money(nisabFor("silver"))} and the gold nisab about {money(nisabFor("gold"))}. This calculator is a guide, not a
+                    ruling: for your situation, ask a scholar you trust.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+            <Reveal delay={100} className="lg:col-span-5">
+              <div className="flex h-full flex-col justify-between gap-6 rounded-[28px] bg-brand-900 p-7 text-white shadow-lift sm:p-8">
+                <div>
+                  <p className="eyebrow text-gold-300">Giving your zakat</p>
+                  <p className="mt-3 text-[1.02rem] leading-relaxed text-white/80">
+                    For zakat-directed giving, email {CONTACT.general} so the team can confirm eligible programs.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Zakat")}`} className="btn-gold btn-sm">
+                    <Mail className="h-4 w-4" /> Email the team
+                  </a>
+                  <Link href="/donate" className="btn-ghost-light btn-sm">
+                    Ways to give <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
           </div>
-
-          {/* Deductions */}
-          <div className="space-y-3 pt-2 border-t border-border">
-            <p className="text-sm font-semibold text-foreground">Deductions</p>
-            <div>
-              <label className="text-sm font-medium text-muted-foreground mb-1.5 flex items-center gap-2">
-                <CreditCard className="w-4 h-4" />
-                Outstanding Debts
-              </label>
-              <input
-                type="number"
-                placeholder="$0"
-                value={debts}
-                onChange={(e) => setDebts(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200"
-              />
-            </div>
-          </div>
-
-          {/* Results */}
-          <div className="pt-4 border-t border-border space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Total Assets</span>
-              <span className="font-semibold text-foreground">
-                ${totalAssets.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Less Debts</span>
-              <span className="font-medium text-destructive">
-                -${totalDebts.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Net Zakatable Assets</span>
-              <span className="font-semibold text-foreground">
-                ${Math.max(netAssets, 0).toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Zakat Rate</span>
-              <span className="font-medium text-foreground">2.5%</span>
-            </div>
-            <div className="flex justify-between items-center pt-3 border-t border-border">
-              <span className="font-semibold text-foreground text-lg">Zakat Due</span>
-              <span className="text-3xl font-bold text-accent">
-                ${zakatDue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-          </div>
-
-          {/* Pay Button */}
-          <Button
-            onClick={() => router.push("/donate")}
-            className="w-full h-14 text-lg font-semibold rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground transition-all duration-200"
-            disabled={netAssets < nisab}
-          >
-            <Calculator className="w-5 h-5 mr-2" />
-            {netAssets >= nisab ? "Pay Zakat Now" : "Below Nisab Threshold"}
-          </Button>
-
-          {netAssets < nisab && totalAssets > 0 && (
-            <p className="text-xs text-center text-muted-foreground">
-              Your net assets (${netAssets.toLocaleString()}) are below the nisab threshold (${nisab.toLocaleString()}).
-              Zakat is not obligatory, but voluntary charity is always rewarded.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </section>
+    </>
   );
 }

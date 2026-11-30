@@ -190,7 +190,7 @@ export default function ProfilePage() {
 
             {/* Address */}
             <div className="space-y-4">
-              <Label>Mailing Address (for tax receipts)</Label>
+              <Label>Mailing address (optional)</Label>
               <div className="space-y-3">
                 <Input
                   placeholder="Street Address"

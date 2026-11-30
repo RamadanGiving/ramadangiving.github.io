@@ -1,11 +1,12 @@
 ---
 title: "Camp Day Joy: 174 Children Across Two Continents"
 excerpt: "111 children in GTA and 63 in Cairo including Gazan evacuees enjoyed a day of fun, games, and celebration."
-image: "/assets/years/2025-cairo.jpg"
+image: "/media/2025-camp-cairo-hug.webp"
 category: "program"
 categoryLabel: "Programs"
 author: "Ramadan Giving Team"
 date: "2025-10-12"
+location: "GTA and Cairo"
 featured: false
 ---
 

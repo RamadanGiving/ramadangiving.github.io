@@ -48,7 +48,8 @@ export interface DonationFormProps {
 // ============================================
 // STATIC DATA
 // ============================================
-const presetAmounts = [10, 50, 100, 250];
+// The same presets as the gift calculators on Home and Donate.
+const presetAmounts = [10, 25, 50, 100, 250];
 
 const impactOptions = [
     {
@@ -67,24 +68,37 @@ const impactOptions = [
     },
     {
         amount: 100,
-        impact: "10 hot meals for the unhoused",
+        impact: "50 lunch bags for our unhoused neighbours",
         icon: Sparkles,
         color: "from-accent/20 to-accent/5",
         borderColor: "border-accent/30",
     },
 ];
 
+// Ids are kept (they're stored with each donation); titles follow the programs on the site.
 const causeOptions = [
-    { id: "general", title: "Where It's Most Needed" },
-    { id: "winter-relief", title: "Winter Kits for the Unhoused" },
-    { id: "grocery-packs", title: "Grocery Packs" },
-    { id: "meals-unhoused", title: "Meals for the Unhoused" },
-    { id: "camps-psychosocial", title: "Camps & Psychosocial Programs" },
-    { id: "vulnerable-family", title: "Vulnerable Families We're Connected To" },
+    { id: "general", title: "Where it's needed most" },
+    { id: "meals-unhoused", title: "Lunch bags and hot meals for the unhoused" },
+    { id: "winter-relief", title: "Winter care kits for the unhoused" },
+    { id: "grocery-packs", title: "Groceries for families" },
+    { id: "camps-psychosocial", title: "Camp Giving for children" },
+    { id: "vulnerable-family", title: "Families we're supporting" },
+    { id: "zakat", title: "Zakat" },
 ];
 
+/** ?fund= on /donate (from the program pages and calculators) to a cause above. */
+const FUND_TO_CAUSE: Record<string, string> = {
+    unhoused: "meals-unhoused",
+    families: "grocery-packs",
+    children: "camps-psychosocial",
+    wellness: "general",
+    community: "general",
+    winter: "winter-relief",
+    zakat: "zakat",
+};
+
 const frequencies = [
-    { value: "one-time", label: "One-Time" },
+    { value: "one-time", label: "Once" },
     { value: "weekly", label: "Weekly" },
     { value: "monthly", label: "Monthly" },
     { value: "yearly", label: "Yearly" },
@@ -128,6 +142,44 @@ export function UnifiedDonationForm({
     const [paymentSuccess, setPaymentSuccess] = useState(false);
 
     const amount = customAmount ? Number(customAmount) : selectedAmount;
+
+    // Arriving from a calculator or a program (/donate?amount=50&fund=unhoused#card): keep their choice.
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const q = new URLSearchParams(window.location.search);
+        const a = Math.floor(Number(q.get("amount")));
+        if (a >= 1 && a <= 100000) {
+            if (presetAmounts.includes(a)) {
+                setSelectedAmount(a);
+                setCustomAmount("");
+            } else {
+                setSelectedAmount(null);
+                setCustomAmount(String(a));
+            }
+        }
+        const fund = q.get("fund");
+        if (fund && !initialCampaignId) {
+            const cause = FUND_TO_CAUSE[fund] ?? (causeOptions.some((c) => c.id === fund) ? fund : null);
+            if (cause) setSelectedCause(cause);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        const onPrefill = (e: Event) => {
+            const a = Math.floor(Number((e as CustomEvent<{ amount?: number }>).detail?.amount));
+            if (!(a >= 1)) return;
+            if (presetAmounts.includes(a)) {
+                setSelectedAmount(a);
+                setCustomAmount("");
+            } else {
+                setSelectedAmount(null);
+                setCustomAmount(String(a));
+            }
+        };
+        window.addEventListener("rg:donate-prefill", onPrefill);
+        return () => window.removeEventListener("rg:donate-prefill", onPrefill);
+    }, []);
     const isRecurring = frequency !== "one-time";
     const isModal = variant === "modal";
 
@@ -228,7 +280,7 @@ export function UnifiedDonationForm({
             const { data, error } = await supabase.functions.invoke("create-payment-intent", {
                 body: {
                     amount,
-                    currency: "USD",
+                    currency: "CAD",
                     isRecurring,
                     frequency,
                     donorType: effectiveDonorType,
@@ -407,7 +459,7 @@ export function UnifiedDonationForm({
                         <Label className="text-foreground font-medium">Make it anonymous</Label>
                         <p className="text-xs text-muted-foreground">Your name won't be displayed publicly</p>
                     </div>
-                    <Switch checked={isAnonymous} onCheckedChange={setIsAnonymous} />
+                    <Switch checked={isAnonymous} onCheckedChange={setIsAnonymous} aria-label="Make it anonymous" />
                 </div>
 
                 {/* Dedication (optional) */}
@@ -434,7 +486,7 @@ export function UnifiedDonationForm({
                 <Button
                     onClick={initiatePayment}
                     disabled={isLoading}
-                    className="w-full h-14 text-lg font-semibold rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground"
+                    className="btn-gold w-full h-14 text-lg font-semibold rounded-xl hover:brightness-105"
                 >
                     {isLoading ? (
                         <>
@@ -499,14 +551,14 @@ export function UnifiedDonationForm({
             {/* Preset Amounts (Page variant) */}
             {!isModal && (
                 <div className="space-y-3">
-                    <Label className="text-sm font-medium">Select Amount</Label>
+                    <Label className="text-sm font-medium">Choose an amount (CAD)</Label>
                     <div className="grid grid-cols-5 gap-2">
                         {presetAmounts.map((preset) => (
                             <Button
                                 key={preset}
                                 variant={selectedAmount === preset ? "default" : "outline"}
                                 className={cn(
-                                    "h-12 text-sm font-semibold rounded-xl",
+                                    "h-12 px-0 text-sm font-semibold rounded-xl",
                                     selectedAmount === preset
                                         ? "bg-primary text-primary-foreground"
                                         : "border-border hover:border-primary/50"
@@ -523,13 +575,16 @@ export function UnifiedDonationForm({
             {/* Custom Amount */}
             <div className="space-y-2">
                 <Label className="text-sm text-muted-foreground">
-                    {isModal ? "Or enter a custom amount" : "Custom Amount"}
+                    {isModal ? "Or enter a custom amount" : "Or another amount"}
                 </Label>
                 <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-lg">$</span>
                     <Input
                         type="number"
-                        placeholder="0"
+                        inputMode="decimal"
+                        min={1}
+                        placeholder="Other amount"
+                        aria-label="Other amount, in Canadian dollars"
                         value={customAmount}
                         onChange={(e) => handleCustomAmountChange(e.target.value)}
                         className="h-12 pl-8 text-lg rounded-xl"
@@ -542,7 +597,7 @@ export function UnifiedDonationForm({
                 <div className="space-y-2">
                     <Label className="text-sm font-medium">Allocate to</Label>
                     <Select value={selectedCause} onValueChange={setSelectedCause}>
-                        <SelectTrigger className="h-12 rounded-xl">
+                        <SelectTrigger className="h-12 rounded-xl" aria-label="Where your gift goes">
                             <SelectValue placeholder="Select a cause" />
                         </SelectTrigger>
                         <SelectContent>
@@ -563,7 +618,7 @@ export function UnifiedDonationForm({
                     <RadioGroup
                         value={frequency}
                         onValueChange={setFrequency}
-                        className="grid grid-cols-4 gap-2"
+                        className="grid grid-cols-4 gap-1.5 sm:gap-2"
                     >
                         {frequencies.map((freq) => (
                             <div key={freq.value}>
@@ -571,7 +626,7 @@ export function UnifiedDonationForm({
                                 <Label
                                     htmlFor={`freq-${freq.value}`}
                                     className={cn(
-                                        "flex items-center justify-center h-10 rounded-xl border-2 cursor-pointer transition-all text-sm",
+                                        "flex h-11 items-center justify-center whitespace-nowrap rounded-xl border-2 px-1 text-[13px] cursor-pointer transition-all sm:text-sm",
                                         frequency === freq.value
                                             ? "border-primary bg-primary/10 text-primary font-medium"
                                             : "border-border hover:border-primary/50"
@@ -589,7 +644,7 @@ export function UnifiedDonationForm({
             <Button
                 onClick={handleNext}
                 disabled={!amount || amount < 1 || isLoading}
-                className="w-full h-14 text-lg font-semibold rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground"
+                className="btn-gold w-full h-14 text-lg font-semibold rounded-xl hover:brightness-105"
             >
                 {isLoading ? (
                     <>
@@ -598,7 +653,7 @@ export function UnifiedDonationForm({
                     </>
                 ) : (
                     <>
-                        Next
+                        {amount && amount >= 1 ? `Continue · $${amount.toLocaleString("en-CA")} CAD` : "Continue"}
                         <ChevronRight className="w-5 h-5 ml-2" />
                     </>
                 )}

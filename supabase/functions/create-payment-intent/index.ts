@@ -101,7 +101,7 @@ serve(async (req) => {
     const body: DonationRequest = await req.json();
     const {
       amount,
-      currency = "USD",
+      currency = "CAD",
       isRecurring = false,
       frequency = "monthly",
       donorType,

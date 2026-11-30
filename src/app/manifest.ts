@@ -7,11 +7,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ramadan Giving',
     short_name: 'RG',
-    description: 'Building Bridges of Hope - Community charity providing food relief and programs',
+    description: 'For the community, by the community. A 100% volunteer-run movement across Ontario and Egypt.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#2D6E7A',
+    background_color: '#FBF8F2',
+    theme_color: '#06262D',
     orientation: 'portrait-primary',
     icons: [
       {

@@ -1,6 +1,17 @@
-# Ramadan Giving - Next.JS Website
+# Ramadan Giving · ramadangiving.ca
 
-A modern, performant website for Ramadan Giving organization built with Next.js 15, TypeScript, and static export for GitHub Pages deployment.
+For the community, by the community. The website of Ramadan Giving, a 100% volunteer-run movement across Ontario and in Cairo: Next.js (App Router, static export) on GitHub Pages, with Supabase and Stripe for card donations.
+
+## The 2027 site at a glance
+
+- **Private preview gate.** The whole site sits behind a password while `SITE_SEALED` is `true` in [`src/config/gate.ts`](src/config/gate.ts); search engines are told not to index it. The page stores only a salted SHA-256 hash, never the password. To open the site to everyone, set `SITE_SEALED = false` and push. To change the password, put the hash of `rg-gate-v1:` + the new password in `GATE_HASH` (`printf 'rg-gate-v1:NEW' | sha256sum`). It's a curtain, not a vault: GitHub Pages serves static files, so for real access control put the domain behind Cloudflare Access or similar.
+- **One source of facts.** Programs, every year since 2021 (`YEARS`, `MOMENTS`), upcoming events, impact numbers, partners, giving tiers, links and FAQs all live in [`src/content/site.ts`](src/content/site.ts). Update an event or a number there and the pages and Nur both change.
+- **Impact, year by year.** [`/impact`](src/app/impact/page.tsx) tells the story from 2021 to today: totals, growth charts, the team photo every year, full chapters for the recent years and a compact "Where it began" for 2021–2023. Add a moment to `MOMENTS` (with an optional `image`) and it appears in its year, on the home page's "Lately" rail and in Nur's answers. `/2026` redirects there.
+- **Nur.** The floating companion is EESI's Nur ([`src/lib/nur/`](src/lib/nur), ported from eesi.ai's memo pet) with a lantern and a crescent hairpin. She offers a tour on a first visit, comments on the home page as you scroll, and answers in a chat (tap her or "Ask Nur").
+  - **On EESI** ([`src/components/nur/eesi.ts`](src/components/nur/eesi.ts)): typed questions and live voice calls go straight from the browser to `wss://api.eesi.ai/v1/realtime` (model `nur-v1`, Nur's voice), grounded in [`/nur/knowledge.md`](src/content/knowledge.ts), which is built from `site.ts`. The key comes from the `NEXT_PUBLIC_EESI_API_KEY` repository secret at build time: `gh secret set NEXT_PUBLIC_EESI_API_KEY --repo RamadanGiving/ramadangiving.github.io`. **It ships in the page's JavaScript**, so use a key from a dedicated EESI organization with a small balance, never a main key, and rotate it if it leaks. EESI's recording notice is shown on every call; turn recording off in that organization's EESI settings if calls shouldn't be kept.
+  - **Without a key, or if EESI can't be reached**, Nur answers from [`src/components/nur/brain.ts`](src/components/nur/brain.ts) in the browser, and voice uses the browser's own speech.
+- **Pages.** Home, `/impact`, `/programs`, `/events` (with add-to-calendar), `/gala`, `/about`, `/get-involved`, `/donate`, `/news`, `/faq`, `/contact`, `/zakat`, plus the donor dashboard and auth pages.
+- **Photos** live in `public/media/` as WebP in two sizes, named year first (`2025-camp-boy.webp`, `2025-camp-boy-sm.webp`), so a year's photos sort together. Use them with `<Img src="/media/2025-camp-boy" />`. Team photos for each year are `YYYY-team-gta` (and `-cairo`), cut from the slides in `public/assets/years/`.
 
 ## Features
 

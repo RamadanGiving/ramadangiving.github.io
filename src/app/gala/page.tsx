@@ -1,243 +1,245 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  Heart,
-  Share2,
-  MapPin,
-  Calendar,
-  Clock,
-  Loader2,
-  CreditCard,
-  CheckCircle2,
-} from "lucide-react";
-import { toast } from "sonner";
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, CalendarPlus, MapPin, Mic2, Music2, Gavel, Store, Moon, Utensils } from "lucide-react";
+import { LINKS, UPCOMING } from "@/content/site";
+import { Img, Reveal, SectionHead } from "@/components/site/primitives";
+import { Crescent, Khatam, Sparkle, Starfield } from "@/components/site/ornaments";
+import { downloadIcs } from "@/lib/ics";
 
-const LAUNCHGOOD_CAMPAIGN_URL =
-  "https://www.launchgood.com/v4/campaign/ramadan_giving_building_bridges_of_hope";
+const GALA = UPCOMING.find((e) => e.id === "gala-2027")!;
 
-const GALA_GOAL = 25_000;
-const GALA_IMAGE =
-  "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=800&q=80";
+const EVENING = [
+  { icon: Utensils, title: "Iftar together", line: "Break the fast at one long table with the whole community." },
+  { icon: Mic2, title: "Reminders and a keynote", line: "Scholars and speakers on giving with intention." },
+  { icon: Music2, title: "Spoken word and nasheeds", line: "Poetry and vocals that move the room." },
+  { icon: Gavel, title: "Live auctions and a raffle", line: "Art, jewellery, tatreez and gift baskets from local makers." },
+  { icon: Store, title: "Local vendors", line: "Small businesses that give back with every sale." },
+  { icon: Moon, title: "Taraweeh", line: "We close the night in prayer, together." },
+];
 
-const GALA_DATE = "Sunday, March 8, 2026";
-const GALA_TIME = "4:00 PM – 9:00 PM";
-const GALA_LOCATION = "Verdi Convention Centre, Mississauga";
+const SPEAKERS_2026 = [
+  { name: "Shaykh Mustafa Briggs", role: "Keynote", line: "British Islamic scholar, historian and bestselling author, known for his work on Black history in Islam. He has lectured at over 50 universities." },
+  { name: "Shaykh Dr. Abdullah Ahmad Al-Qadri", role: "Speaker", line: "Traditionally trained scholar who studied Hadith at Zaytuna and completed a PhD in Neuroscience at McMaster University." },
+  { name: "Labibah", role: "Spoken word", line: "Muslim spoken word artist, educator and community organizer whose poetry explores faith, identity, justice and belonging." },
+  { name: "Malik the Musafir", role: "Nasheeds", line: "Toronto-born vocal artist of Pakistani and Saudi roots, known for powerful, vocals-only nasheeds." },
+];
+
+const THANKS_2026 = [
+  "Verdi Convention Centre",
+  "Masrawy Kitchen",
+  "Click Media",
+  "The Arrangement Events",
+  "Day of BYR",
+  "Inspired by Ayesha",
+  "Rose n Ribbon",
+  "Luxe Dates",
+  "Amal A. Yamani",
+  "Monabella Jewelry",
+  "Lufemmera",
+  "BLAD",
+  "Tilawati Canada",
+  "Mystic Oud",
+  "Basma Scarves",
+  "Media Phoenix",
+  "Fli Production",
+];
+
+function useCountdown(iso: string) {
+  const [left, setLeft] = useState<number[] | null>(null);
+  useEffect(() => {
+    const tick = () => {
+      const ms = Math.max(0, new Date(iso).getTime() - Date.now());
+      setLeft([Math.floor(ms / 864e5), Math.floor((ms % 864e5) / 36e5), Math.floor((ms % 36e5) / 6e4), Math.floor((ms % 6e4) / 1e3)]);
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [iso]);
+  return left;
+}
 
 export default function GalaPage() {
-  const router = useRouter();
-
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "RG Gala Fundraiser – Ramadan Giving",
-          text: "Support our Ramadan Giving Fundraising Iftaar. Goal: $25,000.",
-          url: typeof window !== "undefined" ? window.location.href : "",
-        });
-      } catch {
-        // User cancelled
-      }
-    } else {
-      if (typeof window !== "undefined") {
-        await navigator.clipboard.writeText(window.location.href);
-        toast.success("Link copied to clipboard!");
-      }
-    }
-  };
-
+  const left = useCountdown(GALA.start);
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Button
-          variant="ghost"
-          onClick={() => router.push("/")}
-          className="gap-2 -ml-2 mb-8 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </Button>
-
-        {/* Hero */}
-        <div className="mb-12">
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8">
-            <div className="space-y-4 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="text-xs font-semibold px-3 py-1 border-2">
-                  Gala
-                </Badge>
-                <Badge className="text-xs font-semibold px-3 py-1 bg-primary/15 text-primary border-primary/30">
-                  LaunchGood
-                </Badge>
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight tracking-tight">
-                RG Gala Fundraiser
-              </h1>
-              <p className="text-muted-foreground leading-relaxed text-lg md:text-xl max-w-4xl">
-                Support our Ramadan Giving Fundraising Iftaar. Your donation helps us carry the spirit of Ramadan to families in need—locally and globally. Join us for an evening of community, reflection, and giving.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={handleShare}
-              className="gap-2 shrink-0 border-2 hover:bg-primary/5 hover:border-primary/50 transition-all"
-            >
-              <Share2 className="w-5 h-5" />
-              Share Campaign
-            </Button>
-          </div>
-
-          {/* Goal card – donations only via embedded form below */}
-          <Card className="border-2 border-border/50 bg-gradient-to-br from-primary/5 via-background to-accent/5 shadow-xl overflow-hidden mb-8">
-            <CardContent className="p-8">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                    Fundraising goal
-                  </p>
-                  <p className="text-4xl md:text-5xl font-bold text-foreground">
-                    ${GALA_GOAL.toLocaleString()}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Progress updates in real time on LaunchGood. Donate below.
-                  </p>
-                </div>
-                <div className="h-2 bg-secondary/50 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-primary to-gold rounded-full transition-all w-0"
-                    style={{ width: "0%" }}
-                    aria-hidden
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Gala event details */}
-          <Card className="border-2 border-gold/30 overflow-hidden mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-              <div className="relative h-64 md:h-auto min-h-[240px]">
-                <Image
-                  src={GALA_IMAGE}
-                  alt="Ramadan Giving Fundraising Iftaar"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-              </div>
-              <CardContent className="p-6 md:p-8 flex flex-col justify-center">
-                <h2 className="text-xl font-bold text-foreground mb-4">
-                  Ramadan Giving Fundraising Iftaar
-                </h2>
-                <ul className="space-y-3 text-muted-foreground">
-                  <li className="flex items-center gap-3">
-                    <Calendar className="w-5 h-5 text-gold shrink-0" />
-                    <span>{GALA_DATE}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-gold shrink-0" />
-                    <span>{GALA_TIME}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <MapPin className="w-5 h-5 text-gold shrink-0" />
-                    <span>{GALA_LOCATION}</span>
-                  </li>
-                </ul>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Join us for an evening of community, iftar, and giving. All proceeds support our programs for families in need.
+    <>
+      <section data-nav="dark" className="night relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.16]" />
+        <Starfield count={130} seed={88} className="-z-10" />
+        <Crescent className="absolute left-1/2 top-24 -z-10 h-[300px] w-[300px] -translate-x-1/2 rotate-[-18deg] opacity-[0.12] sm:h-[460px] sm:w-[460px]" />
+        <div className="container relative pb-24 pt-36 text-center sm:pb-32 sm:pt-44">
+          <p className="eyebrow animate-fade-in text-gold-300">Second annual fundraising gala</p>
+          <h1 className="mt-7 animate-fade-in [animation-delay:100ms] [animation-fill-mode:both]">
+            <span className="display block text-[clamp(3rem,9vw,8rem)] leading-[0.9] text-white">Giving with</span>
+            <span className="serif-accent gold-text block text-[clamp(3.4rem,10vw,9rem)] leading-[0.95]">Purpose</span>
+          </h1>
+          <p className="mt-8 flex animate-fade-in flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[1.05rem] text-white/80 [animation-delay:220ms] [animation-fill-mode:both]">
+            <span>Sunday, February 21, 2027</span>
+            <span className="hidden h-1 w-1 rounded-full bg-gold-300 sm:block" />
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" /> Verdi, Mississauga
+            </span>
+          </p>
+          <p className="lede mx-auto mt-6 max-w-2xl animate-fade-in text-white/65 [animation-delay:300ms] [animation-fill-mode:both]">
+            An evening to come together, share a meal in Ramadan and support community and volunteer-led work in Canada and Egypt.
+            Tickets and speakers are announced soon.
+          </p>
+          <div className="mx-auto mt-10 flex max-w-md justify-center gap-2 sm:gap-3">
+            {["days", "hours", "minutes", "seconds"].map((u, i) => (
+              <div key={u} className="glass-dark min-w-[72px] flex-1 rounded-2xl px-2 py-3 sm:min-w-[92px]">
+                <p className="font-display text-[clamp(1.8rem,5vw,2.6rem)] font-semibold leading-none tracking-tight text-white tabular">
+                  {left ? String(left[i]).padStart(2, "0") : "––"}
                 </p>
-              </CardContent>
-            </div>
-          </Card>
-        </div>
-
-        {/* Donate section – LaunchGood embed */}
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-border/50">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                Make a Donation
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Complete your donation securely below. All payments are processed by LaunchGood.
-              </p>
-            </div>
+                <p className="mt-1.5 text-[10px] uppercase tracking-[0.2em] text-white/50">{u}</p>
+              </div>
+            ))}
           </div>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <a href={LINKS.galaSaveTheDate} target="_blank" rel="noopener noreferrer" className="btn-gold px-6">
+              Save the date <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <button type="button" onClick={() => downloadIcs(GALA)} className="btn-ghost-light px-6">
+              <CalendarPlus className="h-4 w-4" /> Add to calendar
+            </button>
+          </div>
+        </div>
+      </section>
 
-          <Card className="border-2 border-border/50 shadow-2xl overflow-hidden bg-background">
-            <CardContent className="p-0">
-              <div className="relative w-full bg-background">
-                <div
-                  className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-muted/30 via-background to-muted/20 z-10 backdrop-blur-sm transition-opacity duration-300"
-                  id="gala-iframe-loading"
-                >
-                  <div className="text-center space-y-4 p-8">
-                    <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
-                    <p className="text-base font-medium text-foreground">
-                      Loading donation form…
-                    </p>
+      <section className="paper py-20 sm:py-28 lg:py-36">
+        <div className="container">
+          <SectionHead
+            eyebrow="The evening"
+            title={
+              <>
+                A night that feeds the soul and <span className="serif-accent text-brand-700">fuels real change.</span>
+              </>
+            }
+            lede="Here is what the evening held in 2026. The 2027 program will be announced with tickets."
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {EVENING.map((e, i) => (
+              <Reveal key={e.title} delay={(i % 3) * 90}>
+                <div className="card-lux flex h-full gap-5 p-7">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-gold-700">
+                    <e.icon className="h-[22px] w-[22px]" strokeWidth={1.7} />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-[1.25rem] font-semibold tracking-tight text-ink">{e.title}</h3>
+                    <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground">{e.line}</p>
                   </div>
                 </div>
-                <iframe
-                  src={LAUNCHGOOD_CAMPAIGN_URL}
-                  className="w-full border-0 transition-opacity duration-500"
-                  style={{ minHeight: "950px", display: "block", width: "100%" }}
-                  title="Donate to RG Gala Fundraiser on LaunchGood"
-                  allow="payment; fullscreen; autoplay; camera; microphone"
-                  allowFullScreen
-                  scrolling="yes"
-                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-modals"
-                  onLoad={() => {
-                    const el = document.getElementById("gala-iframe-loading");
-                    if (el) {
-                      el.style.opacity = "0";
-                      setTimeout(() => {
-                        el.style.display = "none";
-                      }, 300);
-                    }
-                  }}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
-            <Card className="border-2 border-border/50 bg-gradient-to-br from-background to-muted/20">
-              <CardContent className="p-6 text-center">
-                <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                  <CreditCard className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-base font-semibold text-foreground mb-1">Secure Payment</p>
-                <p className="text-xs text-muted-foreground">256-bit SSL encryption</p>
-              </CardContent>
-            </Card>
-            <Card className="border-2 border-border/50 bg-gradient-to-br from-background to-muted/20">
-              <CardContent className="p-6 text-center">
-                <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Heart className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-base font-semibold text-foreground mb-1">Trusted Platform</p>
-                <p className="text-xs text-muted-foreground">Verified & secure</p>
-              </CardContent>
-            </Card>
-            <Card className="border-2 border-border/50 bg-gradient-to-br from-background to-muted/20">
-              <CardContent className="p-6 text-center">
-                <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-base font-semibold text-foreground mb-1">Instant Receipt</p>
-                <p className="text-xs text-muted-foreground">Email confirmation sent</p>
-              </CardContent>
-            </Card>
+              </Reveal>
+            ))}
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="bg-white py-20 sm:py-28 lg:py-36">
+        <div className="container grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <SectionHead
+              eyebrow="March 8, 2026 · Verdi Convention Centre"
+              title={
+                <>
+                  Last year, <span className="serif-accent text-brand-700">in one room.</span>
+                </>
+              }
+              lede="Our 2026 Iftar Gala brought together a community rooted in compassion, generosity and shared purpose. Every ticket funded grocery packs for families, meals for the unhoused, camp days for refugee and vulnerable children, and our work in Egypt."
+            />
+            <Reveal delay={120} className="mt-8 rounded-3xl bg-paper p-6 ring-1 ring-black/5">
+              <p className="eyebrow text-[0.66rem] text-brand-700">2026 tickets, for reference</p>
+              <p className="mt-3 text-[0.98rem] text-ink/80">
+                Early bird <span className="font-semibold text-ink">$60</span> per person · a table of 10 for{" "}
+                <span className="font-semibold text-ink">$650</span>
+              </p>
+            </Reveal>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {SPEAKERS_2026.map((s, i) => (
+              <Reveal key={s.name} delay={(i % 2) * 100}>
+                <article className="relative h-full overflow-hidden rounded-[28px] bg-ink p-7 text-white">
+                  <Khatam className="absolute -right-10 -top-10 h-40 w-40 text-gold-300/15" />
+                  <span className="chip-light relative">{s.role}</span>
+                  <h3 className="display relative mt-5 text-[1.6rem] leading-[1.05]">{s.name}</h3>
+                  <p className="relative mt-3 text-[0.93rem] leading-relaxed text-white/65">{s.line}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section data-nav="dark" className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+          <Img src="/media/2025-community" alt="" sizes="100vw" />
+          <div className="absolute inset-0 bg-[#031c22]/85" />
+        </div>
+        <div className="container py-20 sm:py-28 lg:py-36">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <Reveal>
+              <p className="eyebrow text-gold-300">March 8, 2025 · Oakville</p>
+              <h2 className="display-md mt-5 text-white">
+                Together for <span className="serif-accent gold-text">Gaza.</span>
+              </h2>
+              <p className="lede mt-6 text-white/70">
+                The year before, our fundraising dinner with Humanity Auxilium and AURA raised over $108,000 for humanitarian relief in Gaza,
+                with more than 19 vendors helping make it happen.
+              </p>
+            </Reveal>
+            <Reveal delay={120} className="grid grid-cols-2 gap-4">
+              {[
+                ["$108K+", "raised for relief in Gaza"],
+                ["19+", "vendors"],
+              ].map(([v, l]) => (
+                <div key={l} className="glass-dark rounded-3xl p-7">
+                  <p className="display text-[clamp(2.4rem,4.5vw,3.6rem)] leading-none text-white">{v}</p>
+                  <p className="mt-2 text-[0.95rem] text-white/60">{l}</p>
+                </div>
+              ))}
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="paper py-20 sm:py-28 lg:py-36">
+        <div className="container">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+            <SectionHead
+              className="lg:col-span-7"
+              eyebrow="With gratitude"
+              title={
+                <>
+                  It took a <span className="serif-accent text-brand-700">community.</span>
+                </>
+              }
+              lede="Thank you to the venue, sponsors, vendors and creatives behind the 2026 gala. Want to sponsor, donate a raffle prize or have a vendor table in 2027?"
+            />
+            <Reveal delay={100} className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+              <a href={LINKS.partnerForm} target="_blank" rel="noopener noreferrer" className="btn-ink">
+                Sponsor the 2027 gala <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </Reveal>
+          </div>
+          <Reveal delay={120} className="mt-12 flex flex-wrap gap-2">
+            {THANKS_2026.map((t) => (
+              <span key={t} className="rounded-full bg-white px-4 py-2 font-display text-[0.98rem] font-medium tracking-tight text-ink/80 shadow-soft ring-1 ring-black/[0.05]">
+                {t}
+              </span>
+            ))}
+          </Reveal>
+          <Reveal className="mt-16 flex items-center justify-center gap-3 text-center text-muted-foreground">
+            <Sparkle className="h-4 w-4 text-gold-500" />
+            <span>
+              Can&apos;t attend? You can still give on{" "}
+              <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4">
+                LaunchGood
+              </a>
+              .
+            </span>
+            <Sparkle className="h-4 w-4 text-gold-500" />
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

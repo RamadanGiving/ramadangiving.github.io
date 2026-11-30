@@ -5,10 +5,12 @@ import { getAllPosts } from '@/lib/posts';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://ramadangiving.github.io';
+  const baseUrl = 'https://www.ramadangiving.ca';
   
   // Static pages
+  const routes = ['/impact', '/programs', '/events', '/about', '/get-involved', '/gala', '/news', '/faq', '/contact', '/zakat'];
   const staticPages: MetadataRoute.Sitemap = [
+    ...routes.map((r) => ({ url: `${baseUrl}${r}/`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 })),
     {
       url: baseUrl,
       lastModified: new Date(),

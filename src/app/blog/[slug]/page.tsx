@@ -1,7 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import type { Metadata } from 'next';
+import { ArrowLeft, ArrowRight, Clock, MapPin } from 'lucide-react';
 import { getAllPostSlugs, getPostBySlug, getAllPosts } from '@/lib/posts';
+import { Khatam } from '@/components/site/ornaments';
+import { Reveal } from '@/components/site/primitives';
+import { PostCard } from '@/components/blog/PostCard';
+import { ShareLinks } from '@/components/blog/ShareLinks';
+import { StoryCta } from '@/components/blog/StoryCta';
+import { SITE_URL, formatPostDate, initials, postDateTime, postImage, readingMinutes } from '@/components/blog/format';
 
 // Generate static params for all blog posts
 export function generateStaticParams() {
@@ -9,27 +16,29 @@ export function generateStaticParams() {
   return slugs;
 }
 
-// Generate metadata for each post
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+// Generate metadata for each post (the root layout adds " · Ramadan Giving")
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
 
   if (!post) {
     return {
-      title: 'Post Not Found - Ramadan Giving',
+      title: 'Story not found',
     };
   }
 
   return {
-    title: `${post.title} - Ramadan Giving`,
+    title: post.title,
     description: post.excerpt,
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: 'article',
+      url: `/blog/${slug}/`,
+      siteName: 'Ramadan Giving',
+      images: [{ url: postImage(post.image), alt: post.title }],
+    },
   };
-}
-
-function formatDate(dateStr: string) {
-  const date = new Date(dateStr);
-  const options: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric', year: 'numeric' };
-  return date.toLocaleDateString('en-US', options);
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,177 +49,157 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     notFound();
   }
 
-  // Get related posts from same category
+  // Related posts from the same category, topped up with the latest stories
   const allPosts = getAllPosts();
-  const relatedPosts = allPosts
-    .filter(p => p.category === post.category && p.slug !== slug)
-    .slice(0, 3);
+  const relatedPosts = allPosts.filter((p) => p.category === post.category && p.slug !== slug).slice(0, 3);
+  const morePosts = [
+    ...relatedPosts,
+    ...allPosts.filter((p) => p.slug !== slug && !relatedPosts.some((r) => r.slug === p.slug)),
+  ].slice(0, 3);
 
   // Build share URLs
-  const postUrl = `https://ramadangiving.github.io/blog/${slug}`;
-  const shareText = `${post.title} - ${post.excerpt}`;
+  const postUrl = `${SITE_URL}/blog/${slug}/`;
+  const minutes = readingMinutes(post.contentHtml);
 
   return (
-    <main className="blog-post-page">
-      {/* Post Hero with Image Background */}
-      <section className="post-hero-image">
-        <div className="post-hero-image-wrapper">
-          <Image
-            src={post.image.replace('../', '/')}
-            alt={post.title}
-            fill
-            priority
-            sizes="100vw"
-            style={{ objectFit: 'cover' }}
-            className="post-hero-image-bg"
-          />
-          <div className="post-hero-overlay"></div>
-        </div>
+    <>
+      <article>
+        {/* ── title ──────────────────────────────────────────────────────── */}
+        <header className="paper relative isolate overflow-hidden">
+          <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.05]" />
+          <Khatam className="absolute -right-28 -top-12 -z-10 h-[460px] w-[460px] text-brand-700/[0.06]" />
+          <div className="container pb-14 pt-36 sm:pb-16 sm:pt-40">
+            <div className="mx-auto max-w-4xl">
+              <Link
+                href="/blog"
+                className="group inline-flex animate-fade-in items-center gap-2 rounded-full text-sm font-medium text-ink/60 transition hover:text-ink"
+              >
+                <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" /> All stories
+              </Link>
 
-        {/* Content Overlay at Bottom - Transparent */}
-        <div className="container">
-          <div className="post-hero-content-overlay">
-            <h1 className="post-title">{post.title}</h1>
-            
-            <div className="post-meta">
-              <div className="post-author-info">
-                <div className="post-author-avatar">{post.author.charAt(0)}</div>
-                <div>
-                  <span className="post-author-name">{post.author}</span>
-                  <time className="post-date">{formatDate(post.date)}</time>
-                </div>
-              </div>
-              
-              {/* Category and Location Tags - Aligned with Author */}
-              <div className="post-tags-bottom-right">
-                {post.location && (
-                  <span className="post-location-badge">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                      <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    {post.location}
+              <div className="mt-8 flex animate-fade-in flex-wrap items-center gap-3 [animation-delay:60ms] [animation-fill-mode:both]">
+                {post.categoryLabel && <span className="chip text-brand-800">{post.categoryLabel}</span>}
+                {minutes && (
+                  <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" /> {minutes} min read
                   </span>
                 )}
-                {post.categoryLabel && (
-                  <span className="post-category-badge">{post.categoryLabel}</span>
+              </div>
+
+              <h1 className="display mt-6 animate-fade-in text-[clamp(2.3rem,4.6vw,4.3rem)] leading-[1.02] text-ink [animation-delay:120ms] [animation-fill-mode:both]">
+                {post.title}
+              </h1>
+
+              {post.excerpt && (
+                <p className="lede mt-6 max-w-[62ch] animate-fade-in text-muted-foreground [animation-delay:200ms] [animation-fill-mode:both]">
+                  {post.excerpt}
+                </p>
+              )}
+
+              <div className="mt-9 flex animate-fade-in flex-wrap items-center gap-x-8 gap-y-4 border-t border-black/[0.08] pt-6 [animation-delay:280ms] [animation-fill-mode:both]">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="grid h-11 w-11 place-items-center rounded-full bg-brand-800 font-display text-sm font-semibold text-white"
+                  >
+                    {initials(post.author)}
+                  </span>
+                  <div>
+                    <p className="text-[0.95rem] font-medium text-ink">{post.author}</p>
+                    <p className="text-[13px] text-muted-foreground">
+                      <time dateTime={postDateTime(post.date)}>{formatPostDate(post.date)}</time>
+                    </p>
+                  </div>
+                </div>
+                {post.location && (
+                  <p className="flex items-center gap-1.5 text-[0.92rem] text-muted-foreground">
+                    <MapPin className="h-4 w-4" /> {post.location}
+                  </p>
                 )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* Post Content */}
-      <article className="post-content-section">
-        <div className="container">
-          <div className="post-content">
-            {post.excerpt && (
-              <p className="post-excerpt">{post.excerpt}</p>
-            )}
-            {post.contentHtml ? (
-              // Render markdown content
-              <div
-                className="post-body markdown-content"
-                dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+        {/* ── the photo, straddling paper and white ─────────────────────── */}
+        <div className="bg-[linear-gradient(to_bottom,#fbf8f2_0%,#fbf8f2_50%,#ffffff_50%,#ffffff_100%)]">
+          <div className="container">
+            <figure className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-900 shadow-lift ring-1 ring-black/5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={postImage(post.image)}
+                alt={post.title}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[16/10] h-auto w-full object-cover sm:aspect-[16/9]"
               />
-            ) : (
-              // Fallback for posts without markdown content
-              <div className="post-body">
-                <p>Full content coming soon. Check back for the complete article!</p>
-              </div>
-            )}
+            </figure>
+          </div>
+        </div>
 
-            {/* Share Buttons */}
-            <div className="post-share">
-              <span className="share-label">Share this article:</span>
-              <div className="share-buttons">
-                <a 
-                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(postUrl)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="share-btn twitter"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
-                  </svg>
-                </a>
-                <a 
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="share-btn facebook"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                  </svg>
-                </a>
-                <a 
-                  href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(`Check out this article: ${postUrl}`)}`} 
-                  className="share-btn email"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                    <polyline points="22,6 12,13 2,6" />
-                  </svg>
-                </a>
+        {/* ── the story ─────────────────────────────────────────────────── */}
+        <div className="bg-white pb-20 pt-14 sm:pb-24 sm:pt-20">
+          <div className="container">
+            <div className="mx-auto flex max-w-5xl flex-col gap-14 lg:flex-row lg:gap-16">
+              <div className="min-w-0 flex-1 lg:order-2">
+                {post.contentHtml ? (
+                  // Render markdown content
+                  <div
+                    className="prose-rg max-w-[68ch] [&>p:first-child]:text-[1.24rem] [&>p:first-child]:leading-[1.7] [&>p:first-child]:text-ink [&_img]:my-8 [&_img]:w-full [&_img]:rounded-2xl"
+                    dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+                  />
+                ) : (
+                  // Fallback for posts without markdown content
+                  <div className="prose-rg max-w-[68ch]">
+                    <p>Full content coming soon. Check back for the complete article!</p>
+                  </div>
+                )}
               </div>
+              <aside className="lg:order-1 lg:w-36 lg:shrink-0">
+                <ShareLinks title={post.title} url={postUrl} className="border-t border-black/[0.08] pt-8 lg:sticky lg:top-32 lg:border-0 lg:pt-1" />
+              </aside>
             </div>
           </div>
         </div>
       </article>
 
-      {/* Related Posts */}
-      {relatedPosts.length > 0 && (
-        <section className="related-posts">
+      {/* ── give, or come and help ────────────────────────────────────────── */}
+      <section className="bg-white pb-24 sm:pb-32">
+        <div className="container">
+          <Reveal className="mx-auto max-w-6xl">
+            <StoryCta />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── more stories ───────────────────────────────────────────────────── */}
+      {morePosts.length > 0 && (
+        <section className="paper py-16 sm:py-24 lg:py-32">
           <div className="container">
-            <h2 className="related-title">Related Articles</h2>
-            <div className="related-grid">
-              {relatedPosts.map((relatedPost) => (
-                <article key={relatedPost.slug} className="blog-card">
-                  <Link href={`/blog/${relatedPost.slug}`} className="blog-card-link">
-                    <div className="blog-card-image">
-                      <Image
-                        src={relatedPost.image.replace('../', '/')}
-                        alt={relatedPost.title}
-                        width={600}
-                        height={400}
-                        loading="lazy"
-                        style={{ objectFit: 'cover' }}
-                      />
-                    </div>
-                    <div className="blog-card-content">
-                      <div className="blog-card-meta">
-                        <span className="blog-card-author">{relatedPost.author}</span>
-                        <span className="blog-card-divider">—</span>
-                        <time className="blog-card-date">{formatDate(relatedPost.date)}</time>
-                      </div>
-                      <h3 className="blog-card-title">{relatedPost.title}</h3>
-                      <span className="blog-card-category">{relatedPost.categoryLabel}</span>
-                    </div>
-                  </Link>
-                </article>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="eyebrow flex items-center gap-2 text-brand-700">
+                  <span className="h-px w-6 bg-brand-700/40" />
+                  Keep reading
+                </p>
+                <h2 className="display-md mt-5 text-ink">
+                  More <span className="serif-accent text-brand-700">stories.</span>
+                </h2>
+              </div>
+              <Link href="/blog" className="btn-outline btn-sm">
+                All stories <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {morePosts.map((p, i) => (
+                <Reveal key={p.slug} delay={i * 90} className="h-full">
+                  <PostCard post={p} />
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
       )}
-
-      {/* CTA Section */}
-      <section className="post-cta">
-        <div className="container">
-          <div className="cta-card">
-            <h2>Ready to Make a Difference?</h2>
-            <p>Join thousands of donors who are changing lives across Toronto and Cairo.</p>
-            <Link href="/donate" className="btn-primary">
-              <span>Donate Now</span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
+    </>
   );
 }
