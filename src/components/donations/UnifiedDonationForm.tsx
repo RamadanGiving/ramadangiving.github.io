@@ -13,6 +13,7 @@ import {
     ArrowLeft, Gift, User, Mail, ChevronRight
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { LINKS } from "@/content/site";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -138,6 +139,8 @@ export function UnifiedDonationForm({
 
     // Payment state
     const [isLoading, setIsLoading] = useState(false);
+    // Card checkout couldn't start (service down or not configured): show the other ways to give.
+    const [checkoutDown, setCheckoutDown] = useState(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
     const [paymentSuccess, setPaymentSuccess] = useState(false);
 
@@ -266,7 +269,7 @@ export function UnifiedDonationForm({
         if (!validateForm()) return;
 
         if (!supabase) {
-            toast.error("Payment service is not configured. Please contact support.");
+            setCheckoutDown(true);
             return;
         }
 
@@ -317,7 +320,8 @@ export function UnifiedDonationForm({
             }
         } catch (error: any) {
             console.error("Checkout error:", error);
-            toast.error(error.message || "Failed to initiate payment. Please try again.");
+            setCheckoutDown(true);
+            toast.error("Card checkout isn't available right now. You can still give on LaunchGood or by e-Transfer.");
         } finally {
             setIsLoading(false);
         }
@@ -500,6 +504,21 @@ export function UnifiedDonationForm({
                         </>
                     )}
                 </Button>
+
+                {checkoutDown && (
+                    <div role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+                        <p className="font-semibold">Card checkout isn&apos;t available right now.</p>
+                        <p className="mt-1">You can still give in a minute, another way:</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-gold btn-sm">
+                                Give on LaunchGood
+                            </a>
+                            <a href="/donate#etransfer" className="btn-outline btn-sm">
+                                Interac e-Transfer
+                            </a>
+                        </div>
+                    </div>
+                )}
 
                 {/* Back Button */}
                 <Button variant="ghost" onClick={handleBack} className="w-full text-muted-foreground">
