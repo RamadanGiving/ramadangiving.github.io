@@ -23,12 +23,12 @@ export async function generateStaticParams() {
 
     if (error) {
       console.error('Error fetching campaigns for static generation:', error.message);
-      return [];
+      return [{ id: 'placeholder' }];
     }
 
     if (!campaigns || campaigns.length === 0) {
       console.warn('⚠️  No campaigns found. Run: npm run insert:campaigns');
-      return [];
+      return [{ id: 'placeholder' }];
     }
 
     // Return array of params for each campaign
@@ -40,7 +40,7 @@ export async function generateStaticParams() {
     return params;
   } catch (error) {
     console.error('Error generating static params for campaigns:', error);
-    return [];
+    return [{ id: 'placeholder' }];
   }
 }
 
