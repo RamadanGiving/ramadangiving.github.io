@@ -1,64 +1,115 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CONTACT } from "@/content/site";
+import { LegalPage, type LegalSection } from "@/components/site/LegalPage";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Shield } from "lucide-react";
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Ramadan Giving collects when you use this website, why, and what you can ask us to do about it.",
+};
+
+const mail = <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a>;
+
+const SECTIONS: LegalSection[] = [
+  {
+    id: "collect",
+    title: "Information we collect",
+    body: (
+      <>
+        <p>
+          We collect information you provide directly to us, including your name, email address, and payment information when you make a donation or
+          create an account. We also keep a record of the gifts made through this website.
+        </p>
+        <p>When you write to us by email, WhatsApp or Instagram, we see what you send us there.</p>
+      </>
+    ),
+  },
+  {
+    id: "use",
+    title: "How we use your information",
+    body: (
+      <p>
+        We use your information to process donations, send you confirmations and updates about our programs, and improve our services.{" "}
+        <strong>We never sell your personal information to third parties.</strong>
+      </p>
+    ),
+  },
+  {
+    id: "nur",
+    title: "Nur, our assistant",
+    body: (
+      <>
+        <p>
+          Nur answers questions about Ramadan Giving and can show you around this website. She is run by <a href="https://eesi.ai">EESI</a>. What you
+          type or say to her is sent to EESI to produce her answers, and conversations with her, including voice calls, may be recorded by EESI. The
+          chat tells you when that applies, before you start.
+        </p>
+        <p>
+          Please don&apos;t share sensitive personal details with Nur. If you or your family need support, <Link href="/contact">write to us</Link>{" "}
+          instead: a volunteer will answer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "services",
+    title: "Payments and other services",
+    body: (
+      <>
+        <p>
+          Card payments are processed securely by Stripe, and we do not store your complete payment card information on our servers.
+        </p>
+        <p>
+          LaunchGood campaigns, Interac e-Transfers, our WhatsApp communities and Instagram are run by those services. What you share there is covered
+          by their own privacy policies.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "browser",
+    title: "What stays in your browser",
+    body: (
+      <p>
+        This website keeps a few choices in your browser so that it works the way you left it: for example whether Nur is shown, and your sign-in if
+        you have an account. We don&apos;t use advertising or analytics trackers.
+      </p>
+    ),
+  },
+  {
+    id: "security",
+    title: "Data security",
+    body: <p>We implement industry-standard security measures to protect your personal information.</p>,
+  },
+  {
+    id: "rights",
+    title: "Your rights",
+    body: (
+      <p>
+        You have the right to access, correct, or delete your personal information at any time. Write to us at {mail} for any privacy-related request.
+      </p>
+    ),
+  },
+  {
+    id: "contact",
+    title: "Contact us",
+    body: <p>If you have questions about this policy, please write to {mail}.</p>,
+  },
+];
 
 export default function PrivacyPolicy() {
   return (
-    <div className="max-w-3xl mx-auto space-y-6 px-4">
-      <div className="text-center space-y-2">
-        <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-          <Shield className="w-8 h-8 text-primary" />
-        </div>
-        <h1 className="text-3xl font-bold text-foreground">Privacy Policy</h1>
-        <p className="text-muted-foreground">Last updated: December 2024</p>
-      </div>
-
-      <Card className="border-border/50">
-        <CardContent className="p-6 space-y-6 prose prose-sm max-w-none dark:prose-invert">
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Information We Collect</h2>
-            <p className="text-muted-foreground">
-              We collect information you provide directly to us, including your name, email address, 
-              and payment information when you make a donation. We also collect information about 
-              your interactions with our website.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">How We Use Your Information</h2>
-            <p className="text-muted-foreground">
-              We use your information to process donations, send you receipts and updates about 
-              our programs, and improve our services. We never sell your personal information 
-              to third parties.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Data Security</h2>
-            <p className="text-muted-foreground">
-              We implement industry-standard security measures to protect your personal information. 
-              Payment processing is handled securely through Stripe, and we do not store your 
-              complete payment card information on our servers.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Your Rights</h2>
-            <p className="text-muted-foreground">
-              You have the right to access, correct, or delete your personal information at any time. 
-              Contact us at privacy@ramadangiving.org for any privacy-related requests.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-foreground mb-3">Contact Us</h2>
-            <p className="text-muted-foreground">
-              If you have questions about this Privacy Policy, please contact us at privacy@ramadangiving.org
-            </p>
-          </section>
-        </CardContent>
-      </Card>
-    </div>
+    <LegalPage
+      eyebrow="Privacy"
+      title={
+        <>
+          Your information, <span className="serif-accent text-brand-700">treated with care.</span>
+        </>
+      }
+      intro="What we collect when you use this website, why, and what you can ask us to do about it."
+      updated="November 2026"
+      sections={SECTIONS}
+      other={{ href: "/terms", label: "Terms of service" }}
+    />
   );
 }

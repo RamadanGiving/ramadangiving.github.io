@@ -2,9 +2,9 @@
 
 /**
  * Nur on ramadangiving.ca: EESI's floating companion, mounted once for the whole
- * site. She waits on the gate, then roams the page corner, offers a tour, says a
- * line when you reach a part of the home page, and opens a conversation when
- * tapped (or from "Ask Nur" in the bar).
+ * site. She waits on the gate, then floats along the sides of the screen (clear
+ * of words and buttons), offers a tour, says a line when you reach a part of the
+ * home page, and opens a conversation when tapped (or from "Ask Nur" in the bar).
  *
  * On EESI she can move the page herself (go_to, fill_gift in sitemap.ts), in the
  * chat and on a live call, and she always knows which page and section the
@@ -33,6 +33,7 @@ export interface PetController {
   wake(): void;
   onTap(fn: () => void): void;
   onDouble(fn: () => void): void;
+  onEnabled(fn: (on: boolean) => void): void;
   setEnabled(on: boolean): void;
   readonly enabled: boolean;
   readonly element: HTMLElement;
@@ -93,6 +94,13 @@ const TOUR_CHIPS = ["Next stop", "End the tour"];
 const AFTER_TOUR_CHIPS = ["How do I donate?", "How can I volunteer?", "What's coming up?"];
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** The empty strip between the edge of the screen and the page's content: how far in Nur may float. */
+function pageGutter() {
+  const box = document.querySelector("main .container, .container");
+  if (!box) return 0;
+  return box.getBoundingClientRect().left + (parseFloat(getComputedStyle(box).paddingLeft) || 0);
+}
 
 /** Scroll so `el` sits just under the site's bar (or a section's own scroll margin). */
 function scrollToEl(el: HTMLElement | null) {
@@ -283,9 +291,14 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         dock: () => null,
         topbar: "[data-site-nav]",
         look: { accessory: "rg" },
+        // She floats along the sides of the screen, clear of words and buttons.
+        float: { gutter: pageGutter },
+        hint: "tap me to chat",
       });
       petRef.current = pet;
       setHiddenState(!pet.enabled);
+      // The gate and the chat bring her back by staging her: "Bring Nur back" must go when she is.
+      pet.onEnabled((on) => setHiddenState(!on));
       setReady(true);
     })();
     return () => {

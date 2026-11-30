@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountNav, PageHead, StatusBadge } from "@/components/site/utility";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -61,7 +62,7 @@ export default function RecurringDonationsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-64" />
       </div>
@@ -73,21 +74,26 @@ export default function RecurringDonationsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Recurring Donations</h1>
-          <p className="text-muted-foreground mt-1">Manage your monthly and recurring donations</p>
-        </div>
-        <Button onClick={() => router.push("/donate")} className="rounded-xl">
-          <Repeat className="w-4 h-4 mr-2" />
-          Set Up Recurring Donation
+    <div className="space-y-7">
+      <PageHead
+        eyebrow="Your account"
+        title={
+          <>
+            Giving, <span className="serif-accent text-brand-700">on repeat.</span>
+          </>
+        }
+        lede="The gifts you give every week, month or year. Change or stop one any time."
+      >
+        <Button onClick={() => router.push("/donate")}>
+          <Repeat className="h-4 w-4" />
+          Start a recurring gift
         </Button>
-      </div>
+      </PageHead>
+      <AccountNav />
 
       <Card className="border-border/50">
         <CardHeader>
-          <CardTitle>Active Subscriptions</CardTitle>
+          <CardTitle>Your recurring gifts</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -102,7 +108,7 @@ export default function RecurringDonationsPage() {
               <p className="text-sm text-muted-foreground mb-6">
                 Set up a recurring donation to make a continuous impact
               </p>
-              <Button onClick={() => router.push("/donate")} className="rounded-xl">
+              <Button onClick={() => router.push("/donate")}>
                 Create Recurring Donation
               </Button>
             </div>
@@ -111,17 +117,17 @@ export default function RecurringDonationsPage() {
               {recurringDonations.map((donation: any) => (
                 <div
                   key={donation.id}
-                  className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/50"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-border/50 bg-secondary/30 p-4"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <div className="flex min-w-0 flex-1 basis-[230px] items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                       <Repeat className="w-6 h-6 text-primary" />
                     </div>
                     <div>
                       <p className="font-semibold text-foreground">
                         ${donation.amount} per {donation.frequency}
                       </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <Calendar className="w-3 h-3 text-muted-foreground" />
                         <p className="text-sm text-muted-foreground">
                           Started {format(new Date(donation.created_at), "MMM d, yyyy")}
@@ -136,19 +142,14 @@ export default function RecurringDonationsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                      donation.status === "completed" ? "bg-green-500/10 text-green-600 dark:text-green-500" :
-                      donation.status === "pending" ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-500" :
-                      "bg-gray-500/10 text-gray-600 dark:text-gray-500"
-                    }`}>
-                      {donation.status}
-                    </span>
+                    <StatusBadge status={donation.status} />
                     {donation.status === "completed" && (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handlePause(donation)}
-                        className="rounded-xl"
+                        aria-label="Pause this gift"
+                        title="Pause this gift"
                       >
                         <Pause className="w-4 h-4" />
                       </Button>
@@ -157,7 +158,9 @@ export default function RecurringDonationsPage() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleCancel(donation)}
-                      className="rounded-xl text-destructive hover:text-destructive"
+                      aria-label="Stop this gift"
+                      title="Stop this gift"
+                      className="text-destructive hover:text-destructive"
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -171,10 +174,9 @@ export default function RecurringDonationsPage() {
 
       <Card className="border-border/50 bg-muted/30">
         <CardContent className="p-6">
-          <h3 className="font-semibold text-foreground mb-2">About Recurring Donations</h3>
+          <h3 className="font-semibold text-foreground mb-2">About recurring gifts</h3>
           <p className="text-sm text-muted-foreground">
-            Recurring donations help us plan ahead and provide consistent support to those in need.
-            You can pause, modify, or cancel your recurring donation at any time.
+            Recurring gifts help us plan ahead and show up reliably. You can pause, change or stop yours at any time.
           </p>
         </CardContent>
       </Card>

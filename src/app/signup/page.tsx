@@ -3,38 +3,36 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useAuth } from "@/hooks/useAuth";
+import { Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, ArrowLeft } from "lucide-react";
-import Image from "next/image";
+import { useAuth } from "@/hooks/useAuth";
+import { AuthShell, Field, FormFooter, FormNote, SubmitButton, plainAuthError } from "@/components/site/utility";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [problem, setProblem] = useState("");
   const { signUp } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setProblem("");
+
     if (!email || !password || !confirmPassword) {
-      toast.error("Please fill in all fields");
+      setProblem("Please fill in all three fields.");
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match");
+      setProblem("The two passwords don't match.");
       return;
     }
 
     if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+      setProblem("Your password needs at least 6 characters.");
       return;
     }
 
@@ -43,11 +41,7 @@ export default function Signup() {
     setIsLoading(false);
 
     if (error) {
-      if (error.message.includes("already registered")) {
-        toast.error("This email is already registered. Please sign in instead.");
-      } else {
-        toast.error(error.message);
-      }
+      setProblem(plainAuthError(error.message));
     } else {
       toast.success("Account created! Please check your email to confirm.");
       router.push("/login");
@@ -55,100 +49,74 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <Card className="w-full max-w-md border-border/50">
-        <CardHeader className="text-center space-y-4">
-          <Link href="/" className="mx-auto block">
-            <Image 
-              src="/assets/images/logo.jpg" 
-              alt="Ramadan Giving" 
-              width={64}
-              height={64}
-              className="h-16 w-16 rounded-full object-cover mx-auto" 
-            />
+    <AuthShell
+      eyebrow="Donor account"
+      title={
+        <>
+          Keep your giving <span className="serif-accent text-brand-700">in one place.</span>
+        </>
+      }
+      lede="An account is optional. It's for donors who give by card and want their gifts and monthly giving together."
+      points={["Every card gift you've made, in one place", "Change, pause or stop a recurring gift", "Claim a gift you made as a guest"]}
+    >
+      <h2 className="font-display text-[1.45rem] font-semibold tracking-tight text-ink">Create your account</h2>
+      <p className="mt-1.5 text-[0.95rem] text-muted-foreground">We&apos;ll email you a link to confirm it&apos;s you.</p>
+
+      <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+        {problem && <FormNote>{problem}</FormNote>}
+        <Field
+          id="email"
+          label="Email"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          id="password"
+          label="Password"
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          placeholder="At least 6 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Field
+          id="confirmPassword"
+          label="Confirm password"
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          placeholder="The same password again"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
+        <SubmitButton busy={isLoading} busyLabel="Creating your account…">
+          Create account
+        </SubmitButton>
+        <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          By creating an account you agree to our{" "}
+          <Link href="/terms" className="font-medium text-ink underline-offset-4 hover:underline">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy-policy" className="font-medium text-ink underline-offset-4 hover:underline">
+            privacy policy
           </Link>
-          <div>
-            <CardTitle className="text-2xl font-bold text-foreground">Create Account</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              Join us in making a difference
-            </CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 h-12 rounded-xl"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 h-12 rounded-xl"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10 h-12 rounded-xl"
-                />
-              </div>
-            </div>
+          .
+        </p>
+      </form>
 
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-12 rounded-xl text-base font-semibold bg-primary hover:bg-primary-hover"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Creating account...
-                </>
-              ) : (
-                "Create Account"
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline font-medium">
-                Sign in
-              </Link>
-            </p>
-            <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4" />
-              Back to home
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      <FormFooter>
+        Already have one?{" "}
+        <Link href="/login" className="font-medium text-brand-700 underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </FormFooter>
+    </AuthShell>
   );
 }
