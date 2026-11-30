@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountNav, PageHead, StatusBadge } from "@/components/site/utility";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -79,7 +80,7 @@ export default function DonationsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-6xl mx-auto px-4 py-8">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-96" />
       </div>
@@ -91,22 +92,28 @@ export default function DonationsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 py-8">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Donation History</h1>
-        <p className="text-muted-foreground mt-1">View and manage all your donations</p>
-      </div>
+    <div className="space-y-7">
+      <PageHead
+        eyebrow="Your account"
+        title={
+          <>
+            Your <span className="serif-accent text-brand-700">gifts.</span>
+          </>
+        }
+        lede="Every gift you've made by card, newest first."
+      />
+      <AccountNav />
 
       {/* Stats */}
       <Card className="border-border/50">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Donated</p>
+              <p className="text-sm text-muted-foreground">Given so far</p>
               <p className="text-2xl font-bold text-foreground mt-1">${totalDonated.toFixed(2)}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Donations</p>
+              <p className="text-sm text-muted-foreground">Gifts</p>
               <p className="text-2xl font-bold text-foreground mt-1">{donations?.length || 0}</p>
             </div>
           </div>
@@ -120,30 +127,31 @@ export default function DonationsPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Search donations..."
+                placeholder="Search your gifts…"
+                aria-label="Search your gifts"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-10 rounded-xl"
+                className="pl-10 h-11"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-10 rounded-xl">
+              <SelectTrigger className="h-11" aria-label="Status">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">Any status</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="failed">Failed</SelectItem>
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="h-10 rounded-xl">
+              <SelectTrigger className="h-11" aria-label="Kind of gift">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="one-time">One-Time</SelectItem>
+                <SelectItem value="all">Any kind</SelectItem>
+                <SelectItem value="one-time">One-time</SelectItem>
                 <SelectItem value="recurring">Recurring</SelectItem>
               </SelectContent>
             </Select>
@@ -154,10 +162,10 @@ export default function DonationsPage() {
                 setStatusFilter("all");
                 setTypeFilter("all");
               }}
-              className="h-10 rounded-xl"
+              className="h-11"
             >
               <Filter className="w-4 h-4 mr-2" />
-              Clear Filters
+              Clear filters
             </Button>
           </div>
         </CardContent>
@@ -166,7 +174,7 @@ export default function DonationsPage() {
       {/* Donations List */}
       <Card className="border-border/50">
         <CardHeader>
-          <CardTitle>All Donations</CardTitle>
+          <CardTitle>All your gifts</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -179,7 +187,7 @@ export default function DonationsPage() {
             <div className="text-center py-12">
               <Heart className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground mb-4">No donations found</p>
-              <Button onClick={() => router.push("/donate")} className="rounded-xl">
+              <Button onClick={() => router.push("/donate")}>
                 Make Your First Donation
               </Button>
             </div>
@@ -188,11 +196,11 @@ export default function DonationsPage() {
               {filteredDonations.map((donation: any) => (
                 <div
                   key={donation.id}
-                  className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-border/50 bg-secondary/30 p-4 transition-colors hover:bg-secondary/50"
                 >
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 basis-[230px]">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                         <Heart className="w-6 h-6 text-primary" />
                       </div>
                       <div>
@@ -203,7 +211,7 @@ export default function DonationsPage() {
                             </span>
                           )}
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <Calendar className="w-3 h-3 text-muted-foreground" />
                           <p className="text-sm text-muted-foreground">
                             {format(new Date(donation.created_at), "MMM d, yyyy")}
@@ -219,20 +227,14 @@ export default function DonationsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                      donation.status === "completed" ? "bg-green-500/10 text-green-600 dark:text-green-500" :
-                      donation.status === "pending" ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-500" :
-                      donation.status === "failed" ? "bg-red-500/10 text-red-600 dark:text-red-500" :
-                      "bg-gray-500/10 text-gray-600 dark:text-gray-500"
-                    }`}>
-                      {donation.status}
-                    </span>
+                    <StatusBadge status={donation.status} />
                     {donation.receipt_url && (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDownloadReceipt(donation)}
-                        className="rounded-xl"
+                        aria-label="Payment confirmation"
+                        title="Payment confirmation"
                       >
                         <Download className="w-4 h-4" />
                       </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountNav, PageHead } from "@/components/site/utility";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -38,7 +39,7 @@ export default function PaymentMethodsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-64" />
       </div>
@@ -50,32 +51,37 @@ export default function PaymentMethodsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Payment Methods</h1>
-          <p className="text-muted-foreground mt-1">Manage your saved payment methods</p>
-        </div>
-        <Button onClick={handleAddPaymentMethod} className="rounded-xl">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Payment Method
+    <div className="space-y-7">
+      <PageHead
+        eyebrow="Your account"
+        title={
+          <>
+            Your <span className="serif-accent text-brand-700">cards.</span>
+          </>
+        }
+        lede="The cards saved for your gifts. Card details are held by Stripe, not by us."
+      >
+        <Button onClick={handleAddPaymentMethod}>
+          <Plus className="h-4 w-4" />
+          Add a card
         </Button>
-      </div>
+      </PageHead>
+      <AccountNav />
 
       <Card className="border-border/50">
         <CardHeader>
-          <CardTitle>Saved Payment Methods</CardTitle>
+          <CardTitle>Saved cards</CardTitle>
         </CardHeader>
         <CardContent>
           {paymentMethods.length === 0 ? (
             <div className="text-center py-12">
               <CreditCard className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-muted-foreground mb-4">No payment methods saved</p>
+              <p className="text-muted-foreground mb-4">No cards saved yet</p>
               <p className="text-sm text-muted-foreground mb-6">
                 Payment methods are saved automatically when you make a donation. You can also add one during checkout.
               </p>
-              <Button onClick={() => router.push("/donate")} className="rounded-xl">
-                Make a Donation
+              <Button onClick={() => router.push("/donate")}>
+                Make a gift
               </Button>
             </div>
           ) : (
@@ -83,10 +89,10 @@ export default function PaymentMethodsPage() {
               {paymentMethods.map((method) => (
                 <div
                   key={method.id}
-                  className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/50"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-border/50 bg-secondary/30 p-4"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <div className="flex min-w-0 flex-1 basis-[230px] items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                       <CreditCard className="w-6 h-6 text-primary" />
                     </div>
                     <div>
@@ -109,17 +115,18 @@ export default function PaymentMethodsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleSetDefault(method.id)}
-                        className="rounded-xl"
                       >
                         <Check className="w-4 h-4 mr-1" />
-                        Set Default
+                        Make default
                       </Button>
                     )}
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => handleRemove(method.id)}
-                      className="rounded-xl text-destructive hover:text-destructive"
+                      aria-label="Remove this card"
+                      title="Remove this card"
+                      className="text-destructive hover:text-destructive"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>

@@ -23,6 +23,13 @@
 // offers answers to tap in that bubble when Nur asks something, shows when it
 // is listening or muted, and hands double-taps to the guide.
 //
+// On Ramadan Giving there is no text column to roam beside, so it floats
+// (the `float` option): along the two sides of the screen, as far in as the
+// page's own gutter, resting where it covers no words and nothing to tap, and
+// drifting off when the page scrolls some under it. To change sides it sinks
+// under the bottom of the screen and comes up on the other one. On a phone it
+// keeps to the bottom of the screen.
+//
 // The drawing is the platform's own pet (skin-svg.js over drawing.js, built
 // from packages/ui); this file only decides where the companion is, where it
 // looks and how it feels.
@@ -41,6 +48,11 @@ const DIZZY = 1500; // px/s: an impact this hard leaves it dizzy
 // Page elements that are only frames around the content: resting over their
 // empty space is fine.
 const CONTAINERS = 'html, body, main, article, .memo, .flow, .sec, .hero';
+// Floating (Ramadan Giving): what it must not rest on, and what it would rather not.
+const TAPPABLE = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="tab"], [tabindex]:not([tabindex="-1"])';
+const PICTURES = 'img, picture, video, canvas, iframe, svg';
+// What it would be covering: open space, a picture, words, something to tap.
+const [PICTURE, WORDS, TAP] = [1, 2, 3];
 
 const store = {
   get(key) {
@@ -72,7 +84,19 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // keeps the choice, not the page's own storage).
 export function mountPet(
   host,
-  { containers = CONTAINERS, column = '[data-text-column]', storageKey = KEY_ON, dock = '.dock', topbar = '.topbar', look = undefined } = {},
+  {
+    containers = CONTAINERS,
+    column = '[data-text-column]',
+    storageKey = KEY_ON,
+    dock = '.dock',
+    topbar = '.topbar',
+    look = undefined,
+    // Ramadan Giving: float along the sides of the screen instead of roaming a
+    // text column's margins. `gutter()` is how far in the page's content starts.
+    float = null,
+    // What it says the first time a pointer comes over it.
+    hint = 'drag me!',
+  } = {},
 ) {
   const skin = createSvgSkin(look);
   const tilt = h('div', { class: 'pet__tilt' }, skin.el);
@@ -88,7 +112,9 @@ export function mountPet(
   for (const type of ['pointerdown', 'dblclick']) choices.addEventListener(type, (e) => e.stopPropagation());
   const body = h('div', { class: 'pet__body' }, tilt, bubble, think, zzz, speech);
   const shadow = h('div', { class: 'pet__shadow' });
-  host.append(shadow, body);
+  // A little stardust behind it while it floats from place to place.
+  const dust = h('div', { class: 'pet__dust' });
+  host.append(dust, shadow, body);
 
   // (x, y) is the bottom-centre of the body, in viewport pixels.
   let x = innerWidth - 80;
@@ -104,6 +130,12 @@ export function mountPet(
   let nextCheck = 0;
   let corner = 'right';
   let nextCorner = nowSec() + 40;
+  let nextDodge = 0; // floating: not before this, so it doesn't hop from spot to spot
+  let settling = false; // floating: just let go of (the gate's card, Nur's bar), it finds a place on its own side first
+  let nextDust = 0;
+  let safeBottom = 0; // the phone's own bar at the bottom of the screen
+  let gutter = { at: -1, px: 0 };
+  let onEnabled = null;
 
   const lag = new Spring(0, { stiffness: 140, damping: 15 });
   const hop = new Spring(0, { stiffness: 230, damping: 14 });
@@ -174,18 +206,53 @@ export function mountPet(
   const own = (node) => host.contains(node) || node === host.getRootNode().host;
 
   function measure() {
+    // Floating: where the page leaves a gutter it can fit in whole, it is sized to that
+    // (never smaller than 76), so it floats beside the page instead of over its edge.
+    if (float) gutter = { at: nowSec(), px: float.gutter ? float.gutter() || 0 : 0 };
+    const fit = Math.floor((gutter.px - edgeInset() - SWAY) / (0.5 + REACH));
     size = stageAt
       ? stageSize || Math.round(clamp(Math.min(innerWidth, innerHeight) * 0.26, 120, 200))
-      : innerWidth >= 1280 ? 104 : innerWidth >= 1000 ? 96 : 76;
+      : float
+        ? innerWidth >= 1000 ? (fit >= 76 ? Math.min(96, fit) : innerWidth >= 1280 ? 96 : 88) : innerWidth >= 640 ? 76 : 66
+        : innerWidth >= 1280 ? 104 : innerWidth >= 1000 ? 96 : 76;
     host.style.setProperty('--pet-size', `${size}px`);
+    // The host's bottom padding is the screen's safe area (see the stylesheet).
+    safeBottom = parseFloat(getComputedStyle(host).paddingBottom) || 0;
     if (stageAt) return;
     const room = lanes().length > 0;
     if (!room && mode === 'roam') mode = 'dock';
     if (room && mode === 'dock') mode = 'roam';
   }
 
+  // Floating: the two sides of the screen, as ranges for the bottom-centre. It
+  // may come in as far as the page's own gutter is wide. On a phone it keeps
+  // to the bottom of the screen, where a thumb expects it.
+  const onPhone = () => innerWidth < 640;
+  const edgeInset = () => (onPhone() ? 8 : 6); // from the edge of the screen to its box
+  const REACH = 0.38; // how far each side of its middle its body goes, as a share of its box (the rest is air)
+  const SWAY = 4; // it drifts this far from side to side where it rests
+  function edges(reach = 64) {
+    const phone = onPhone();
+    const sec = nowSec();
+    if (sec - gutter.at > 3) gutter = { at: sec, px: float.gutter ? float.gutter() || 0 : 0 };
+    const inset = edgeInset() + size / 2;
+    // It may come in from the edge as far as it stays clear of the page's column; where
+    // the gutter is too narrow for it, it keeps to the edge.
+    const slack = gutter.px - inset - size * REACH - SWAY;
+    const band = phone ? 10 : slack >= 0 ? Math.min(slack, 190) : 10;
+    const bottom = innerHeight - safeBottom - (phone ? 24 : 44);
+    const top = navH() + 22 + size * 0.94;
+    const y0 = phone ? Math.max(top, bottom - reach) : top;
+    if (bottom - y0 < size * 0.5 || innerWidth < size * 2.6) return [];
+    return [
+      { side: 'left', x0: inset, x1: inset + band, y0, y1: bottom },
+      { side: 'right', x0: innerWidth - inset - band, x1: innerWidth - inset, y0, y1: bottom },
+    ];
+  }
+
   // The margins beside the text column, as ranges for the bottom-centre.
   function lanes() {
+    if (float) return edges();
     const r = box(column);
     if (!r) return [];
     // The contents only count once they are showing (past the title).
@@ -207,8 +274,54 @@ export function mountPet(
     return out;
   }
 
+  // Floating: what it would cover with its bottom-centre at (px, py): open
+  // space (0), a PICTURE, WORDS, or something to TAP. A wrapper's padding and
+  // the gaps between things are open space; a line of text counts only where
+  // its letters are.
+  const letters = document.createRange();
+  function wordsUnder(el, l, t, r, b) {
+    const hit = (q) => q.right > l && q.left < r && q.bottom > t && q.top < b;
+    for (let n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+      if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return hit(el.getBoundingClientRect());
+      letters.selectNodeContents(n);
+      for (const q of letters.getClientRects()) if (hit(q)) return true;
+    }
+    return false;
+  }
+  function coverAt(px, py) {
+    const l = px - size * REACH;
+    const r = px + size * REACH;
+    const t = py - size * 0.9;
+    const b = Math.min(innerHeight - 2, py - 2);
+    const seen = new Set();
+    let cover = 0;
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 4; j++) {
+        const qx = l + ((r - l) * i) / 2;
+        const qy = t + ((b - t) * j) / 3;
+        if (qx < 0 || qy < 0 || qx > innerWidth || qy > innerHeight) continue;
+        for (const el of document.elementsFromPoint(qx, qy)) {
+          if (own(el) || el.closest('[data-nur-ui]')) continue;
+          if (el.matches(containers)) break; // the page's own frame: nothing behind it counts
+          if (seen.has(el)) continue;
+          seen.add(el);
+          if (el.matches(TAPPABLE)) return TAP;
+          if (cover < WORDS && wordsUnder(el, l, t, r, b)) cover = WORDS;
+          else if (!cover && el.matches(PICTURES)) cover = PICTURE;
+        }
+      }
+    }
+    return cover;
+  }
+  // What makes it move on. A phone has no empty space to speak of, so there
+  // it rests over the ends of lines like any helper in a corner, and only
+  // gets out of the way of what can be tapped.
+  const tooMuch = () => (onPhone() ? TAP : WORDS);
+
   // Is there content under the companion if its bottom-centre sits at (px, py)?
   function blockedAt(px, py) {
+    if (float) return coverAt(px, py) >= tooMuch();
     const l = px - size * 0.42;
     const r = px + size * 0.42;
     const t = py - size * 0.86;
@@ -221,7 +334,73 @@ export function mountPet(
     });
   }
 
+  // Floating: the next place to rest. `dodge` when the page has scrolled
+  // something under it that it must not cover (the nearest clear spot,
+  // quickly); otherwise a slow wander up or down its side, and now and then
+  // across to the other one.
+  function planFloat(dodge) {
+    const all = lanes();
+    if (!all.length) return false;
+    const sec = nowSec();
+    const phone = onPhone();
+    // From the middle of the screen (the gate's card) it heads right, to its usual corner.
+    const side = x < innerWidth * 0.42 ? 'left' : 'right';
+    const mine = all.find((l) => l.side === side) || all[0];
+    const other = all.find((l) => l !== mine) || mine;
+    // On a phone it may go higher up its side to get off a button, no further.
+    const higher = phone && dodge ? edges(300).find((l) => l.side === side) || mine : mine;
+    const rising = y > innerHeight; // coming up from under the screen
+    const homeOf = (lane) => ({ lane, tx: lane.side === 'right' ? lane.x1 : lane.x0, ty: lane.y1 });
+    const cross = !dodge && !rising && !talking && !settling && Math.random() < 0.26;
+    settling = false;
+    const weight = phone ? [0, 2, 3, 30] : [0, 10, 20, 30];
+    let best = null;
+    for (let k = 0; k < 12 && !(rising && best); k++) {
+      // Its own side first; the other one is a last resort (never mid-sentence), unless that is the plan.
+      const lane = cross ? other : k < 5 ? mine : k < 9 || talking ? higher : other;
+      const u = Math.random();
+      // It comes up in its corner, where a helper is expected; after that anywhere, more often low.
+      const spot = rising ? homeOf(lane) : { lane, tx: lane.x0 + Math.random() * (lane.x1 - lane.x0), ty: lane.y0 + (1 - u * u) * (lane.y1 - lane.y0) };
+      const dist = Math.hypot(spot.tx - x, spot.ty - y);
+      const cover = coverAt(spot.tx, spot.ty);
+      let cost = weight[cover] + Math.random();
+      cost += dodge ? dist / 260 : Math.abs(dist - 340) / 420;
+      if (!dodge && !cross && dist < 110 && lane.y1 - lane.y0 > 240) cost += 4; // not worth the trip
+      if (lane.side !== side && !cross) cost += 3;
+      // Not under the visitor's hand.
+      if (pointer && sec - pointer.t < 4 && Math.hypot(pointer.x - spot.tx, pointer.y - (spot.ty - size / 2)) < 150) cost += 6;
+      if (!best || cost < best.cost) best = { ...spot, cost, cover, dist };
+    }
+    // Nowhere clear: its corner, unless that is where it is.
+    if (best.cover >= tooMuch() && !rising) {
+      const home = homeOf(mine);
+      best = { ...home, dist: Math.hypot(home.tx - x, home.ty - y) };
+      if (best.dist < 48) return false;
+    }
+    const { tx, ty, dist } = best;
+    if (best.lane.side !== side) {
+      // Straight down under the screen on its own side. Out of sight it changes
+      // sides (`then`, see integrate), and comes up in the other corner.
+      const under = innerHeight + size * 1.3;
+      path = { x0: x, y0: y, cx: x, cy: (y + under) / 2, x1: x, y1: under, t0: sec, dur: clamp((under - y) / 300, 1.3, 2.4), then: homeOf(best.lane).tx };
+    } else {
+      const bend = rising ? 0 : (Math.random() - 0.5) * Math.min(70, dist * 0.3);
+      path = {
+        x0: x,
+        y0: y,
+        cx: clamp((x + tx) / 2 + bend, size / 2 + 4, innerWidth - size / 2 - 4),
+        cy: (y + ty) / 2,
+        x1: tx,
+        y1: ty,
+        t0: sec,
+        dur: rising ? 1.9 : dodge ? clamp(dist / 230, 1.1, 2.8) : clamp(dist / 120, 2.2, 6.5),
+      };
+    }
+    return true;
+  }
+
   function planTrip(preferOther) {
+    if (float) return planFloat(false);
     const all = lanes();
     if (!all.length) return false;
     const here = all.find((l) => x >= l.x0 - size && x <= l.x1 + size);
@@ -390,8 +569,17 @@ export function mountPet(
       k = 95;
       c = 17;
       if (p.u >= 1) {
+        if (path.then !== undefined) {
+          // Under the screen, out of sight: over to the other side, to come up there.
+          x = tx = path.then;
+          y = ty = path.y1;
+          vx = vy = 0;
+          restUntil = 0;
+          nextCheck = 0;
+        } else {
+          restUntil = sec + (float ? 9 + Math.random() * 11 : 4 + Math.random() * 6);
+        }
         path = null;
-        restUntil = sec + 4 + Math.random() * 6;
       }
     } else if (mode === 'dock') {
       const d = dockSpot();
@@ -497,7 +685,23 @@ export function mountPet(
         path = null;
         restUntil = 0;
       }
-      if (mode === 'roam') {
+      if (mode === 'roam' && float) {
+        if (!lanes().length) mode = 'dock';
+        else if (!path && !reduced) {
+          const under = y > innerHeight + 4;
+          // Words have scrolled under it: once the page is still, it drifts clear.
+          const covered = !under && sec > nextDodge && sec - lastScrollSec > 0.45 && blockedAt(x, y);
+          const idle = sec > restUntil && !talking && !sleeping;
+          if (under || ((covered || idle) && !hovering && !offering)) {
+            if (planFloat(covered)) nextDodge = sec + path.dur + (path.then === undefined ? 1.2 : 6);
+            else {
+              // Nowhere better than here: stay a while.
+              nextDodge = sec + 4;
+              restUntil = sec + 6 + Math.random() * 6;
+            }
+          }
+        }
+      } else if (mode === 'roam') {
         if (!lanes().length) mode = 'dock';
         else if (!path && !reduced) {
           const stuck = blockedAt(x, y) || y > innerHeight + 4;
@@ -523,6 +727,15 @@ export function mountPet(
       }
     }
     integrate(dt, sec);
+
+    if (float && !reduced && mode === 'roam' && path && sec > nextDust && y < innerHeight && Math.hypot(vx, vy) > 45 && dust.childElementCount < 14) {
+      nextDust = sec + 0.11 + Math.random() * 0.13;
+      const mote = h('i', {
+        style: `left:${(x + (Math.random() - 0.5) * size * 0.56).toFixed(1)}px;top:${(y - size * (0.18 + Math.random() * 0.56)).toFixed(1)}px;--s:${(6 + Math.random() * 6).toFixed(1)}px;--d:${(1.2 + Math.random() * 0.7).toFixed(2)}s`,
+      });
+      mote.addEventListener('animationend', () => mote.remove(), { once: true });
+      dust.append(mote);
+    }
 
     // Gaze.
     const eye = eyePoint();
@@ -609,13 +822,15 @@ export function mountPet(
     const breathe = reduced ? 0 : Math.sin(clock * (sleeping ? 1.05 : 1.7)) * (sleeping ? 0.024 : 0.013);
     const floating = mode === 'roam' || mode === 'free';
     const bob = reduced || mode === 'held' ? 0 : Math.sin(clock * 1.15) * (sleeping ? 0.6 : floating ? 5 : 2.2);
-    const left = x - size / 2;
+    // Floating, it also drifts a little from side to side: a slow figure, never the same twice over.
+    const sway = float && floating && !reduced && !sleeping && mode !== 'held' ? Math.sin(clock * 0.62 + 1.1) * (SWAY - 0.5) : 0;
+    const left = x - size / 2 + sway;
     const top = y - size * 0.94 + lag.x + hop.x + bob;
     body.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
     tilt.style.transform = `rotate(${lean.x.toFixed(2)}deg) scale(${(2 - squash.x - breathe * 0.4).toFixed(4)},${(squash.x + breathe).toFixed(4)})`;
     const lift = clamp(-(hop.x + bob + lag.x) / 50, 0, 1);
     const shadowFade = (mode === 'held' ? 0.35 : floating ? 0.55 : 1) * (y > innerHeight ? 0 : 1);
-    shadow.style.transform = `translate3d(${(x - size * 0.34).toFixed(1)}px,${(y - size * 0.05).toFixed(1)}px,0) scale(${(1 - lift * 0.45).toFixed(3)})`;
+    shadow.style.transform = `translate3d(${(x + sway - size * 0.34).toFixed(1)}px,${(y - size * 0.05).toFixed(1)}px,0) scale(${(1 - lift * 0.45).toFixed(3)})`;
     shadow.style.opacity = ((0.95 - lift * 0.5) * shadowFade).toFixed(3);
     host.classList.toggle('is-left', x < innerWidth / 2);
     // Without room above for the speech bubble it opens below; it opens
@@ -731,7 +946,8 @@ export function mountPet(
     vx = recent && !reduced ? clamp((b.x - a.x) / dtS, -4200, 4200) : 0;
     vy = recent && !reduced ? clamp((b.y - a.y) / dtS, -4200, 4200) : 0;
     mode = 'free';
-    freeUntil = nowSec() + 12;
+    // Put down somewhere, it stays there a good while before it floats off again.
+    freeUntil = nowSec() + (float ? 30 : 12);
   }
   body.addEventListener('pointerup', release);
   body.addEventListener('pointercancel', release);
@@ -759,7 +975,7 @@ export function mountPet(
     hovering = true;
     if (!hinted && !grab) {
       hinted = true;
-      say('drag me!', 1.8);
+      if (hint) say(hint, 1.8);
     }
     if (mode === 'roam' && !path) restUntil = Math.max(restUntil, nowSec() + 4);
   });
@@ -863,7 +1079,7 @@ export function mountPet(
     const all = lanes();
     mode = all.length ? 'roam' : 'dock';
     const lane = all.find((l) => l.side === 'right') || all[0];
-    x = lane ? (lane.x0 + lane.x1) / 2 : innerWidth - size * 0.5 - 8;
+    x = lane ? (float ? lane.x1 : (lane.x0 + lane.x1) / 2) : innerWidth - size * 0.5 - 8;
     y = innerHeight + size * 1.2;
     vx = vy = 0;
     path = null;
@@ -886,6 +1102,7 @@ export function mountPet(
     enabled = on;
     if (storageKey) store.set(storageKey, on ? 'on' : 'off');
     host.hidden = !on;
+    onEnabled?.(on);
     document.querySelectorAll('[data-companion-toggle]').forEach((btn) => {
       // The toggle may name it (data-companion-toggle="Nur"); the memo's doesn't.
       const who = btn.dataset.companionToggle || 'the companion';
@@ -938,6 +1155,7 @@ export function mountPet(
       mode = lanes().length ? 'roam' : 'dock';
       path = null;
       restUntil = 0;
+      settling = true;
       // Reduced motion has no roaming animation to move it off the welcome
       // card. Place it in the margin before showing the suggested questions.
       if (reduced && enabled) start();
@@ -1015,6 +1233,10 @@ export function mountPet(
     },
     onTap(fn) {
       onTap = fn;
+    },
+    // Told whenever it is shown or hidden, whoever asked (staging it shows it).
+    onEnabled(fn) {
+      onEnabled = fn;
     },
     setEnabled(on) {
       setEnabled(on);
