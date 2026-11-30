@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowUp, AudioLines, Compass, EyeOff, Mic, MicOff, PhoneOff, X } from "lucide-react";
+import { ArrowUp, AudioLines, ChevronDown, ChevronUp, Compass, CornerDownRight, EyeOff, Mic, MicOff, PhoneOff, X } from "lucide-react";
 import type { NurReply } from "./brain";
 import type { LiveState } from "./eesi";
 import { NurFace } from "./NurFace";
@@ -12,7 +12,8 @@ const SMALL_LOOK = { accessory: "crescent" };
 
 export interface ChatMessage {
   id: string;
-  from: "nur" | "you";
+  /** "note": where Nur just took the visitor, shown as a small line. */
+  from: "nur" | "you" | "note";
   text?: string;
   reply?: NurReply;
   words: number;
@@ -48,6 +49,9 @@ interface Props {
   onMuteLive: () => void;
   /** EESI's recording notice for the text conversation, when connected. */
   notice?: string;
+  /** On phones, a shorter panel, so the page Nur opened shows above it. */
+  compact: boolean;
+  onCompact: (on: boolean) => void;
 }
 
 const LIVE_LABEL: Record<LiveState, string> = {
@@ -103,7 +107,8 @@ export function NurChat(p: Props) {
           data-nur-ui
           className={cn(
             "fixed z-[59] flex animate-scale-in flex-col overflow-visible",
-            "inset-x-2 bottom-2 h-[74dvh] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(640px,calc(100dvh-140px))] sm:w-[400px]",
+            "inset-x-2 bottom-2 transition-[height] duration-300 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(640px,calc(100dvh-140px))] sm:w-[400px]",
+            p.compact ? "h-[44dvh]" : "h-[74dvh]",
           )}
         >
           <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white/[0.94] shadow-lift ring-1 ring-black/[0.06] backdrop-blur-xl">
@@ -121,6 +126,13 @@ export function NurChat(p: Props) {
                 )}
                 <IconBtn label="Take the tour" onClick={p.onTour}>
                   <Compass className="h-[17px] w-[17px]" />
+                </IconBtn>
+                <IconBtn
+                  label={p.compact ? "Show the whole chat" : "Make the chat smaller"}
+                  onClick={() => p.onCompact(!p.compact)}
+                  className="sm:hidden"
+                >
+                  {p.compact ? <ChevronUp className="h-[18px] w-[18px]" /> : <ChevronDown className="h-[18px] w-[18px]" />}
                 </IconBtn>
                 <IconBtn label="Hide Nur" onClick={p.onHide}>
                   <EyeOff className="h-[17px] w-[17px]" />
@@ -150,7 +162,13 @@ export function NurChat(p: Props) {
                 </div>
               )}
               {p.messages.map((m) =>
-                m.from === "you" ? (
+                m.from === "note" ? (
+                  <p key={m.id} className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+                    <CornerDownRight className="h-3.5 w-3.5 text-gold-600" aria-hidden />
+                    <span className="sr-only">Nur opened </span>
+                    {m.text}
+                  </p>
+                ) : m.from === "you" ? (
                   <div key={m.id} className="flex justify-end">
                     <p dir="auto" className="max-w-[82%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2.5 text-[0.95rem] leading-snug text-white">
                       {m.text}
@@ -279,12 +297,14 @@ function IconBtn({
   children,
   active,
   gold,
+  className,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   active?: boolean;
   gold?: boolean;
+  className?: string;
 }) {
   return (
     <button
@@ -296,6 +316,7 @@ function IconBtn({
         "grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-black/5 hover:text-ink",
         active && "bg-gold-100 text-gold-700",
         gold && "bg-gold-100 text-gold-700 hover:bg-gold-200 hover:text-gold-700",
+        className,
       )}
     >
       {children}

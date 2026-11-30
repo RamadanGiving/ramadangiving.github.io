@@ -168,10 +168,17 @@ export function UnifiedDonationForm({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // From the gift calculator, or from Nur (fill_gift): an amount, and maybe a cause.
     useEffect(() => {
         const onPrefill = (e: Event) => {
-            const a = Math.floor(Number((e as CustomEvent<{ amount?: number }>).detail?.amount));
-            if (!(a >= 1)) return;
+            const detail = (e as CustomEvent<{ amount?: number; fund?: string }>).detail ?? {};
+            const fund = detail.fund;
+            if (fund && !initialCampaignId) {
+                const cause = FUND_TO_CAUSE[fund] ?? (causeOptions.some((c) => c.id === fund) ? fund : null);
+                if (cause) setSelectedCause(cause);
+            }
+            const a = Math.floor(Number(detail.amount));
+            if (!(a >= 1 && a <= 100000)) return;
             if (presetAmounts.includes(a)) {
                 setSelectedAmount(a);
                 setCustomAmount("");
@@ -182,7 +189,7 @@ export function UnifiedDonationForm({
         };
         window.addEventListener("rg:donate-prefill", onPrefill);
         return () => window.removeEventListener("rg:donate-prefill", onPrefill);
-    }, []);
+    }, [initialCampaignId]);
     const isRecurring = frequency !== "one-time";
     const isModal = variant === "modal";
 
