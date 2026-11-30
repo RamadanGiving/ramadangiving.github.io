@@ -60,7 +60,6 @@ export function DonateHero() {
                 alt="A volunteer hugging a young boy"
                 className="aspect-[5/7.2]"
                 sizes="(max-width: 1024px) 55vw, 22vw"
-                position="50% 30%"
                 priority
               />
             </div>
@@ -71,7 +70,6 @@ export function DonateHero() {
                 alt="A boy laughing as he plays with a volunteer at a family day"
                 className="aspect-[5/7]"
                 sizes="(max-width: 1024px) 40vw, 16vw"
-                position="45% 40%"
                 priority
               />
             </div>

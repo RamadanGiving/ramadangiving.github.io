@@ -53,7 +53,6 @@ export function Transparency() {
                   src="/media/2025-cairo-crew"
                   alt="Volunteers in Cairo gathered behind a row of food packages, beside a Ramadan Giving and Bridging Borders banner"
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-[50%_70%]"
                 />
               </div>
               <figcaption className="px-5 py-4 text-[13px] leading-snug text-muted-foreground">

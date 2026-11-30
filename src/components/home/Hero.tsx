@@ -101,7 +101,6 @@ export function Hero() {
                 className="aspect-[5/7.6]"
                 sizes="(max-width: 1024px) 40vw, 18vw"
                 priority
-                position="45% 50%"
               />
             </div>
             <div className="relative translate-y-10">
