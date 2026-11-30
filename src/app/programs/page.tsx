@@ -73,32 +73,32 @@ export default function ProgramsPage() {
   return (
     <>
       {/* hero */}
-      <section data-nav="dark" className="night relative isolate overflow-hidden">
-        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.12]" />
+      <section className="dawn relative isolate overflow-hidden">
+        <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
         <Starfield count={90} seed={14} className="-z-10" />
-        <Crescent className="absolute -left-24 top-28 -z-10 h-64 w-64 -rotate-12 opacity-40" />
+        <Crescent className="absolute -right-14 top-24 -z-10 h-40 w-40 rotate-12 opacity-40 sm:right-[6%] sm:h-48 sm:w-48 sm:opacity-60" />
         <div className="container grid items-end gap-12 pb-20 pt-36 sm:pt-44 lg:grid-cols-12 lg:pb-28">
           <div className="lg:col-span-7">
-            <p className="eyebrow animate-fade-in text-gold-300">Programs</p>
-            <h1 className="display-xl mt-6 animate-fade-in text-white [animation-delay:100ms] [animation-fill-mode:both]">
+            <p className="eyebrow animate-fade-in text-gold-700">Programs</p>
+            <h1 className="display-xl mt-6 animate-fade-in text-ink [animation-delay:100ms] [animation-fill-mode:both]">
               Five ways we <span className="serif-accent gold-text">show up.</span>
             </h1>
-            <p className="lede mt-7 max-w-xl animate-fade-in text-white/70 [animation-delay:200ms] [animation-fill-mode:both]">
+            <p className="lede mt-7 max-w-xl animate-fade-in text-ink/75 [animation-delay:200ms] [animation-fill-mode:both]">
               Food, warmth, joy, care and connection: hands-on programs that bring essentials and dignity to people who need them,
               locally and abroad, all year.
             </p>
             <nav aria-label="Programs" className="mt-10 flex animate-fade-in flex-wrap gap-2 [animation-delay:300ms] [animation-fill-mode:both]">
               {PROGRAMS.map((p, i) => (
-                <a key={p.id} href={`#${p.id}`} className="chip-light px-4 py-2 text-[13px] transition hover:bg-white/15">
-                  <span className="font-mono text-[11px] text-gold-300">0{i + 1}</span> {p.name}
+                <a key={p.id} href={`#${p.id}`} className="chip px-4 py-2 text-[13px] transition hover:bg-white">
+                  <span className="font-mono text-[11px] text-gold-700">0{i + 1}</span> {p.name}
                 </a>
               ))}
             </nav>
           </div>
-          <div className="hidden grid-cols-3 items-end gap-3 lg:col-span-5 lg:grid">
+          <div className="hidden grid-cols-3 items-end gap-5 lg:col-span-5 lg:grid">
             {["/media/2025-camp-facepaint", "/media/2025-lunch-assembly-2", "/media/2025-camp-cairo-boy"].map((src, i) => (
               <div key={src} className={cn("relative", i === 1 ? "-translate-y-6" : "translate-y-2")}>
-                <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-300/40" />
+                <ArchLine className="absolute -inset-x-1.5 -top-1.5 bottom-0 text-gold-500/60" />
                 <ArchPhoto src={src} alt="" className="aspect-[5/7]" sizes="15vw" priority />
               </div>
             ))}
@@ -155,18 +155,18 @@ export default function ProgramsPage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="flex flex-col justify-between gap-5 rounded-3xl bg-ink p-6 text-white">
+                  <div className="sand flex flex-col justify-between gap-5 rounded-3xl p-6 ring-1 ring-gold-500/25">
                     <div>
-                      <p className="eyebrow text-[0.66rem] text-gold-300">Give</p>
+                      <p className="eyebrow text-[0.66rem] text-gold-700">Give</p>
                       {p.give.amount ? (
-                        <p className="mt-3 text-[1rem] leading-snug text-white/85">
-                          <span className="font-display text-4xl font-semibold tracking-tight text-white">${p.give.amount}</span>{" "}
+                        <p className="mt-3 text-[1rem] leading-snug text-ink/80">
+                          <span className="font-display text-4xl font-semibold tracking-tight text-ink">${p.give.amount}</span>{" "}
                           {p.give.what}
                         </p>
                       ) : (
-                        <p className="mt-3 text-[1rem] leading-snug text-white/85">{p.give.what}</p>
+                        <p className="mt-3 text-[1rem] leading-snug text-ink/80">{p.give.what}</p>
                       )}
-                      {p.give.email && <p className="mt-3 text-[13px] text-white/55">E-transfer: {p.give.email}</p>}
+                      {p.give.email && <p className="mt-3 text-[13px] text-ink/75">E-transfer: {p.give.email}</p>}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {p.id === "community" && p.give.url ? (
@@ -178,7 +178,7 @@ export default function ProgramsPage() {
                           Give <ArrowRight className="h-4 w-4" />
                         </Link>
                       )}
-                      <Link href="/get-involved" className="btn-ghost-light btn-sm">
+                      <Link href="/get-involved" className="btn-outline btn-sm">
                         Volunteer
                       </Link>
                     </div>
@@ -229,11 +229,10 @@ export default function ProgramsPage() {
       })}
 
       {/* active campaigns */}
-      <section id="campaigns" data-nav="dark" className="night relative overflow-hidden py-20 sm:py-28 lg:py-36">
+      <section id="campaigns" className="dawn relative overflow-hidden py-20 sm:py-28 lg:py-36">
         <Starfield count={60} seed={8} className="opacity-60" />
         <div className="container relative">
           <SectionHead
-            dark
             eyebrow="Active campaigns"
             title={
               <>
@@ -244,7 +243,7 @@ export default function ProgramsPage() {
           />
           <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {isLoading &&
-              [0, 1, 2].map((i) => <div key={i} className="h-[360px] animate-pulse rounded-[28px] bg-white/[0.06]" />)}
+              [0, 1, 2].map((i) => <div key={i} className="h-[360px] animate-pulse rounded-[28px] bg-white/70" />)}
             {!isLoading && campaigns && campaigns.length > 0
               ? campaigns.map((c, i) => {
                   const external = c.campaign_type === "external";

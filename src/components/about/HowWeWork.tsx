@@ -81,7 +81,7 @@ export function HowWeWork() {
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-7">
-            <figure className="relative h-full min-h-[360px] overflow-hidden rounded-[32px] bg-brand-900 shadow-soft">
+            <figure className="relative h-full min-h-[360px] overflow-hidden rounded-[32px] bg-brand-100 shadow-soft">
               <Img
                 src="/media/2025-lunch-assembly-2"
                 alt="Volunteers in gloves assembling sandwiches along a long table"
@@ -118,7 +118,7 @@ export function HowWeWork() {
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CHAPTERS.map((c, i) => (
               <Reveal as="li" key={c.name} delay={i * 90}>
-                <article className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-brand-900 shadow-soft sm:aspect-[3/4] lg:aspect-[4/5]">
+                <article className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-brand-100 shadow-soft sm:aspect-[3/4] lg:aspect-[4/5]">
                   <Img
                     src={c.image}
                     alt={PHOTO_ALT[c.image] ?? `Ramadan Giving volunteers, ${c.name}`}

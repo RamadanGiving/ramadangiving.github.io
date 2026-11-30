@@ -54,14 +54,13 @@ const PHOTOS = [
 
 export function DistributionDay() {
   return (
-    <section id="distribution-day" data-nav="dark" className="night relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
-      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.08]" />
+    <section id="distribution-day" className="dawn relative isolate overflow-hidden py-20 sm:py-28 lg:py-36">
+      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
       <Starfield count={70} seed={31} className="-z-10 opacity-60" />
       <Crescent className="absolute -right-20 top-20 -z-10 hidden h-60 w-60 rotate-[20deg] opacity-40 lg:block" glow={false} />
 
       <div className="container">
         <SectionHead
-          dark
           eyebrow="Your first distribution"
           title={
             <>
@@ -73,20 +72,20 @@ export function DistributionDay() {
 
         <ol className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={i * 100} className="glass-dark relative flex flex-col rounded-3xl p-7">
+            <Reveal as="li" key={s.title} delay={i * 100} className="glass relative flex flex-col rounded-3xl p-7">
               <div className="flex items-center justify-between">
-                <span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-gold-300/10 text-gold-200 ring-1 ring-gold-300/30">
+                <span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-gold-100 text-gold-700 ring-1 ring-gold-500/40">
                   <s.icon className="h-6 w-6" strokeWidth={1.6} aria-hidden />
                 </span>
                 <span aria-hidden className="serif-accent gold-text pr-1 text-[2.8rem] leading-none">
                   {i + 1}
                 </span>
               </div>
-              <h3 className="display mt-7 text-[1.5rem] leading-[1.08] text-white">
+              <h3 className="display mt-7 text-[1.5rem] leading-[1.08] text-ink">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </h3>
-              <p className="mt-3 text-[0.95rem] leading-relaxed text-white/70">{s.line}</p>
+              <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/75">{s.line}</p>
             </Reveal>
           ))}
         </ol>
@@ -94,26 +93,26 @@ export function DistributionDay() {
         <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-3">
           {PHOTOS.map((p, i) => (
             <Reveal key={p.src} delay={i * 90} mode="fade" className={p.span}>
-              <div className={`${p.aspect} overflow-hidden rounded-3xl bg-brand-900`}>
+              <div className={`${p.aspect} overflow-hidden rounded-3xl bg-brand-100`}>
                 <Img src={p.src} alt={p.alt} sizes="(max-width: 1024px) 50vw, 420px" style={{ objectPosition: p.position }} />
               </div>
             </Reveal>
           ))}
         </div>
 
-        <Reveal className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-10 md:flex-row md:items-center">
+        <Reveal className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-ink/10 pt-10 md:flex-row md:items-center">
           <div>
-            <p className="font-display text-[1.6rem] font-semibold leading-tight tracking-tight text-white">Ready for your first one?</p>
-            <p className="mt-1 text-[0.95rem] text-white/60">Our WhatsApp communities are free to join, and every distribution day lands there first.</p>
+            <p className="font-display text-[1.6rem] font-semibold leading-tight tracking-tight text-ink">Ready for your first one?</p>
+            <p className="mt-1 text-[0.95rem] text-ink/70">Our WhatsApp communities are free to join, and every distribution day lands there first.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm">
+            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-ink btn-sm">
               GTA community <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
-            <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-ghost-light btn-sm">
+            <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
               Ottawa community <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
-            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn-ghost-light btn-sm">
+            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
               Volunteer form <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
           </div>

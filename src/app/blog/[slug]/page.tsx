@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {/* ── the photo, straddling paper and white ─────────────────────── */}
         <div className="bg-[linear-gradient(to_bottom,#fbf8f2_0%,#fbf8f2_50%,#ffffff_50%,#ffffff_100%)]">
           <div className="container">
-            <figure className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-900 shadow-lift ring-1 ring-black/5">
+            <figure className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-100 shadow-lift ring-1 ring-black/5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={postImage(post.image)}

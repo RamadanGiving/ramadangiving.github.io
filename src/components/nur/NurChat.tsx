@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowUp, AudioLines, ChevronDown, ChevronUp, Compass, CornerDownRight, EyeOff, Mic, MicOff, PhoneOff, X } from "lucide-react";
+import { ArrowUp, AudioLines, Compass, CornerDownRight, EyeOff, Maximize2, Mic, MicOff, Minus, PhoneOff, X } from "lucide-react";
 import type { NurReply } from "./brain";
 import { BUILD, type LiveState } from "./eesi";
 import { NurFace } from "./NurFace";
@@ -49,10 +49,18 @@ interface Props {
   onMuteLive: () => void;
   /** EESI's recording notice for the text conversation, when connected. */
   notice?: string;
-  /** On phones, a shorter panel, so the page Nur opened shows above it. */
-  compact: boolean;
-  onCompact: (on: boolean) => void;
+  /**
+   * "mini": Nur stands on a slim bar and speaks in her own bubble, so the page
+   * stays in view. "full": the whole conversation in a panel.
+   */
+  view: NurView;
+  onView: (view: NurView) => void;
+  dockRef: React.RefObject<HTMLDivElement | null>;
+  /** What the visitor just said on a call, shown on the bar for a moment. */
+  heard: string;
 }
+
+export type NurView = "mini" | "full";
 
 const LIVE_LABEL: Record<LiveState, string> = {
   connecting: "Calling Nur…",
@@ -66,9 +74,12 @@ export function NurChat(p: Props) {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Ready to type on a computer; on a phone the keyboard would cover the page, so wait for a tap.
   useEffect(() => {
-    if (p.open) setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 120);
-  }, [p.open]);
+    if (!p.open || !window.matchMedia?.("(pointer: fine)").matches) return;
+    const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 120);
+    return () => clearTimeout(t);
+  }, [p.open, p.view]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -99,7 +110,9 @@ export function NurChat(p: Props) {
         </button>
       )}
 
-      {p.open && (
+      {p.open && p.view === "mini" && <NurDock {...p} inputRef={inputRef} />}
+
+      {p.open && p.view === "full" && (
         <div
           ref={p.panelRef}
           role="dialog"
@@ -107,8 +120,7 @@ export function NurChat(p: Props) {
           data-nur-ui
           className={cn(
             "fixed z-[59] flex animate-scale-in flex-col overflow-visible",
-            "inset-x-2 bottom-2 transition-[height] duration-300 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(640px,calc(100dvh-140px))] sm:w-[400px]",
-            p.compact ? "h-[44dvh]" : "h-[74dvh]",
+            "inset-x-2 bottom-2 h-[70dvh] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(600px,calc(100dvh-140px))] sm:w-[384px]",
           )}
         >
           <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white/[0.94] shadow-lift ring-1 ring-black/[0.06] backdrop-blur-xl">
@@ -119,23 +131,14 @@ export function NurChat(p: Props) {
                 <p className="truncate text-xs text-muted-foreground">{p.live.state !== "off" ? "On a live call" : "Your guide to RG"}</p>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
-                {p.canLive && p.live.state === "off" && (
-                  <IconBtn label="Talk to Nur, live" onClick={p.onStartLive} gold>
-                    <AudioLines className="h-[17px] w-[17px]" />
-                  </IconBtn>
-                )}
                 <IconBtn label="Take the tour" onClick={p.onTour}>
                   <Compass className="h-[17px] w-[17px]" />
                 </IconBtn>
-                <IconBtn
-                  label={p.compact ? "Show the whole chat" : "Make the chat smaller"}
-                  onClick={() => p.onCompact(!p.compact)}
-                  className="sm:hidden"
-                >
-                  {p.compact ? <ChevronUp className="h-[18px] w-[18px]" /> : <ChevronDown className="h-[18px] w-[18px]" />}
-                </IconBtn>
                 <IconBtn label="Hide Nur" onClick={p.onHide}>
                   <EyeOff className="h-[17px] w-[17px]" />
+                </IconBtn>
+                <IconBtn label="Minimize: just Nur and her replies" onClick={() => p.onView("mini")}>
+                  <Minus className="h-[18px] w-[18px]" />
                 </IconBtn>
                 <IconBtn label="Close" onClick={p.onClose}>
                   <X className="h-[18px] w-[18px]" />
@@ -195,14 +198,14 @@ export function NurChat(p: Props) {
 
             {p.live.state !== "off" ? (
               <div className="border-t border-black/[0.06] p-3">
-                <div className="rounded-[22px] bg-[#06262D] p-3 pl-4 text-white shadow-lift">
+                <div className="rounded-[22px] bg-brand-50 p-3 pl-4 text-ink ring-1 ring-brand-600/25">
                   <div className="flex items-center gap-3">
                     <LiveWave state={p.live.state} />
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] font-semibold" aria-live="polite">
                         {LIVE_LABEL[p.live.state]}
                       </p>
-                      <p className="line-clamp-2 text-[12.5px] leading-snug text-white/70">
+                      <p className="line-clamp-2 text-[12.5px] leading-snug text-ink/70">
                         {p.live.caption || (p.live.state === "connecting" ? "Allow the microphone to talk." : "Say salam, and ask anything.")}
                       </p>
                     </div>
@@ -211,7 +214,7 @@ export function NurChat(p: Props) {
                       onClick={p.onMuteLive}
                       aria-pressed={p.live.muted}
                       aria-label={p.live.muted ? "Unmute your microphone" : "Mute your microphone"}
-                      className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full transition", p.live.muted ? "bg-white text-ink" : "bg-white/10 text-white hover:bg-white/20")}
+                      className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full transition", p.live.muted ? "bg-ink text-white" : "bg-ink/[0.06] text-ink hover:bg-ink/10")}
                     >
                       {p.live.muted ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
                     </button>
@@ -242,7 +245,7 @@ export function NurChat(p: Props) {
                 <button
                   type="button"
                   onClick={p.onStartLive}
-                  className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-[#06262D] py-2.5 text-[13.5px] font-semibold text-white shadow-soft transition hover:bg-[#0A3A43]"
+                  className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-[13.5px] font-semibold text-white shadow-soft transition hover:bg-brand-900"
                 >
                   <AudioLines className="h-4 w-4 text-gold-300" /> Talk with Nur, out loud
                 </button>
@@ -288,6 +291,135 @@ export function NurChat(p: Props) {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * The minimized chat: a slim bar in the corner. Nur stands on its right end and
+ * says her replies in her own speech bubble (NurRoot drives that), so the page
+ * stays in view. Typing, talking and the whole conversation are one tap away.
+ */
+function NurDock(p: Props & { inputRef: React.RefObject<HTMLInputElement | null> }) {
+  const inCall = p.live.state !== "off";
+  const lastNur = [...p.messages].reverse().find((m) => m.from === "nur")?.reply?.say ?? "";
+  const round = "grid h-9 w-9 shrink-0 place-items-center rounded-full transition";
+  return (
+    <div
+      ref={p.dockRef}
+      role="dialog"
+      aria-label={inCall ? "Live call with Nur" : "Ask Nur"}
+      data-nur-ui
+      className="fixed inset-x-2 bottom-2 z-[59] animate-scale-in sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[384px]"
+    >
+      <div
+        className={cn(
+          "overflow-hidden rounded-[26px] text-ink shadow-lift ring-1 backdrop-blur-xl transition-colors duration-300",
+          inCall ? "bg-[#F2F9F8]/[0.97] ring-brand-600/30" : "bg-white/[0.96] ring-black/[0.07]",
+        )}
+      >
+        {inCall ? (
+          <div className="flex items-center gap-2.5 p-2 pl-2.5">
+            <LiveWave state={p.live.state} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold leading-tight">{LIVE_LABEL[p.live.state]}</p>
+              <p dir="auto" className="truncate text-[12px] leading-snug text-ink/60">
+                {p.heard
+                  ? `You: ${p.heard}`
+                  : p.live.state === "connecting"
+                    ? "Allow the microphone to talk."
+                    : p.live.muted
+                      ? "Your microphone is off."
+                      : "Just talk. You can interrupt her."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={p.onMuteLive}
+              aria-pressed={p.live.muted}
+              aria-label={p.live.muted ? "Unmute your microphone" : "Mute your microphone"}
+              className={cn(round, p.live.muted ? "bg-ink text-white" : "bg-ink/[0.06] text-ink hover:bg-ink/10")}
+            >
+              {p.live.muted ? <MicOff className="h-[17px] w-[17px]" /> : <Mic className="h-[17px] w-[17px]" />}
+            </button>
+            <button type="button" onClick={p.onEndLive} aria-label="End the call" className={cn(round, "bg-[#E5484D] text-white hover:bg-[#d23c41]")}>
+              <PhoneOff className="h-[17px] w-[17px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => p.onView("full")}
+              aria-label="Open the whole conversation"
+              title="Open the whole conversation"
+              className={cn(round, "text-ink/55 hover:bg-black/5 hover:text-ink")}
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <form
+            className="flex items-center gap-1 p-2 pl-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              p.onSend(p.draft);
+            }}
+          >
+            <input
+              ref={p.inputRef}
+              value={p.draft}
+              onChange={(e) => p.setDraft(e.target.value)}
+              placeholder="Ask Nur anything…"
+              className="h-9 min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink/45"
+              aria-label="Your question for Nur"
+              dir="auto"
+              enterKeyHint="send"
+            />
+            {p.draft.trim() ? (
+              <button type="submit" aria-label="Send" className={cn(round, "bg-ink text-white")}>
+                <ArrowUp className="h-[18px] w-[18px]" />
+              </button>
+            ) : (
+              p.canLive && (
+                <button
+                  type="button"
+                  onClick={p.onStartLive}
+                  aria-label="Talk to Nur, live"
+                  title="Talk to Nur, out loud"
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink pl-3 pr-3.5 text-[13px] font-semibold text-white transition hover:bg-brand-900"
+                >
+                  <AudioLines className="h-4 w-4 text-gold-300" aria-hidden /> Talk
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => p.onView("full")}
+              aria-label="Open the whole conversation"
+              title="Open the whole conversation"
+              className={cn(round, "text-ink/55 hover:bg-black/5 hover:text-ink")}
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={p.onClose} aria-label="Close" title="Close" className={cn(round, "text-ink/55 hover:bg-black/5 hover:text-ink")}>
+              <X className="h-[18px] w-[18px]" />
+            </button>
+          </form>
+        )}
+        <p className="truncate px-4 pb-2 text-center text-[10.5px] leading-tight text-muted-foreground">
+          {inCall ? (
+            p.live.disclosure || "Live voice by EESI."
+          ) : p.live.error ? (
+            <span className="font-medium text-[#B4232A]">{p.live.error}</span>
+          ) : (
+            <>
+              {p.notice ? `${p.notice} ` : ""}Nur can make mistakes. <BuildStamp />
+            </>
+          )}
+        </p>
+      </div>
+      {/* Her bubble is drawn by the companion, outside the accessibility tree: say her words here too. */}
+      <p className="sr-only" aria-live="polite">
+        {inCall ? p.live.caption : lastNur}
+      </p>
+    </div>
   );
 }
 
@@ -443,12 +575,12 @@ function LiveWave({ state }: { state: LiveState }) {
   const busy = state === "speaking";
   const think = state === "thinking" || state === "connecting";
   return (
-    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full bg-gold-400/15">
+    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full bg-brand-600/10">
       {[0, 1, 2, 3, 4].map((i) => (
         <span
           key={i}
           className={cn(
-            "w-[3px] rounded-full bg-gold-300",
+            "w-[3px] rounded-full bg-brand-600",
             busy ? "animate-[nurwave_0.9s_ease-in-out_infinite]" : think ? "animate-pulse" : "",
           )}
           style={{ height: busy ? 18 : think ? 10 : [6, 10, 14, 10, 6][i], animationDelay: `${i * 0.12}s` }}

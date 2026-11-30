@@ -48,7 +48,7 @@ export default function Contact() {
           </div>
 
           <div className="relative lg:col-span-6">
-            <div className="relative aspect-[16/11] overflow-hidden rounded-[32px] bg-brand-900 shadow-lift ring-1 ring-black/5">
+            <div className="relative aspect-[16/11] overflow-hidden rounded-[32px] bg-brand-100 shadow-lift ring-1 ring-black/5">
               <Img
                 src="/media/2025-team-wave"
                 alt="The Ramadan Giving team in navy hoodies, waving outdoors"
@@ -130,37 +130,37 @@ function Support() {
     <section id="support" className="scroll-mt-28 bg-white pt-16 sm:pt-24 lg:pt-32">
       <div className="container">
         <Reveal>
-          <div data-nav="dark" className="night relative isolate overflow-hidden rounded-[36px] p-7 text-white sm:p-12 lg:p-14">
+          <div className="dawn-card relative isolate overflow-hidden rounded-[36px] p-7 text-ink sm:p-12 lg:p-14">
             <Starfield count={40} seed={9} className="-z-10 opacity-60" />
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
-                <p className="eyebrow text-gold-300">Need support?</p>
-                <h2 className="display-md mt-5 text-white">
+                <p className="eyebrow text-gold-700">Need support?</p>
+                <h2 className="display-md mt-5 text-ink">
                   We&apos;re here <span className="serif-accent gold-text">for you.</span>
                 </h2>
-                <p className="lede mt-5 text-white/70">
+                <p className="lede mt-5 text-ink/75">
                   If you or your family need food, winter items or other support, reach out. We serve everyone, of every faith and
                   background.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Asking for support")}`} className="btn-light">
+                  <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Asking for support")}`} className="btn-ink">
                     <Mail className="h-4 w-4" /> Email us
                   </a>
-                  <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+                  <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline">
                     Message us on Instagram
                   </a>
                 </div>
-                <p className="mt-6 text-[12.5px] text-white/50">If you&apos;re in immediate danger, call 911.</p>
+                <p className="mt-6 text-[12.5px] text-ink/65">If you&apos;re in immediate danger, call 911.</p>
               </div>
               <div className="lg:col-span-7">
                 <ol className="grid gap-3 sm:grid-cols-3">
                   {STEPS.map((step, i) => (
-                    <li key={step.title} className="rounded-[24px] bg-white/[0.05] p-5 ring-1 ring-white/10">
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-gold-300/15 font-display text-[15px] font-semibold text-gold-200">
+                    <li key={step.title} className="rounded-[24px] bg-white/70 p-5 ring-1 ring-ink/10">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-gold-100 font-display text-[15px] font-semibold text-gold-700">
                         {i + 1}
                       </span>
-                      <p className="mt-4 font-display text-[1.08rem] font-semibold leading-snug tracking-tight text-white">{step.title}</p>
-                      <p className="mt-2 text-[13.5px] leading-relaxed text-white/65">{step.line}</p>
+                      <p className="mt-4 font-display text-[1.08rem] font-semibold leading-snug tracking-tight text-ink">{step.title}</p>
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-ink/70">{step.line}</p>
                     </li>
                   ))}
                 </ol>
@@ -169,15 +169,15 @@ function Support() {
                     href={LINKS.familyFunDayForm}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group mt-3 flex items-center justify-between gap-4 rounded-[24px] bg-gold-300/10 p-5 ring-1 ring-gold-300/25 transition hover:bg-gold-300/15"
+                    className="group mt-3 flex items-center justify-between gap-4 rounded-[24px] bg-gold-100 p-5 ring-1 ring-gold-500/40 transition hover:bg-gold-100"
                   >
                     <span>
-                      <span className="block text-[12px] font-semibold uppercase tracking-wide text-gold-200">Families facing childhood illness</span>
-                      <span className="mt-1 block text-[0.95rem] text-white/80">
+                      <span className="block text-[12px] font-semibold uppercase tracking-wide text-gold-700">Families facing childhood illness</span>
+                      <span className="mt-1 block text-[0.95rem] text-ink/85">
                         Family Fun Day on {new Date(funDay.start).toLocaleDateString("en-CA", { month: "long", day: "numeric" })} is free, with translation in five languages.
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-gold-200">
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-gold-700">
                       Register <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                     </span>
                   </a>

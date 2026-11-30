@@ -101,10 +101,10 @@ export default function Zakat() {
               </div>
             </Reveal>
             <Reveal delay={100} className="lg:col-span-5">
-              <div className="flex h-full flex-col justify-between gap-6 rounded-[28px] bg-brand-900 p-7 text-white shadow-lift sm:p-8">
+              <div className="dawn-card flex h-full flex-col justify-between gap-6 rounded-[28px] p-7 sm:p-8">
                 <div>
-                  <p className="eyebrow text-gold-300">Giving your zakat</p>
-                  <p className="mt-3 text-[1.02rem] leading-relaxed text-white/80">
+                  <p className="eyebrow text-brand-700">Giving your zakat</p>
+                  <p className="mt-3 text-[1.02rem] leading-relaxed text-ink/80">
                     For zakat-directed giving, email {CONTACT.general} so the team can confirm eligible programs.
                   </p>
                 </div>
@@ -112,7 +112,7 @@ export default function Zakat() {
                   <a href={`mailto:${CONTACT.general}?subject=${encodeURIComponent("Zakat")}`} className="btn-gold btn-sm">
                     <Mail className="h-4 w-4" /> Email the team
                   </a>
-                  <Link href="/donate" className="btn-ghost-light btn-sm">
+                  <Link href="/donate" className="btn-outline btn-sm">
                     Ways to give <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>

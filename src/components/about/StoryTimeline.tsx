@@ -62,7 +62,7 @@ export function StoryTimeline() {
         </Reveal>
 
         <Reveal className="mt-14 sm:mt-16">
-          <figure className="relative overflow-hidden rounded-[32px] bg-brand-900 shadow-lift">
+          <figure className="relative overflow-hidden rounded-[32px] bg-brand-100 shadow-lift">
             <div className="aspect-[3/2] sm:aspect-[2/1] lg:aspect-[21/8]">
               <Img
                 src="/media/2025-community"

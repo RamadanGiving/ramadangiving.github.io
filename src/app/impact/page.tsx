@@ -56,7 +56,7 @@ export default function ImpactPage() {
       <Growth />
       <Family />
       {FULL.map((y, i) => (
-        <Chapter key={y.year} y={y} dark={i === 1} />
+        <Chapter key={y.year} y={y} tinted={i === 1} />
       ))}
       <Beginnings />
       <Next />
@@ -69,43 +69,43 @@ export default function ImpactPage() {
 function Hero() {
   const { openChat } = useNur();
   return (
-    <section data-nav="dark" className="night relative isolate overflow-hidden">
-      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-[0.12]" />
+    <section className="dawn relative isolate overflow-hidden">
+      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
       <Starfield count={110} seed={21} className="-z-10" />
       <Crescent className="absolute -right-14 top-24 -z-10 h-40 w-40 rotate-12 opacity-35 sm:right-[7%] sm:h-56 sm:w-56 sm:opacity-60" />
       <div className="container relative pb-16 pt-36 sm:pb-24 sm:pt-44">
-        <p className="eyebrow animate-fade-in text-gold-300">Impact · 2021 to today</p>
+        <p className="eyebrow animate-fade-in text-gold-700">Impact · 2021 to today</p>
         <h1 className="mt-6 max-w-5xl animate-fade-in [animation-delay:120ms] [animation-fill-mode:both]">
-          <span className="display-xl block text-white">Six years of</span>
+          <span className="display-xl block text-ink">Six years of</span>
           <span className="serif-accent gold-text block text-[clamp(3.2rem,8vw,7.4rem)] leading-[0.95]">showing up.</span>
         </h1>
-        <p className="lede mt-8 max-w-2xl animate-fade-in text-white/70 [animation-delay:260ms] [animation-fill-mode:both]">
+        <p className="lede mt-8 max-w-2xl animate-fade-in text-ink/75 [animation-delay:260ms] [animation-fill-mode:both]">
           From two friends in the middle of COVID to a volunteer family in the GTA, Waterloo, Ottawa and Cairo. Every number on this
           page was packed, cooked, carried or raised by a volunteer.
         </p>
 
-        <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 ring-1 ring-white/10 sm:grid-cols-[1.3fr_1fr_1fr] lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
-          <Reveal className="col-span-2 bg-[#04262d]/80 p-6 backdrop-blur sm:col-span-1 sm:row-span-2 lg:row-span-1">
+        <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/70 ring-1 ring-ink/10 sm:grid-cols-[1.3fr_1fr_1fr] lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+          <Reveal className="col-span-2 bg-white/80 p-6 backdrop-blur sm:col-span-1 sm:row-span-2 lg:row-span-1">
             <p className="display gold-text text-[clamp(3rem,6vw,4.6rem)] leading-none">
               <CountUp value={IMPACT.raised.value} prefix="$" suffix="K+" />
             </p>
-            <p className="mt-3 max-w-[16rem] text-[0.92rem] text-white/75">{IMPACT.raised.label}</p>
+            <p className="mt-3 max-w-[16rem] text-[0.92rem] text-ink/75">{IMPACT.raised.label}</p>
           </Reveal>
           {TOTALS.map((t, i) => (
-            <Reveal key={t.label} delay={(i + 1) * 70} className="bg-[#04262d]/80 p-5 backdrop-blur sm:p-6">
-              <p className="display text-[clamp(2rem,3.4vw,2.8rem)] leading-none text-white">
+            <Reveal key={t.label} delay={(i + 1) * 70} className="bg-white/80 p-5 backdrop-blur sm:p-6">
+              <p className="display text-[clamp(2rem,3.4vw,2.8rem)] leading-none text-ink">
                 <CountUp value={t.value} suffix={t.suffix} />
               </p>
-              <p className="mt-2 text-[13px] leading-snug text-white/60">{t.label}</p>
+              <p className="mt-2 text-[13px] leading-snug text-ink/70">{t.label}</p>
             </Reveal>
           ))}
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={`#y${FULL[0].year}`} className="btn-light">
+          <a href={`#y${FULL[0].year}`} className="btn-ink">
             Start with {FULL[0].year} <ArrowDown className="h-4 w-4" />
           </a>
-          <button type="button" onClick={() => openChat("What did you do in 2025?")} className="btn-ghost-light">
+          <button type="button" onClick={() => openChat("What did you do in 2025?")} className="btn-outline">
             Ask Nur about any year
           </button>
         </div>
@@ -249,7 +249,7 @@ function Family() {
       >
         {TEAM_PHOTOS.map((t) => (
           <figure key={t.src} className="group w-[78vw] max-w-[420px] shrink-0 sm:w-[400px]">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[24px] bg-brand-900 shadow-soft">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[24px] bg-brand-100 shadow-soft">
               <Img src={t.src} alt={`The ${t.place} team in ${t.year}`} sizes="420px" className="transition duration-700 group-hover:scale-[1.03]" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
               <figcaption className="absolute bottom-4 left-5 flex items-baseline gap-2 text-white">
@@ -266,7 +266,7 @@ function Family() {
 
 /* ── a full chapter for a recent year ─────────────────────────────────── */
 
-function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
+function Chapter({ y, tinted }: { y: YearChapter; tinted?: boolean }) {
   const { openChat } = useNur();
   const moments = momentsIn(y.year);
   const [all, setAll] = useState(false);
@@ -276,51 +276,50 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
   return (
     <section
       id={`y${y.year}`}
-      data-nav={dark ? "dark" : undefined}
       aria-labelledby={`y${y.year}-title`}
-      className={cn("relative scroll-mt-[140px] py-16 sm:py-24 lg:py-32", dark ? "night overflow-hidden text-white" : "bg-white")}
+      className={cn("relative scroll-mt-[140px] py-16 sm:py-24 lg:py-32", tinted ? "dawn overflow-hidden" : "bg-white")}
     >
-      {dark && <Starfield count={50} seed={y.year} className="opacity-50" />}
+      {tinted && <Starfield count={50} seed={y.year} className="opacity-50" />}
       <div className="container relative grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-[170px]">
-            <p className={cn("eyebrow", dark ? "text-gold-300" : "text-brand-700")}>{y.kicker}</p>
+            <p className="eyebrow text-brand-700">{y.kicker}</p>
             <p aria-hidden className="display gold-text mt-4 text-[clamp(5.2rem,13vw,9.5rem)] leading-[0.8] tracking-[-0.055em]">
               {y.year}
             </p>
-            <h2 id={`y${y.year}-title`} className={cn("display-sm mt-4", dark ? "text-white" : "text-ink")}>
+            <h2 id={`y${y.year}-title`} className="display-sm mt-4 text-ink">
               <span className="sr-only">{y.year}: </span>
               {y.title}
             </h2>
-            <p className={cn("lede mt-5", dark ? "text-white/70" : "text-muted-foreground")}>{y.story}</p>
+            <p className="lede mt-5 text-muted-foreground">{y.story}</p>
 
             <dl
               className={cn(
                 "mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl ring-1",
-                dark ? "bg-white/10 ring-white/10" : "bg-black/[0.07] ring-black/[0.07]",
+                "bg-black/[0.07] ring-black/[0.07]",
               )}
             >
               {y.numbers.map((n) => (
-                <div key={n.label} className={cn("p-4 sm:p-5", dark ? "bg-[#04262d]/85" : "bg-white")}>
-                  <dt className={cn("display text-[clamp(1.7rem,2.6vw,2.3rem)] leading-none", dark ? "text-gold-200" : "text-ink")}>{n.value}</dt>
-                  <dd className={cn("mt-2 text-[12.5px] leading-snug", dark ? "text-white/60" : "text-muted-foreground")}>{n.label}</dd>
+                <div key={n.label} className="p-4 sm:p-5 bg-white">
+                  <dt className="display text-[clamp(1.7rem,2.6vw,2.3rem)] leading-none text-ink">{n.value}</dt>
+                  <dd className="mt-2 text-[12.5px] leading-snug text-muted-foreground">{n.label}</dd>
                 </div>
               ))}
             </dl>
             {y.more && (
               <ul className="mt-4 flex flex-wrap gap-1.5">
                 {y.more.map((m) => (
-                  <li key={m} className={cn(dark ? "chip-light" : "chip text-ink/70")}>
+                  <li key={m} className="chip text-ink/70">
                     {m}
                   </li>
                 ))}
               </ul>
             )}
-            {y.note && <p className={cn("mt-4 text-[12.5px]", dark ? "text-white/50" : "text-muted-foreground")}>{y.note}</p>}
+            {y.note && <p className="mt-4 text-[12.5px] text-muted-foreground">{y.note}</p>}
             <button
               type="button"
               onClick={() => openChat(`What did you do in ${y.year}?`)}
-              className={cn("mt-7", dark ? "btn-ghost-light btn-sm" : "btn-outline btn-sm")}
+              className="mt-7 btn-outline btn-sm"
             >
               Ask Nur about {y.year}
             </button>
@@ -330,7 +329,7 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
         <div className="lg:col-span-7">
           <Reveal className="grid gap-3 sm:gap-4">
             {hero && (
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[28px] bg-brand-900 shadow-lift">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[28px] bg-brand-100 shadow-lift">
                 <Img src={hero.src} alt={hero.alt} sizes="(max-width: 1024px) 100vw, 56vw" />
               </div>
             )}
@@ -340,7 +339,7 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
                   <div
                     key={p.src}
                     className={cn(
-                      "relative overflow-hidden rounded-[22px] bg-brand-900",
+                      "relative overflow-hidden rounded-[22px] bg-brand-100",
                       rest.length === 1 ? "aspect-[4/3]" : rest.length === 2 ? "aspect-[4/3]" : "aspect-square",
                     )}
                   >
@@ -353,15 +352,15 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
 
           <div className="mt-12">
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className={cn("font-display text-[1.15rem] font-semibold tracking-tight", dark ? "text-white" : "text-ink")}>
+              <h3 className="font-display text-[1.15rem] font-semibold tracking-tight text-ink">
                 {moments.length} moments in {y.year}
               </h3>
-              <span className={cn("text-[12.5px]", dark ? "text-white/50" : "text-muted-foreground")}>Newest first</span>
+              <span className="text-[12.5px] text-muted-foreground">Newest first</span>
             </div>
             <ol className="mt-5 space-y-3">
               {shown.map((m) => (
                 <li key={m.id}>
-                  <YearMoment m={m} dark={dark} />
+                  <YearMoment m={m} />
                 </li>
               ))}
             </ol>
@@ -370,7 +369,7 @@ function Chapter({ y, dark }: { y: YearChapter; dark?: boolean }) {
                 type="button"
                 onClick={() => setAll((a) => !a)}
                 aria-expanded={all}
-                className={cn("mt-5 w-full rounded-2xl py-3.5 text-sm font-semibold transition", dark ? "bg-white/[0.06] text-white hover:bg-white/10" : "bg-black/[0.04] text-ink hover:bg-black/[0.07]")}
+                className="mt-5 w-full rounded-2xl py-3.5 text-sm font-semibold transition bg-black/[0.04] text-ink hover:bg-black/[0.07]"
               >
                 {all ? "Show fewer" : `Show all ${moments.length} moments`}
               </button>
@@ -387,45 +386,45 @@ function shortDate(m: Moment) {
   return new Date(`${m.date}T12:00:00`).toLocaleDateString("en-CA", { month: "short", day: "numeric" }).replace(".", "");
 }
 
-function YearMoment({ m, dark }: { m: Moment; dark?: boolean }) {
+function YearMoment({ m }: { m: Moment }) {
   return (
     <article
       className={cn(
         "grid overflow-hidden rounded-[22px] ring-1 transition",
         m.image ? "sm:grid-cols-[1fr_170px]" : "",
-        dark ? "bg-white/[0.04] ring-white/10 hover:bg-white/[0.07]" : "bg-[#FBFAF7] ring-black/[0.06] hover:ring-black/[0.12]",
+        "bg-[#FBFAF7] ring-black/[0.06] hover:ring-black/[0.12]",
       )}
     >
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
-          <span className={cn("tabular font-semibold", dark ? "text-gold-200" : "text-brand-700")}>{shortDate(m)}</span>
-          <span className={cn("h-1 w-1 rounded-full", dark ? "bg-white/30" : "bg-ink/20")} />
-          <span className={cn(dark ? "text-white/60" : "text-muted-foreground")}>{PROGRAM_LABEL[m.program]}</span>
+          <span className="tabular font-semibold text-brand-700">{shortDate(m)}</span>
+          <span className="h-1 w-1 rounded-full bg-ink/20" />
+          <span className="text-muted-foreground">{PROGRAM_LABEL[m.program]}</span>
           {m.first && (
             <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-gold-700">
               <Sparkles className="h-3 w-3" /> {m.first}
             </span>
           )}
         </div>
-        <h4 className={cn("display mt-2.5 text-[1.3rem] leading-[1.12]", dark ? "text-white" : "text-ink")}>{m.title}</h4>
-        <p className={cn("mt-1.5 flex items-start gap-1.5 text-[12.5px]", dark ? "text-white/55" : "text-muted-foreground")}>
+        <h4 className="display mt-2.5 text-[1.3rem] leading-[1.12] text-ink">{m.title}</h4>
+        <p className="mt-1.5 flex items-start gap-1.5 text-[12.5px] text-muted-foreground">
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {m.place}
         </p>
-        <p className={cn("mt-3 text-[0.94rem] leading-relaxed", dark ? "text-white/75" : "text-ink/75")}>{m.summary}</p>
+        <p className="mt-3 text-[0.94rem] leading-relaxed text-ink/75">{m.summary}</p>
         {m.stats && (
           <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
             {m.stats.map((s) => (
               <div key={s.label}>
-                <dt className={cn("font-display text-[1.45rem] font-semibold leading-none tracking-tight", dark ? "text-gold-200" : "text-ink")}>{s.value}</dt>
-                <dd className={cn("mt-1 text-[12px]", dark ? "text-white/55" : "text-muted-foreground")}>{s.label}</dd>
+                <dt className="font-display text-[1.45rem] font-semibold leading-none tracking-tight text-ink">{s.value}</dt>
+                <dd className="mt-1 text-[12px] text-muted-foreground">{s.label}</dd>
               </div>
             ))}
           </dl>
         )}
         {m.quote && (
           <blockquote className="mt-4 border-l-2 border-gold-400 pl-4">
-            <p className={cn("serif-accent text-[1.15rem] leading-snug", dark ? "text-white" : "text-ink")}>“{m.quote.text}”</p>
-            <footer className={cn("mt-1 text-[12px]", dark ? "text-white/55" : "text-muted-foreground")}>{m.quote.by}</footer>
+            <p className="serif-accent text-[1.15rem] leading-snug text-ink">“{m.quote.text}”</p>
+            <footer className="mt-1 text-[12px] text-muted-foreground">{m.quote.by}</footer>
           </blockquote>
         )}
       </div>
@@ -458,7 +457,7 @@ function Beginnings() {
           {EARLY.map((y, i) => (
             <Reveal key={y.year} delay={i * 90}>
               <article id={`y${y.year}`} className="card-lux flex h-full scroll-mt-[140px] flex-col overflow-hidden">
-                <div className="relative aspect-[16/10] overflow-hidden bg-brand-900">
+                <div className="relative aspect-[16/10] overflow-hidden bg-brand-100">
                   <Img src={y.photos[0].src} alt={y.photos[0].alt} sizes="(max-width: 1024px) 100vw, 33vw" />
                   <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1 text-[11.5px] font-medium text-white backdrop-blur-md">{y.kicker}</span>
                 </div>

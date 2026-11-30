@@ -25,7 +25,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#06262D",
+  // One light theme: the browser's own bars match the page, and browsers that darken pages on their own leave it alone.
+  themeColor: "#F4F7F4",
+  colorScheme: "only light",
 };
 
 export const metadata: Metadata = {

@@ -7,13 +7,13 @@ import { ArchPhoto, Reveal, SectionHead } from "@/components/site/primitives";
 import { ArchLine, Sparkle } from "@/components/site/ornaments";
 import { cn } from "@/lib/utils";
 
-function Initials({ name, dark }: { name: string; dark?: boolean }) {
+function Initials({ name }: { name: string }) {
   return (
     <span
       aria-hidden
       className={cn(
         "grid h-12 w-12 shrink-0 place-items-center rounded-full font-display text-sm font-semibold",
-        dark ? "bg-gold-300 text-ink" : "bg-brand-800 text-white",
+        "bg-brand-800 text-white",
       )}
     >
       {name
@@ -85,17 +85,17 @@ export function Leadership() {
 
             {others.map((p, i) => (
               <Reveal key={p.name} delay={(i + 1) * 110}>
-                <figure className="night relative overflow-hidden rounded-3xl p-8 shadow-lift sm:p-11">
-                  <blockquote className="serif-accent text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.25] text-white/90">
+                <figure className="dawn-card relative overflow-hidden rounded-3xl p-8 shadow-lift sm:p-11">
+                  <blockquote className="serif-accent text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.25] text-ink">
                     <span className="gold-text">“</span>
                     {p.quote}
                     <span className="gold-text">”</span>
                   </blockquote>
-                  <figcaption className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
-                    <Initials name={p.name} dark />
+                  <figcaption className="mt-8 flex items-center gap-4 border-t border-ink/10 pt-6">
+                    <Initials name={p.name} />
                     <span>
-                      <span className="block text-[1.05rem] font-medium text-white">{p.name}</span>
-                      <span className="block text-[13px] text-white/60">{p.role}, Ramadan Giving</span>
+                      <span className="block text-[1.05rem] font-medium text-ink">{p.name}</span>
+                      <span className="block text-[13px] text-ink/70">{p.role}, Ramadan Giving</span>
                     </span>
                   </figcaption>
                 </figure>

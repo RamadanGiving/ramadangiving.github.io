@@ -78,10 +78,10 @@ export function InvolvedHero() {
               />
             </div>
             <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
-              <div className="aspect-square overflow-hidden rounded-[22px] bg-brand-900 shadow-soft sm:rounded-[26px]">
+              <div className="aspect-square overflow-hidden rounded-[22px] bg-brand-100 shadow-soft sm:rounded-[26px]">
                 <Img src="/media/2025-volunteers-duo" alt="Two volunteers smiling side by side" sizes="(max-width: 1024px) 40vw, 18vw" priority />
               </div>
-              <div className="aspect-[6/5] overflow-hidden rounded-[22px] bg-brand-900 shadow-soft sm:rounded-[26px]">
+              <div className="aspect-[6/5] overflow-hidden rounded-[22px] bg-brand-100 shadow-soft sm:rounded-[26px]">
                 <Img
                   src="/media/2025-camp-shoulders"
                   alt="A volunteer laughing as he carries a young boy on his shoulders"

@@ -65,7 +65,7 @@ export function ProgramsShowcase() {
 
           <Reveal delay={120} className="lg:col-span-7">
             <article key={p.id} id="program-panel" role="tabpanel" aria-label={p.name} className="card-lux animate-fade-in scroll-mt-28 overflow-hidden">
-              <div className="relative aspect-[16/10] overflow-hidden bg-brand-900">
+              <div className="relative aspect-[16/10] overflow-hidden bg-brand-100">
                 <Img src={p.image} alt={p.name} sizes="(max-width: 1024px) 100vw, 55vw" className="transition duration-700 hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent" />
                 <p className="serif-accent absolute bottom-5 left-6 right-6 text-[clamp(1.4rem,2.4vw,2rem)] leading-tight text-white">{p.line}</p>

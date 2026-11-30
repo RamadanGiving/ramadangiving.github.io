@@ -2,8 +2,8 @@
 
 import { ArrowUpRight, Check, Instagram, Mail, Snowflake, SprayCan, ToyBrick } from "lucide-react";
 import { CONTACT, LINKS, PARTNERS } from "@/content/site";
-import { Img, Marquee, Reveal, SectionHead } from "@/components/site/primitives";
-import { Crescent, Khatam, Starfield } from "@/components/site/ornaments";
+import { ArchPhoto, Img, Marquee, Reveal, SectionHead } from "@/components/site/primitives";
+import { ArchLine, Crescent, Khatam, Starfield } from "@/components/site/ornaments";
 
 const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURIComponent(subject)}`;
 
@@ -54,41 +54,54 @@ export function WaysToHelp() {
         <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* 01 · volunteer at a distribution */}
           <Reveal className="lg:col-span-7" id="volunteer">
-            <article className="night relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
+            <article className="dawn-card relative isolate flex h-full flex-col overflow-hidden rounded-[32px] p-8 shadow-lift sm:p-10">
               <Starfield count={44} seed={13} className="-z-10 opacity-70" />
               <Crescent className="absolute -right-14 -top-14 -z-10 h-36 w-36 rotate-12 opacity-50 sm:-right-16 sm:-top-16 sm:h-56 sm:w-56 sm:opacity-60" />
               <div className="flex flex-wrap items-center gap-3">
-                <span className="eyebrow text-gold-300">01</span>
-                <span className="chip-light">Open all year</span>
+                <span className="eyebrow text-gold-700">01</span>
+                <span className="chip">Open all year</span>
               </div>
-              <h3 className="display mt-6 max-w-[16ch] text-[clamp(2.1rem,3.8vw,3.2rem)] leading-[1] text-white">Volunteer at a distribution</h3>
-              <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-white/75">
-                Come pack, carry and hand out with us. Every distribution day, packing session and event is posted in our WhatsApp
-                communities first.
-              </p>
-              <ul className="mt-6 grid gap-x-6 gap-y-2.5 text-[0.95rem] text-white/75 sm:grid-cols-2">
-                {ROLES.map((r) => (
-                  <li key={r} className="flex gap-2.5">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto flex flex-wrap items-center gap-2 pt-10">
-                <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm">
-                  WhatsApp · GTA <ArrowUpRight className="h-4 w-4" aria-hidden />
-                </a>
-                <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-ghost-light btn-sm">
-                  WhatsApp · Ottawa <ArrowUpRight className="h-4 w-4" aria-hidden />
-                </a>
-                <a
-                  href={LINKS.volunteerForm}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-medium text-white/75 underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white/70"
-                >
-                  or the volunteer form
-                </a>
+              <div className="mt-6 grid flex-1 gap-8 sm:grid-cols-[minmax(0,1fr)_190px] lg:grid-cols-[minmax(0,1fr)_210px]">
+                <div className="flex flex-col">
+                  <h3 className="display max-w-[14ch] text-[clamp(2.1rem,3.8vw,3.2rem)] leading-[1] text-ink">Volunteer at a distribution</h3>
+                  <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-ink/75">
+                    Come pack, carry and hand out with us. Every distribution day, packing session and event is posted in our
+                    WhatsApp communities first.
+                  </p>
+                  <ul className="mt-6 space-y-2.5 text-[0.95rem] text-ink/75">
+                    {ROLES.map((r) => (
+                      <li key={r} className="flex gap-2.5">
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                        {r}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-9">
+                    <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-ink btn-sm">
+                      WhatsApp · GTA <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </a>
+                    <a href={LINKS.whatsappOttawa} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
+                      WhatsApp · Ottawa <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </a>
+                    <a
+                      href={LINKS.volunteerForm}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-medium text-ink/75 underline decoration-ink/30 underline-offset-4 transition hover:text-ink hover:decoration-ink"
+                    >
+                      or the volunteer form
+                    </a>
+                  </div>
+                </div>
+                <div className="relative hidden self-end sm:block">
+                  <ArchLine className="absolute -inset-x-2 -top-2 bottom-0 text-gold-500/70" />
+                  <ArchPhoto
+                    src="/media/2025-grocery-packing"
+                    alt="A volunteer packing a green grocery bag at a distribution"
+                    className="aspect-[5/7.4]"
+                    sizes="210px"
+                  />
+                </div>
               </div>
             </article>
           </Reveal>
@@ -96,7 +109,7 @@ export function WaysToHelp() {
           {/* 02 · donate items */}
           <Reveal className="lg:col-span-5" id="donate-items" delay={100}>
             <article className="card-lux flex h-full flex-col overflow-hidden">
-              <div className="relative aspect-[16/9] overflow-hidden bg-brand-900 sm:aspect-[2/1]">
+              <div className="relative aspect-[16/9] overflow-hidden bg-brand-100 sm:aspect-[2/1]">
                 <Img
                   src="/media/2024-free-store"
                   alt="A volunteer sorting donated clothes for a pop-up free store"

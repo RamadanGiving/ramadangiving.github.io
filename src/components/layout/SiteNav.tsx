@@ -34,7 +34,6 @@ export function SiteNav() {
   const pathname = usePathname();
   const { user } = useAuth();
   const { openChat } = useNur();
-  const [dark, setDark] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -51,13 +50,6 @@ export function SiteNav() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const y = 38;
-      let isDark = false;
-      document.querySelectorAll<HTMLElement>('[data-nav="dark"]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= y && r.bottom >= y) isDark = true;
-      });
-      setDark(isDark);
       setScrolled(scrollY > 12);
       const max = document.documentElement.scrollHeight - innerHeight;
       setProgress(max > 0 ? Math.min(1, scrollY / max) : 0);
@@ -105,7 +97,6 @@ export function SiteNav() {
 
   const path = (pathname || "/").replace(/\/+$/, "") || "/";
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
-  const onDark = dark && !sheet;
 
   return (
     <>
@@ -113,8 +104,9 @@ export function SiteNav() {
         <div
           className={cn(
             "pointer-events-auto relative mx-auto flex h-[60px] max-w-[1200px] items-center justify-between gap-3 rounded-full pl-2.5 pr-2 transition-all duration-500",
-            onDark ? "glass-dark text-white" : "glass text-ink",
-            !scrolled && onDark && "bg-transparent shadow-none [border-color:transparent] [backdrop-filter:none]",
+            "glass text-ink",
+            // Resting on a page's first screen it sits lighter; it firms up once the page moves under it.
+            !scrolled && "bg-white/55 shadow-none",
           )}
         >
           <Link href="/" className="flex items-center gap-2.5 rounded-full pr-2" aria-label="Ramadan Giving, home">
@@ -129,13 +121,7 @@ export function SiteNav() {
                 href={item.href}
                 className={cn(
                   "rounded-full px-3.5 py-2 text-[0.92rem] font-medium transition",
-                  active(item.href)
-                    ? onDark
-                      ? "bg-white/[0.12] text-white"
-                      : "bg-ink/[0.06] text-ink"
-                    : onDark
-                      ? "text-white/75 hover:text-white"
-                      : "text-ink/70 hover:text-ink",
+                  active(item.href) ? "bg-ink/[0.06] text-ink" : "text-ink/70 hover:text-ink",
                 )}
               >
                 {item.name}
@@ -146,10 +132,7 @@ export function SiteNav() {
                 type="button"
                 onClick={() => setMoreOpen((o) => !o)}
                 aria-expanded={moreOpen}
-                className={cn(
-                  "flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.92rem] font-medium transition",
-                  onDark ? "text-white/75 hover:text-white" : "text-ink/70 hover:text-ink",
-                )}
+                className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.92rem] font-medium text-ink/70 transition hover:text-ink"
               >
                 More <ChevronDown className={cn("h-4 w-4 transition", moreOpen && "rotate-180")} />
               </button>
@@ -181,10 +164,7 @@ export function SiteNav() {
             <button
               type="button"
               onClick={() => openChat()}
-              className={cn(
-                "hidden h-[44px] items-center gap-2 rounded-full pl-1.5 pr-4 text-[0.92rem] font-medium transition sm:flex",
-                onDark ? "bg-white/10 text-white hover:bg-white/15" : "bg-ink/[0.05] text-ink hover:bg-ink/[0.09]",
-              )}
+              className="hidden h-[44px] items-center gap-2 rounded-full bg-ink/[0.05] pl-1.5 pr-4 text-[0.92rem] font-medium text-ink transition hover:bg-ink/[0.09] sm:flex"
             >
               <NurFace look={SMALL_LOOK} uid="nav" className="h-8 w-8" />
               Ask Nur
@@ -197,10 +177,7 @@ export function SiteNav() {
               onClick={() => setSheet((s) => !s)}
               aria-label={sheet ? "Close menu" : "Open menu"}
               aria-expanded={sheet}
-              className={cn(
-                "grid h-[44px] w-[44px] place-items-center rounded-full transition lg:hidden",
-                onDark ? "bg-white/10 text-white" : "bg-ink/[0.05] text-ink",
-              )}
+              className="grid h-[44px] w-[44px] place-items-center rounded-full bg-ink/[0.05] text-ink transition lg:hidden"
             >
               {sheet ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

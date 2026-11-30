@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The private-preview gate: a night sky, the crescent, Nur standing on the card,
+ * The private-preview gate: a dawn sky, the crescent, Nur standing on the card,
  * and one password. Nothing of the site renders (on the server or here) until
  * the password is right.
  */
@@ -108,34 +108,34 @@ export function SiteGate({ children }: { children: React.ReactNode }) {
       {state === "opening" && children}
       <div
         className={cn(
-          "night fixed inset-0 z-[55] flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-5 transition-[opacity,filter] duration-1000",
+          "dawn fixed inset-0 z-[55] flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-5 transition-[opacity,filter] duration-1000",
           state === "opening" && "pointer-events-none opacity-0 blur-sm",
         )}
       >
-        <div className="pattern-khatam pattern-fade absolute inset-0 opacity-[0.18]" />
+        <div className="pattern-khatam pattern-fade absolute inset-0 opacity-60" />
         <Starfield count={120} seed={21} />
         <Crescent className="absolute -right-16 -top-10 h-72 w-72 rotate-[18deg] opacity-90 sm:right-[8%] sm:top-[6%] sm:h-56 sm:w-56" />
-        <Sparkle className="absolute left-[12%] top-[22%] h-5 w-5 animate-twinkle text-gold-300" />
-        <Sparkle className="absolute bottom-[18%] right-[16%] h-4 w-4 animate-twinkle text-gold-300 [animation-delay:1.2s]" />
-        <Sparkle className="absolute bottom-[30%] left-[20%] h-3 w-3 animate-twinkle text-gold-200 [animation-delay:2.1s]" />
+        <Sparkle className="absolute left-[12%] top-[22%] h-5 w-5 animate-twinkle text-gold-500" />
+        <Sparkle className="absolute bottom-[18%] right-[16%] h-4 w-4 animate-twinkle text-gold-500 [animation-delay:1.2s]" />
+        <Sparkle className="absolute bottom-[30%] left-[20%] h-3 w-3 animate-twinkle text-gold-500 [animation-delay:2.1s]" />
 
         <div
           ref={cardRef}
           className={cn(
-            "glass-dark relative mt-28 w-full max-w-[440px] rounded-[32px] px-7 pb-7 pt-12 text-center sm:px-9",
+            "glass relative mt-28 w-full max-w-[440px] rounded-[32px] px-7 pb-7 pt-12 text-center sm:px-9",
             "transition-opacity duration-500",
             error && "animate-shake",
             state === "checking" && "opacity-0",
           )}
         >
           <div className="mx-auto mb-5 flex items-center justify-center gap-3">
-            <Image src="/assets/images/logo.jpg" alt="" width={44} height={44} className="rounded-full ring-1 ring-white/20" priority />
-            <span className="eyebrow text-gold-300">Private preview · 2027</span>
+            <Image src="/assets/images/logo.jpg" alt="" width={44} height={44} className="rounded-full ring-1 ring-ink/10" priority />
+            <span className="eyebrow text-gold-700">Private preview · 2027</span>
           </div>
-          <h1 className="display text-[2.6rem] leading-[0.95] text-white sm:text-[3rem]">
+          <h1 className="display text-[2.6rem] leading-[0.95] text-ink sm:text-[3rem]">
             Ramadan <span className="serif-accent gold-text">Giving</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-[34ch] text-[0.98rem] leading-relaxed text-white/70">
+          <p className="mx-auto mt-4 max-w-[34ch] text-[0.98rem] leading-relaxed text-ink/75">
             Our new home is sealed for the RG family while we get it ready. Enter the password to come in.
           </p>
 
@@ -145,11 +145,11 @@ export function SiteGate({ children }: { children: React.ReactNode }) {
             </label>
             <div
               className={cn(
-                "flex items-center gap-2 rounded-full bg-white/[0.07] p-1.5 pl-4 ring-1 ring-white/15 transition focus-within:ring-2 focus-within:ring-gold-300/70",
+                "flex items-center gap-2 rounded-full bg-white/70 p-1.5 pl-4 ring-1 ring-ink/10 transition focus-within:ring-2 focus-within:ring-gold-500/40",
                 error && "ring-2 ring-red-400/70",
               )}
             >
-              <Lock className="h-4 w-4 shrink-0 text-white/50" />
+              <Lock className="h-4 w-4 shrink-0 text-ink/65" />
               <input
                 id="gate-pw"
                 ref={inputRef}
@@ -162,12 +162,12 @@ export function SiteGate({ children }: { children: React.ReactNode }) {
                   if (pet && inputRef.current) pet.look(inputRef.current);
                 }}
                 placeholder="Password"
-                className="min-w-0 flex-1 bg-transparent py-2 text-[1rem] text-white outline-none placeholder:text-white/40"
+                className="min-w-0 flex-1 bg-transparent py-2 text-[1rem] text-ink outline-none placeholder:text-ink/60"
               />
               <button
                 type="button"
                 onClick={() => setShow((s) => !s)}
-                className="grid h-9 w-9 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+                className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition hover:bg-white hover:text-ink"
                 aria-label={show ? "Hide password" : "Show password"}
               >
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -176,7 +176,7 @@ export function SiteGate({ children }: { children: React.ReactNode }) {
                 Enter <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex items-center justify-between px-2 text-[13px] text-white/55">
+            <div className="flex items-center justify-between px-2 text-[13px] text-ink/65">
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
@@ -193,10 +193,10 @@ export function SiteGate({ children }: { children: React.ReactNode }) {
           </form>
         </div>
 
-        <p className="relative mt-8 text-center text-sm text-white/45">
+        <p className="relative mt-8 text-center text-sm text-ink/60">
           Humans for humans · <span className="font-arabic text-base">الناس للناس</span>
         </p>
-        <p className="relative mt-1 text-center text-xs text-white/35">Questions? givingramadan@gmail.com</p>
+        <p className="relative mt-1 text-center text-xs text-ink/45">Questions? givingramadan@gmail.com</p>
       </div>
     </>
   );

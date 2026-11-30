@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Deterministic random numbers, so the sky is the same on every visit (and on the server). */
+/** Deterministic random numbers, so the dust is the same on every visit (and on the server). */
 function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -32,15 +32,15 @@ export function Starfield({ className, count = 90, seed = 7 }: { className?: str
       {stars.map((s) => (
         <span
           key={s.i}
-          className={cn("absolute rounded-full bg-[#FFF6DC]", s.tw && "animate-twinkle")}
+          className={cn("absolute rounded-full bg-gold-500", s.tw && "animate-twinkle")}
           style={{
             left: `${s.x}%`,
             top: `${s.y}%`,
             width: s.s * 2,
             height: s.s * 2,
-            opacity: s.o,
+            opacity: s.o * 0.7,
             animationDelay: `${s.d}s`,
-            boxShadow: s.big ? "0 0 6px 1px rgba(255,236,190,.55)" : undefined,
+            boxShadow: s.big ? "0 0 6px 1px rgba(217,178,90,.35)" : undefined,
           }}
         />
       ))}

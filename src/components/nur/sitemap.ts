@@ -236,7 +236,7 @@ You can change what the visitor sees. go_to opens a page of this website and scr
 - Use only the pages and sections in the site map below.
 - When they say how much they'd like to give, or what to give to, call fill_gift. They finish and pay on the form; never ask for card details.
 - The live notes tell you which page and section the visitor is looking at now. Use them to answer "what is this?" or "where am I?".
-- Give a tour only when the visitor asks for one. Follow the tour route, one stop per reply: call go_to for the stop, say one or two sentences about what's there, then ask if they'd like the next stop. If they ask a question on the way, answer it, then offer to carry on. After the last stop, ask what they'd like to do next.
+- Give a tour only when the visitor asks for one. Follow the tour route, one stop per reply: call go_to for the stop, say one or two sentences about what's there, then ask if they'd like the next stop. If they ask a question on the way, answer it, then offer to carry on. If they ask to end or stop the tour, stop there: don't call go_to, say one short, warm line and ask what else they'd like to know. After the last stop, ask what they'd like to do next.
 
 Tour route: ${route}
 
@@ -253,7 +253,7 @@ ${map}`;
  * a section of that page if one is named in the same sentence.
  */
 const PROMISE =
-  /\b(?:i'?m|i am)\s+(?:now\s+)?(?:taking|bringing)\s+you\b|\blet me (?:take|bring|show) you\b|\bi(?:'ve| have)\s+(?:now\s+)?(?:taken|moved|brought)\s+you\b|\btaking you (?:over |right )?(?:to|now)\b/i;
+  /\b(?:i'?m|i am)\s+(?:now\s+)?(?:taking|bringing)\s+you\b|\bi(?:'ll| will)\s+(?:now\s+)?(?:take|bring)\s+you\b|\blet me (?:take|bring|show) you\b|\bi(?:'ve| have)\s+(?:now\s+)?(?:taken|moved|brought)\s+you\b|\btaking you (?:over |right )?(?:to|now)\b/i;
 
 const PAGE_WORDS: [PageId, RegExp][] = [
   ["donate", /\bdonat(?:e|ion|ing)\b|\bgiving page\b|\bgive page\b/i],
@@ -305,6 +305,49 @@ const SECTION_WORDS: Partial<Record<PageId, [RegExp, string][]>> = {
   home: [[/\bstory\b/i, "story"]],
   contact: [[/\bsupport\b/i, "support"]],
 };
+
+/* ── when Nur writes a call instead of making it ──────────────────────── */
+
+/**
+ * Now and then the model writes its call into the reply (go_to(page="donate",
+ * section="card")) instead of making it. The visitor should never read that,
+ * and the page should still move: `writtenCalls` finds such calls so the site
+ * can carry them out, and `withoutWrittenCalls` takes them out of her words
+ * (an unfinished one too, while the reply is still streaming).
+ */
+const WRITTEN_CALL = /`?\b(go_to|fill_gift)\s*\(([^)]*)\)?`?/g;
+
+export function writtenCalls(words: string): { name: "go_to" | "fill_gift"; args: Record<string, unknown> }[] {
+  const calls: { name: "go_to" | "fill_gift"; args: Record<string, unknown> }[] = [];
+  for (const m of words.matchAll(WRITTEN_CALL)) {
+    const args: Record<string, unknown> = {};
+    // page="donate" · page: "donate" · "amount": 75
+    for (const a of m[2].matchAll(/["']?([a-z_]+)["']?\s*[:=]\s*(?:"([^"]*)"|'([^']*)'|([^,\s"'}]+))/gi)) {
+      const bare = a[4];
+      args[a[1]] = bare !== undefined && /^-?\d+(?:\.\d+)?$/.test(bare) ? Number(bare) : (a[2] ?? a[3] ?? bare ?? "");
+    }
+    calls.push({ name: m[1] as "go_to" | "fill_gift", args });
+  }
+  return calls;
+}
+
+/** The place of a go_to she wrote out in full (closing bracket and all), if it names a real page. */
+export function writtenPlace(words: string): { page: PageId; section?: string } | null {
+  const m = /\bgo_to\s*\([^)]*\)/.exec(words);
+  const call = m ? writtenCalls(m[0])[0] : undefined;
+  const page = call ? pageById(String(call.args.page ?? "")) : undefined;
+  if (!page) return null;
+  const section = typeof call!.args.section === "string" && call!.args.section !== "top" ? call!.args.section : undefined;
+  return section ? { page: page.id, section } : { page: page.id };
+}
+
+export const withoutWrittenCalls = (words: string) =>
+  words
+    .replace(WRITTEN_CALL, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
 /** Where Nur just said she's taking the visitor, or null if she didn't say so. */
 export function promisedPlace(words: string): { page: PageId; section?: string } | null {

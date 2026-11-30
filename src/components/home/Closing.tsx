@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { FAQS, LINKS, PARTNERS, PEOPLE } from "@/content/site";
+import { FAQS, IMPACT, LINKS, PARTNERS, PEOPLE } from "@/content/site";
 import { Img, Marquee, Reveal, SectionHead } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
 
@@ -68,32 +68,54 @@ export function Partners() {
 
 export function JoinCta() {
   return (
-    <section data-nav="dark" className="relative isolate overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <Img src="/media/2025-humans-for-humans" alt="" sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#031c22]/95 via-[#031c22]/75 to-[#031c22]/30" />
-      </div>
-      <div className="container py-24 sm:py-32 lg:py-40">
-        <Reveal className="max-w-2xl">
-          <p className="eyebrow text-gold-300">Volunteer</p>
-          <h2 className="display-lg mt-5 text-white">
+    <section className="dawn relative isolate overflow-hidden">
+      <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
+      <div className="container grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16 lg:py-32">
+        <Reveal className="lg:col-span-6">
+          <p className="eyebrow flex items-center gap-2 text-brand-700">
+            <span className="h-px w-6 bg-brand-700/40" />
+            Volunteer
+          </p>
+          <h2 className="display-lg mt-5 text-ink">
             There&apos;s a place <span className="serif-accent gold-text">for you.</span>
           </h2>
-          <p className="lede mt-6 text-white/75">
+          <p className="lede mt-6 max-w-xl text-ink/75">
             Pack lunch bags, hand out winter kits, run a camp station. Volunteering is open all year in the GTA, Hamilton, Waterloo and
             Ottawa. No experience needed, just show up.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn bg-white text-ink hover:bg-white/90">
+            <a href={LINKS.volunteerForm} target="_blank" rel="noopener noreferrer" className="btn-ink">
               Sign up to volunteer <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
-            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+            <a href={LINKS.whatsappGTA} target="_blank" rel="noopener noreferrer" className="btn-outline">
               WhatsApp community <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
           </div>
-          <p className="mt-6 text-[13px] text-white/55">
+          <p className="mt-6 max-w-xl text-[13px] text-ink/60">
             Welcome to the 2027–28 team. The core team opens applications once a year; follow @ramadan.giving for the next round.
           </p>
+        </Reveal>
+        <Reveal delay={120} className="lg:col-span-6">
+          <div className="relative">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[36px] bg-brand-100 shadow-lift ring-1 ring-black/5">
+              <Img
+                src="/media/2025-humans-for-humans"
+                alt="Volunteers seen from behind in Humans for Humans hoodies, on their way to a distribution"
+                sizes="(max-width: 1024px) 100vw, 46vw"
+              />
+            </div>
+            <div className="glass absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl px-4 py-3 sm:left-8">
+              <span className="font-display text-2xl font-semibold tracking-tight text-gold-700">
+                {IMPACT.team.value}
+                {IMPACT.team.suffix}
+              </span>
+              <span className="text-[13px] leading-tight text-ink/75">
+                on the team,
+                <br />
+                all volunteers
+              </span>
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>
