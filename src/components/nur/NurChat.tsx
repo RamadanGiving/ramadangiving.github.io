@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowUp, AudioLines, Compass, EyeOff, Mic, MicOff, PhoneOff, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowUp, AudioLines, Compass, EyeOff, Mic, MicOff, PhoneOff, X } from "lucide-react";
 import type { NurReply } from "./brain";
 import type { LiveState } from "./eesi";
 import { NurFace } from "./NurFace";
@@ -37,12 +37,6 @@ interface Props {
   setDraft: (v: string) => void;
   onSend: (q: string) => void;
   onClose: () => void;
-  voiceOn: boolean;
-  canVoice: boolean;
-  onToggleVoice: () => void;
-  listening: boolean;
-  canListen: boolean;
-  onToggleListen: () => void;
   onTour: () => void;
   hidden: boolean;
   onHide: () => void;
@@ -128,11 +122,6 @@ export function NurChat(p: Props) {
                 <IconBtn label="Take the tour" onClick={p.onTour}>
                   <Compass className="h-[17px] w-[17px]" />
                 </IconBtn>
-                {p.canVoice && !p.canLive && (
-                  <IconBtn label={p.voiceOn ? "Mute Nur's voice" : "Hear Nur's voice"} onClick={p.onToggleVoice} active={p.voiceOn}>
-                    {p.voiceOn ? <Volume2 className="h-[17px] w-[17px]" /> : <VolumeX className="h-[17px] w-[17px]" />}
-                  </IconBtn>
-                )}
                 <IconBtn label="Hide Nur" onClick={p.onHide}>
                   <EyeOff className="h-[17px] w-[17px]" />
                 </IconBtn>
@@ -143,6 +132,23 @@ export function NurChat(p: Props) {
             </div>
 
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+              {p.messages.length === 0 && !p.typing && (
+                <div className="flex h-full flex-col justify-end gap-3 pb-1">
+                  <p className="px-1 text-[0.9rem] text-muted-foreground">Ask Nur about Ramadan Giving:</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["Our highlights", "What's coming up?", "How can I volunteer?", "How do I donate?", "Give me a tour"].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => p.onSend(c)}
+                        className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-ink ring-1 ring-black/10 transition hover:ring-black/30"
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {p.messages.map((m) =>
                 m.from === "you" ? (
                   <div key={m.id} className="flex justify-end">
@@ -228,31 +234,19 @@ export function NurChat(p: Props) {
                   ref={inputRef}
                   value={p.draft}
                   onChange={(e) => p.setDraft(e.target.value)}
-                  placeholder={p.listening ? "Listening…" : "Ask about events, programs, giving…"}
+                  placeholder="Ask about events, programs, giving…"
                   className="min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink/40"
                   aria-label="Your question for Nur"
                   dir="auto"
                   enterKeyHint="send"
                 />
-                {p.canLive ? (
+                {p.canLive && (
                   <button
                     type="button"
                     onClick={p.onStartLive}
                     aria-label="Talk to Nur, live"
                     title="Talk to Nur, live"
                     className="grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-black/5 hover:text-ink"
-                  >
-                    <Mic className="h-[18px] w-[18px]" />
-                  </button>
-                ) : p.canListen && (
-                  <button
-                    type="button"
-                    onClick={p.onToggleListen}
-                    aria-label={p.listening ? "Stop listening" : "Ask with your voice"}
-                    className={cn(
-                      "grid h-9 w-9 place-items-center rounded-full transition",
-                      p.listening ? "bg-gold-400 text-ink ring-4 ring-gold-300/50" : "text-ink/60 hover:bg-black/5 hover:text-ink",
-                    )}
                   >
                     <Mic className="h-[18px] w-[18px]" />
                   </button>
