@@ -755,6 +755,34 @@
   }
 }
 
+/* What Nur is showing: a gold ring that comes and goes (an outline, so nothing moves) */
+.nur-spot {
+  outline: 3px solid rgb(217 178 90 / 0);
+  outline-offset: 10px;
+  animation: nur-spot 2.6s ease-out both;
+}
+@keyframes nur-spot {
+  0% {
+    outline-color: rgb(217 178 90 / 0);
+    outline-offset: 22px;
+  }
+  18%,
+  72% {
+    outline-color: rgb(217 178 90 / 0.95);
+    outline-offset: 10px;
+  }
+  100% {
+    outline-color: rgb(217 178 90 / 0);
+    outline-offset: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nur-spot {
+    animation: none;
+    outline-color: rgb(217 178 90 / 0.95);
+  }
+}
+
 /* Nur steps aside while the phone menu is open */
 html[data-sheet-open] .pet {
   opacity: 0;

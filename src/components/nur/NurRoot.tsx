@@ -5,12 +5,17 @@
  * site. She waits on the gate, then roams the page corner, offers a tour, says a
  * line when you reach a part of the home page, and opens a conversation when
  * tapped (or from "Ask Nur" in the bar).
+ *
+ * On EESI she can move the page herself (go_to, fill_gift in sitemap.ts), in the
+ * chat and on a live call, and she always knows which page and section the
+ * visitor is looking at. Her tour is hers too: page by page, in her own words.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ASIDES, TOUR, think, type NurReply } from "./brain";
 import { NurChat, type ChatMessage, type LiveView } from "./NurChat";
-import { NurText, canTalkLive, eesiConfigured, primeAudio, startLive, type LiveCall } from "./eesi";
+import { NurText, canTalkLive, eesiConfigured, primeAudio, startLive, type LiveCall, type ToolRunner } from "./eesi";
+import { GIFT_CAUSES, SITE, pageAt, pageById, placeName, promisedPlace, tourStop } from "./sitemap";
 
 export interface PetController {
   stage(at: () => { x: number; y: number }, opts?: { size?: number }): void;
@@ -80,6 +85,59 @@ const tidy = (t: string) => t.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, ""
 
 const LIVE_OFF: LiveView = { state: "off", caption: "", disclosure: "", muted: false, error: "" };
 
+/** Asking for a tour, in so many words (the local brain's net is wider). */
+const TOUR_ASK = /\b(tour|show me around|walk me (through|around))\b|جولة/i;
+const TOUR_QUESTION = "Give me a tour";
+const TOUR_CHIPS = ["Next stop", "End the tour"];
+const AFTER_TOUR_CHIPS = ["How do I donate?", "How can I volunteer?", "What's coming up?"];
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Scroll so `el` sits just under the site's bar (or a section's own scroll margin). */
+function scrollToEl(el: HTMLElement | null) {
+  const behavior: ScrollBehavior = reducedMotion() ? "auto" : "smooth";
+  if (!el || el.id === "top") return window.scrollTo({ top: 0, behavior });
+  const bar = document.querySelector("[data-site-nav]")?.getBoundingClientRect().height ?? 72;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const offset = Math.max(margin, bar + 16);
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset), behavior });
+}
+
+/** A gold ring around what Nur is showing: a card, or a big section's heading. */
+function spotlight(el: HTMLElement | null) {
+  if (!el) return;
+  const target = el.offsetHeight > window.innerHeight * 0.9 ? (el.querySelector("h1, h2, h3") as HTMLElement | null) ?? el : el;
+  target.classList.remove("nur-spot");
+  void target.offsetWidth; // restart the animation
+  target.classList.add("nur-spot");
+  setTimeout(() => target.classList.remove("nur-spot"), 2700);
+}
+
+/** The live note Nur reads: the page and section on screen. */
+function placeNote(pathname: string, sectionId: string | null) {
+  const page = pageAt(pathname);
+  if (!page) {
+    const title = document.title.replace(/\s*[|·–-]\s*Ramadan Giving.*$/i, "").trim();
+    return `Now showing: ${title || "a page"} (${pathname}), which isn't in the site map.`;
+  }
+  return `Now showing: ${placeName(page, sectionId)} (page "${page.id}"${sectionId ? `, section "${sectionId}"` : ""}).`;
+}
+
+/** The section the visitor is looking at: the innermost one across the upper third of the screen. */
+function sectionInView(sections: { id: string }[]) {
+  const line = window.innerHeight * 0.35;
+  let best: { id: string; h: number } | null = null;
+  let lastAbove: string | null = null;
+  for (const s of sections) {
+    const el = document.getElementById(s.id);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top <= line) lastAbove = s.id;
+    if (r.top <= line && r.bottom > line && (!best || r.height < best.h)) best = { id: s.id, h: r.height };
+  }
+  return best?.id ?? lastAbove;
+}
+
 export function NurRoot({ children }: { children: React.ReactNode }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const petRef = useRef<PetController | null>(null);
@@ -95,16 +153,26 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [live, setLive] = useState<LiveView>(LIVE_OFF);
+  const [compact, setCompact] = useState(false);
   const liveRef = useRef<LiveCall | null>(null);
   const textRef = useRef<NurText | null>(null);
   const eesiDownUntil = useRef(0);
   const [chatNotice, setChatNotice] = useState("");
 
   const chatOpenRef = useRef(false);
-  const touringRef = useRef(false);
+  const touringRef = useRef(false); // the scripted tour (no EESI) is running
+  const tourModeRef = useRef(false); // Nur is giving her tour in the chat
   const offeringRef = useRef(false);
   const gateRef = useRef(true);
   const greetedRef = useRef(false);
+  /** Where Nur last took the visitor, during the current reply. */
+  const movedRef = useRef<{ page: string; section: string | null; tourNext: string | null | undefined } | null>(null);
+  /** "Now showing: …", the live note Nur reads with every turn. */
+  const placeRef = useRef("");
+  /** A page opened because Nur said she was taking them there, before her own go_to. */
+  const keptRef = useRef<{ page: string; section?: string; at: number } | null>(null);
+  /** After Nur moves the page, her note stands while it scrolls into place. */
+  const holdPlaceUntil = useRef(0);
   chatOpenRef.current = chatOpen;
   gateRef.current = gate;
 
@@ -153,30 +221,156 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // ── conversation ─────────────────────────────────────────────────────────
-  const reply = useCallback(
-    (r: NurReply) => {
-      const pet = petRef.current;
-      const msg: ChatMessage = { id: nextId(), from: "nur", reply: r, words: 0 };
-      setMessages((m) => [...m, msg]);
-      if (r.mood && pet) pet.mood(r.mood, 1.6);
-      if (r.mood === "happy" && pet) pet.hop();
-      const total = r.say.split(/\s+/).length;
-      const reveal = (count: number) =>
-        setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, words: Math.max(x.words, count) } : x)));
-      let i = 0;
-      const t = setInterval(() => {
-        i += 1;
-        reveal(i);
-        pet?.speak(i % 2 ? 0.6 : 0.2);
-        if (i >= total) {
-          clearInterval(t);
-          pet?.speak(0);
+  // ── moving the page: what Nur's tools do ─────────────────────────────────
+  const note = useCallback((text: string) => setMessages((m) => [...m, { id: nextId(), from: "note", text, words: 0 }]), []);
+
+  /** Open a page, wait for it, bring a section into view and point at it. */
+  const navigate = useCallback(
+    async (pageId: string, sectionId?: string | null, query = "") => {
+      const page = pageById(pageId);
+      if (!page) return { ok: false, error: `There's no page "${pageId}". Pages: ${SITE.map((p) => p.id).join(", ")}.` };
+      const wanted = sectionId && sectionId !== "top" ? sectionId : null;
+      const section = wanted ? page.sections.find((s) => s.id === wanted) ?? null : null;
+      const onPage = pageAt(window.location.pathname)?.id === page.id;
+      if (!onPage || query) router.push(`${page.path}${query}`);
+
+      // Wait for the page (and the section) to be on screen.
+      const domId = section?.id ?? (page.id === "home" ? "top" : null);
+      let el: HTMLElement | null = null;
+      for (let i = 0; i < 45; i++) {
+        if (pageAt(window.location.pathname)?.id === page.id) {
+          el = domId ? document.getElementById(domId) : null;
+          if (!domId || el) break;
         }
-      }, 55);
+        await wait(100);
+      }
+      if (pageAt(window.location.pathname)?.id !== page.id) return { ok: false, error: `The ${page.title} page didn't open. Try again, or tell the visitor where to find it.` };
+      if (!onPage) await wait(250); // let the new page settle
+      el = domId ? document.getElementById(domId) : null;
+      const shown = section && el ? section : null; // a section in the map that isn't on the page now: its top
+      scrollToEl(shown ? el : null);
+      // Images above can still be loading: check once more where it landed.
+      setTimeout(() => {
+        if (!shown || !el?.isConnected) return;
+        const top = el.getBoundingClientRect().top;
+        if (top < 40 || top > 200) scrollToEl(el);
+      }, 1100);
+      const pet = petRef.current;
+      setTimeout(() => {
+        spotlight(el);
+        if (el && pet) {
+          pet.look(el);
+          pet.mood("happy", 1);
+        }
+      }, 450);
+      if (window.innerWidth < 640 && chatOpenRef.current) setCompact(true);
+
+      const where = placeName(page, shown?.id);
+      note(where);
+      const place = placeNote(window.location.pathname, shown?.id ?? null);
+      placeRef.current = place;
+      holdPlaceUntil.current = Date.now() + 3000;
+      textRef.current?.setContext("page", place);
+      liveRef.current?.context("page", place);
+      const stop = tourStop(page.id, shown?.id ?? "top");
+      movedRef.current = { page: page.id, section: shown?.id ?? null, tourNext: stop?.next };
+      return {
+        ok: true,
+        now_showing: where,
+        ...(wanted && !shown
+          ? {
+              note: section
+                ? `The "${wanted}" section isn't on the page right now, so this is the top of ${page.title}.`
+                : `There's no "${wanted}" section on ${page.title}, so this is the top of the page. Its sections: ${page.sections.map((s) => s.id).join(", ") || "none"}.`,
+            }
+          : {}),
+        ...(stop ? { tour: stop } : {}),
+      };
     },
-    [],
+    [note, router],
   );
+
+  /** The card form on the Donate page, with an amount and a cause filled in. */
+  const fillGift = useCallback(
+    async (args: Record<string, unknown>) => {
+      const n = Math.floor(Number(args.amount));
+      const amount = n >= 1 && n <= 100000 ? n : undefined;
+      const cause = typeof args.cause === "string" && Object.prototype.hasOwnProperty.call(GIFT_CAUSES, args.cause) ? args.cause : undefined;
+      const fund = cause ? GIFT_CAUSES[cause] : undefined;
+      const q = new URLSearchParams();
+      if (amount) q.set("amount", String(amount));
+      if (fund) q.set("fund", fund);
+      const query = q.toString();
+      const onDonate = pageAt(window.location.pathname)?.id === "donate";
+      const moved = await navigate("donate", "card", onDonate || !query ? "" : `?${query}`);
+      if (!moved.ok) return moved;
+      setTimeout(() => window.dispatchEvent(new CustomEvent("rg:donate-prefill", { detail: { amount, fund } })), 200);
+      return {
+        ...moved,
+        filled_in: { amount_cad: amount ?? null, cause: cause ?? null },
+        note: "The visitor checks the form and pays there themselves.",
+      };
+    },
+    [navigate],
+  );
+
+  const runTool = useCallback<ToolRunner>(
+    async (name, args) => {
+      if (name === "go_to") {
+        const pageId = String(args.page ?? "");
+        const section = typeof args.section === "string" ? args.section : null;
+        // Already there: the page moved when she said she was taking them. Don't move it again,
+        // unless she names a section and her words didn't.
+        const kept = keptRef.current;
+        if (kept && kept.page === pageId && Date.now() - kept.at < 12_000 && (kept.section || !section || section === "top")) {
+          keptRef.current = null;
+          const page = pageById(pageId)!;
+          return { ok: true, now_showing: placeName(page, sectionInView(page.sections)) };
+        }
+        return navigate(pageId, section);
+      }
+      if (name === "fill_gift") return fillGift(args);
+      return { ok: false, error: `There's no tool called ${name}.` };
+    },
+    [navigate, fillGift],
+  );
+  const runToolRef = useRef(runTool);
+  runToolRef.current = runTool;
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+
+  /** The text conversation, made on first use with her tools and the visitor's place. */
+  const text = useCallback(() => {
+    if (!textRef.current) {
+      const t = new NurText();
+      t.onTool = (name, args) => runToolRef.current(name, args);
+      if (placeRef.current) t.setContext("page", placeRef.current);
+      textRef.current = t;
+    }
+    return textRef.current;
+  }, []);
+
+  // ── conversation ─────────────────────────────────────────────────────────
+  const reply = useCallback((r: NurReply) => {
+    const pet = petRef.current;
+    const msg: ChatMessage = { id: nextId(), from: "nur", reply: r, words: 0 };
+    setMessages((m) => [...m, msg]);
+    if (r.mood && pet) pet.mood(r.mood, 1.6);
+    if (r.mood === "happy" && pet) pet.hop();
+    const total = r.say.split(/\s+/).length;
+    const reveal = (count: number) =>
+      setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, words: Math.max(x.words, count) } : x)));
+    let i = 0;
+    const t = setInterval(() => {
+      i += 1;
+      reveal(i);
+      pet?.speak(i % 2 ? 0.6 : 0.2);
+      if (i >= total) {
+        clearInterval(t);
+        pet?.speak(0);
+      }
+    }, 55);
+  }, []);
 
   const startTourRef = useRef<() => void>(() => {});
 
@@ -187,6 +381,8 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       setMessages((m) => [...m, { id: nextId(), from: "you", text: q, words: 0 }]);
       setDraft("");
       petRef.current?.mood("surprised", 0.4);
+      if (TOUR_ASK.test(q)) tourModeRef.current = true;
+      if (/^end the tour/i.test(q)) tourModeRef.current = false;
 
       // On a live call, a typed question goes into the call.
       if (liveRef.current) {
@@ -195,12 +391,12 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
       }
 
       const local = think(q);
-      if (local.tour) {
-        startTourRef.current();
-        return;
-      }
-      // Without an EESI key (a local copy of the site), the built-in answers stand in.
+      // Without an EESI key (a local copy of the site), the built-in answers and tour stand in.
       if (!eesiConfigured()) {
+        if (local.tour) {
+          startTourRef.current();
+          return;
+        }
         setTyping(true);
         setTimeout(
           () => {
@@ -212,13 +408,14 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Nur answers through EESI; the site only adds its buttons under her words.
+      // Nur answers through EESI, moving the page herself when it helps; the
+      // site only adds its buttons under her words.
       setTyping(true);
+      movedRef.current = null;
       const id = nextId();
       let shown = false;
       const pet = petRef.current;
-      textRef.current ??= new NurText();
-      textRef.current
+      text()
         .ask(q, (soFar) => {
           const say = tidy(soFar);
           if (!say) return;
@@ -234,24 +431,34 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         .then((full) => {
           setTyping(false);
           pet?.speak(0);
-          const confident = local.intent !== "fallback";
-          const final: NurReply = {
-            intent: "eesi",
-            say: tidy(full),
-            actions: confident ? local.actions : undefined,
-            chips: confident ? local.chips : ["What's coming up?", "How can I volunteer?", "How do I donate?"],
-            mood: local.mood,
-          };
-          if (!final.say) throw new Error("empty");
+          // She wrote that she's taking them somewhere without calling go_to: take them.
+          const said = movedRef.current ? null : promisedPlace(full);
+          if (said) void navigate(said.page, said.section ?? null);
+          const moved = movedRef.current ?? (said ? { page: said.page, section: said.section ?? null, tourNext: undefined } : null);
+          const confident = local.intent !== "fallback" && !local.tour;
+          let chips = confident ? local.chips : ["What's coming up?", "How can I volunteer?", "How do I donate?"];
+          if (tourModeRef.current) {
+            if (moved && moved.tourNext === null) {
+              tourModeRef.current = false; // the last stop
+              chips = AFTER_TOUR_CHIPS;
+            } else chips = TOUR_CHIPS;
+          }
+          // She already took them there: keep only the buttons that go somewhere else.
+          const actions = confident ? local.actions?.filter((a) => a.external || !moved) : undefined;
+          const final: NurReply = { intent: "eesi", say: tidy(full), actions, chips, mood: local.mood };
+          if (!final.say) {
+            if (!moved) throw new Error("empty");
+            final.say = "Here you go.";
+          }
           setMessages((m) =>
             shown ? m.map((x) => (x.id === id ? { ...x, reply: final, streaming: false } : x)) : [...m, { id, from: "nur", reply: final, words: 1e6 }],
           );
           if (final.mood === "happy") pet?.hop();
         })
-        .catch(() => {
+        .catch((err: Error) => {
           setTyping(false);
           pet?.speak(0);
-          if (shown) return;
+          if (shown || err?.message === "superseded" || err?.message === "closed") return;
           setMessages((m) => [
             ...m,
             {
@@ -267,7 +474,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           ]);
         });
     },
-    [reply],
+    [navigate, reply, text],
   );
 
   // ── live voice on EESI ───────────────────────────────────────────────────
@@ -284,23 +491,31 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     const pet = petRef.current;
     setLive({ ...LIVE_OFF, state: "connecting" });
     try {
-      liveRef.current = await startLive({
-        state: (state) => {
-          setLive((l) => (l.state === state ? l : { ...l, state }));
-          pet?.listening(state === "listening");
+      liveRef.current = await startLive(
+        {
+          state: (state) => {
+            setLive((l) => (l.state === state ? l : { ...l, state }));
+            pet?.listening(state === "listening");
+          },
+          caption: (caption) => setLive((l) => ({ ...l, caption })),
+          replied: (say) => setMessages((m) => [...m, { id: nextId(), from: "nur", reply: { intent: "eesi-voice", say: tidy(say) }, words: 1e6 }]),
+          said: (heard) => setMessages((m) => [...m, { id: nextId(), from: "you", text: heard, words: 0 }]),
+          level: (v) => pet?.speak(v),
+          disclosure: (disclosure) => setLive((l) => ({ ...l, disclosure })),
+          tool: (name, args) => runToolRef.current(name, args),
+          promised: (place) => {
+            keptRef.current = { ...place, at: Date.now() };
+            void navigateRef.current(place.page, place.section ?? null);
+          },
+          ended: () => {
+            liveRef.current = null;
+            pet?.listening(false);
+            pet?.speak(0);
+            setLive((l) => ({ ...LIVE_OFF, error: l.state === "connecting" ? "Nur couldn't connect just now. You can still type." : "" }));
+          },
         },
-        caption: (caption) => setLive((l) => ({ ...l, caption })),
-        replied: (say) => setMessages((m) => [...m, { id: nextId(), from: "nur", reply: { intent: "eesi-voice", say: tidy(say) }, words: 1e6 }]),
-        said: (text) => setMessages((m) => [...m, { id: nextId(), from: "you", text, words: 0 }]),
-        level: (v) => pet?.speak(v),
-        disclosure: (disclosure) => setLive((l) => ({ ...l, disclosure })),
-        ended: () => {
-          liveRef.current = null;
-          pet?.listening(false);
-          pet?.speak(0);
-          setLive((l) => ({ ...LIVE_OFF, error: l.state === "connecting" ? "Nur couldn't connect just now. You can still type." : "" }));
-        },
-      });
+        placeRef.current ? { page: placeRef.current } : {},
+      );
     } catch (err) {
       liveRef.current = null;
       pet?.listening(false);
@@ -326,9 +541,8 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const greet = useCallback(() => {
     const id = nextId();
     let shown = false;
-    textRef.current ??= new NurText();
-    const chips = ["Our highlights", "What's coming up?", "How can I volunteer?", "Give me a tour"];
-    textRef.current
+    const chips = ["Give me a tour", "Our highlights", "What's coming up?", "How can I volunteer?"];
+    text()
       .greet((soFar) => {
         const say = tidy(soFar);
         if (!say) return;
@@ -355,7 +569,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
         // No hello is fine: the suggestions in the empty chat still invite a question.
         setMessages((m) => m.filter((x) => x.id !== id));
       });
-  }, []);
+  }, [text]);
 
   const openChat = useCallback(
     (question?: string) => {
@@ -379,17 +593,19 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     liveRef.current?.close();
     liveRef.current = null;
     textRef.current?.close();
+    tourModeRef.current = false;
+    setCompact(false);
     setChatOpen(false);
   }, []);
 
   // Open the EESI conversation with the panel, so its recording notice shows before the first question.
   useEffect(() => {
     if (!chatOpen || !eesiConfigured() || Date.now() < eesiDownUntil.current) return;
-    const text = (textRef.current ??= new NurText());
-    text.onDisclosure = (t) => setChatNotice(t);
-    if (text.disclosure) setChatNotice(text.disclosure);
-    text.warm();
-  }, [chatOpen]);
+    const t = text();
+    t.onDisclosure = (notice) => setChatNotice(notice);
+    if (t.disclosure) setChatNotice(t.disclosure);
+    t.warm();
+  }, [chatOpen, text]);
 
   // Stand on the panel while it's open; back to the corner when it closes.
   useEffect(() => {
@@ -424,8 +640,22 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     });
   }, [ready, openChat]);
 
-  // ── the guided tour of the home page ─────────────────────────────────────
+  // ── the tour ─────────────────────────────────────────────────────────────
   const startTour = useCallback(async () => {
+    // On EESI, Nur gives it herself, page by page (in the call, if there is one).
+    if (eesiConfigured()) {
+      tourModeRef.current = true;
+      if (liveRef.current) {
+        setMessages((m) => [...m, { id: nextId(), from: "you", text: TOUR_QUESTION, words: 0 }]);
+        liveRef.current.ask(TOUR_QUESTION);
+      } else if (chatOpenRef.current) ask(TOUR_QUESTION);
+      else {
+        greetedRef.current = true; // the tour is her hello
+        openChat(TOUR_QUESTION);
+      }
+      return;
+    }
+    // Without EESI: the scripted walk through the home page.
     const pet = petRef.current;
     if (!pet || touringRef.current) return;
     touringRef.current = true;
@@ -460,7 +690,7 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     }
     pet.offer([], () => {});
     touringRef.current = false;
-  }, [mouth, openChat, router]);
+  }, [ask, mouth, openChat, router]);
   startTourRef.current = startTour;
 
   // ── first visit: offer to show them around ───────────────────────────────
@@ -490,6 +720,36 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     }, 6500);
     return () => clearTimeout(t);
   }, [ready, gate, mouth, openChat, startTour]);
+
+  // ── where the visitor is: a live note Nur reads with every turn ─────────
+  useEffect(() => {
+    if (gate) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const update = () => {
+      timer = null;
+      const held = holdPlaceUntil.current - Date.now();
+      if (held > 0) {
+        timer = setTimeout(update, held + 50);
+        return;
+      }
+      const page = pageAt(window.location.pathname);
+      const place = placeNote(window.location.pathname, page ? sectionInView(page.sections) : null);
+      if (place === placeRef.current) return;
+      placeRef.current = place;
+      textRef.current?.setContext("page", place);
+      liveRef.current?.context("page", place);
+    };
+    const soon = () => {
+      if (!timer) timer = setTimeout(update, 450);
+    };
+    const first = setTimeout(update, 700);
+    window.addEventListener("scroll", soon, { passive: true });
+    return () => {
+      clearTimeout(first);
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("scroll", soon);
+    };
+  }, [pathname, gate]);
 
   // ── asides: one line as you reach each part of the home page ────────────
   useEffect(() => {
@@ -602,6 +862,8 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
           onEndLive={endLive}
           onMuteLive={toggleMuteLive}
           notice={chatNotice}
+          compact={compact}
+          onCompact={setCompact}
         />
       )}
     </NurContext.Provider>
