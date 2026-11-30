@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowUp, AudioLines, ChevronDown, ChevronUp, Compass, CornerDownRight, EyeOff, Mic, MicOff, PhoneOff, X } from "lucide-react";
 import type { NurReply } from "./brain";
-import type { LiveState } from "./eesi";
+import { BUILD, type LiveState } from "./eesi";
 import { NurFace } from "./NurFace";
 import { cn } from "@/lib/utils";
 
@@ -226,7 +226,7 @@ export function NurChat(p: Props) {
                   </div>
                 </div>
                 <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
-                  {p.live.disclosure || "Live voice by EESI. Speak naturally; you can interrupt Nur anytime."}
+                  {p.live.disclosure || "Live voice by EESI. Speak naturally; you can interrupt Nur anytime."} <BuildStamp />
                 </p>
               </div>
             ) : (
@@ -280,7 +280,7 @@ export function NurChat(p: Props) {
               </div>
               <p className="mt-2 px-2 text-center text-[11px] leading-tight text-muted-foreground">
                 {p.notice ? `${p.notice} ` : ""}Nur answers from this site and can make mistakes. For anything personal, or a zakat ruling, ask the
-                team: givingramadan@gmail.com
+                team: givingramadan@gmail.com <BuildStamp />
               </p>
             </form>
             )}
@@ -288,6 +288,15 @@ export function NurChat(p: Props) {
         </div>
       )}
     </>
+  );
+}
+
+/** Which build of the site this is (its commit), so a report of a problem names the code it ran on. */
+function BuildStamp() {
+  return (
+    <span className="whitespace-nowrap text-ink/30" title="The version of this site">
+      · v{BUILD}
+    </span>
   );
 }
 

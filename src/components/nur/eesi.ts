@@ -4,10 +4,12 @@
  * Nur, live, on the EESI realtime API.
  *
  * The browser talks to wss://api.eesi.ai/v1/realtime directly: text chat with
- * text-only replies, and live voice (16 kHz PCM16 up, Nur's voice back, barge-in,
- * captions both ways). Mirrors eesi.ai's own client (memo/js/nur/live.js),
- * including its tool loop: Nur moves the page with function tools (sitemap.ts)
- * and reads where the visitor is from live context (eesi.context.update).
+ * text-only replies, and live voice calls. A call follows EESI's own SDK for web
+ * pages (eesi: sdk/typescript/src/browser and src/nur/session.ts): its audio
+ * (audio.ts), its rule for a visitor talking over Nur (lower her, then resume or
+ * cut), and its reports of what the speakers have played. Nur moves the page with
+ * function tools (sitemap.ts) and reads where the visitor is from live context
+ * (eesi.context.update).
  *
  * The key comes from NEXT_PUBLIC_EESI_API_KEY at build time, sent as the
  * OpenAI-style `openai-insecure-api-key.<key>` WebSocket subprotocol. Because the
@@ -16,18 +18,15 @@
  * the local brain.
  */
 import { buildKnowledge } from "@/content/knowledge";
+import { VOICE_RATE, fromBase64, openCallAudio } from "./audio";
 import { NUR_TOOLS, promisedPlace, siteGuide, type PageId } from "./sitemap";
 
 const KEY = process.env.NEXT_PUBLIC_EESI_API_KEY ?? "";
 const BASE = (process.env.NEXT_PUBLIC_EESI_REALTIME_URL || "wss://api.eesi.ai/v1/realtime").replace(/\/+$/, "");
-const URL_ = `${BASE}?model=nur-v1`;
-/** The microphone goes up at 16 kHz (EESI's input rate). */
-const WIRE_RATE = 16000;
-/**
- * Nur's voice comes back at 24 kHz, as eesi.ai's WebRTC calls get it: a client
- * that declares no output rate is served at 16 kHz, a narrowband copy.
- */
-const VOICE_RATE = 24000;
+/** `source` is our own label: these sessions show as "ramadangiving" in EESI's Sessions list. */
+const URL_ = `${BASE}?model=nur-v1&source=ramadangiving`;
+/** The build this page came from (the commit), for the call's record and the chat's footer. */
+export const BUILD = (process.env.NEXT_PUBLIC_BUILD ?? "").slice(0, 7) || "local";
 
 /**
  * Nur's own voice in EESI's library ("Nur", ev_a68b5c50), pinned by id. A name
@@ -432,174 +431,6 @@ export class NurText {
 
 /* ── live voice ───────────────────────────────────────────────────────── */
 
-let playCtx: AudioContext | null = null;
-let micCtx: AudioContext | null = null;
-
-/** Call from inside the click that starts a call: browsers only start audio on a gesture. */
-export function primeAudio() {
-  try {
-    playCtx ??= new AudioContext();
-    void playCtx.resume();
-  } catch {
-    playCtx = null;
-  }
-  try {
-    micCtx ??= new AudioContext({ sampleRate: WIRE_RATE });
-    void micCtx.resume();
-  } catch {
-    try {
-      micCtx ??= new AudioContext();
-      void micCtx.resume();
-    } catch {
-      micCtx = null;
-    }
-  }
-}
-
-const WORKLET_SRC = `class PcmCapture extends AudioWorkletProcessor {
-  process(inputs) {
-    const ch = inputs[0] && inputs[0][0];
-    if (ch && ch.length) { const f = new Float32Array(ch.length); f.set(ch); this.port.postMessage(f, [f.buffer]); }
-    return true;
-  }
-}
-registerProcessor('rg-pcm-capture', PcmCapture);`;
-let workletUrl: string | null = null;
-
-function resample(samples: Float32Array, from: number, to: number) {
-  if (from === to) return samples;
-  const ratio = from / to;
-  const out = new Float32Array(Math.floor(samples.length / ratio));
-  for (let i = 0; i < out.length; i++) {
-    const at = i * ratio;
-    const lo = Math.floor(at);
-    const hi = Math.min(lo + 1, samples.length - 1);
-    out[i] = samples[lo] + (samples[hi] - samples[lo]) * (at - lo);
-  }
-  return out;
-}
-
-function toBase64Pcm16(samples: Float32Array) {
-  const pcm = new Int16Array(samples.length);
-  for (let i = 0; i < samples.length; i++) {
-    const v = Math.max(-1, Math.min(1, samples[i]));
-    pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
-  }
-  const bytes = new Uint8Array(pcm.buffer);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-
-async function startMicrophone(stream: MediaStream, onChunk: (b64: string) => void) {
-  primeAudio();
-  const ctx = micCtx!;
-  workletUrl ??= URL.createObjectURL(new Blob([WORKLET_SRC], { type: "text/javascript" }));
-  await Promise.all([ctx.resume(), playCtx?.resume(), ctx.audioWorklet.addModule(workletUrl)]);
-  const chunk = Math.round(ctx.sampleRate / 10); // ~100 ms
-  let pending: Float32Array[] = [];
-  let count = 0;
-  const node = new AudioWorkletNode(ctx, "rg-pcm-capture");
-  node.port.onmessage = (e: MessageEvent<Float32Array>) => {
-    pending.push(e.data);
-    count += e.data.length;
-    if (count < chunk) return;
-    const merged = new Float32Array(count);
-    let at = 0;
-    for (const p of pending) {
-      merged.set(p, at);
-      at += p.length;
-    }
-    pending = [];
-    count = 0;
-    onChunk(toBase64Pcm16(resample(merged, ctx.sampleRate, WIRE_RATE)));
-  };
-  const source = ctx.createMediaStreamSource(stream);
-  source.connect(node);
-  return () => {
-    stream.getTracks().forEach((t) => t.stop());
-    source.disconnect();
-    node.disconnect();
-  };
-}
-
-function createPlayer(onLevel: (v: number) => void) {
-  primeAudio();
-  const ctx = playCtx!;
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 512;
-  // Played through an <audio> element, as eesi.ai does, so the browser's echo
-  // cancellation hears it and Nur doesn't answer her own voice.
-  const destination = ctx.createMediaStreamDestination();
-  analyser.connect(destination);
-  const speaker = new Audio();
-  speaker.srcObject = destination.stream;
-  const data = new Float32Array(analyser.fftSize);
-  const live = new Set<AudioBufferSourceNode>();
-  let playhead = 0;
-  let raf = 0;
-  const meter = () => {
-    analyser.getFloatTimeDomainData(data);
-    let sum = 0;
-    for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
-    onLevel(Math.min(1, Math.sqrt(sum / data.length) * 5.5));
-    raf = live.size ? requestAnimationFrame(meter) : 0;
-    if (!raf) onLevel(0);
-  };
-  return {
-    async start() {
-      await ctx.resume();
-      await speaker.play();
-    },
-    get playing() {
-      return live.size > 0;
-    },
-    enqueue(b64: string) {
-      const bin = atob(b64);
-      const n = bin.length >> 1;
-      if (!n) return;
-      const buf = ctx.createBuffer(1, n, VOICE_RATE);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) {
-        const v = (bin.charCodeAt(2 * i + 1) << 8) | bin.charCodeAt(2 * i);
-        ch[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(analyser);
-      const at = Math.max(playhead, ctx.currentTime + 0.06);
-      src.start(at);
-      playhead = at + buf.duration;
-      live.add(src);
-      src.onended = () => {
-        live.delete(src);
-        src.disconnect();
-      };
-      if (!raf) raf = requestAnimationFrame(meter);
-    },
-    flush() {
-      for (const s of live) {
-        try {
-          s.stop();
-        } catch {
-          /* already done */
-        }
-      }
-      live.clear();
-      playhead = ctx.currentTime;
-    },
-    close() {
-      this.flush();
-      cancelAnimationFrame(raf);
-      speaker.pause();
-      speaker.srcObject = null;
-      destination.stream.getTracks().forEach((t) => t.stop());
-      analyser.disconnect();
-      onLevel(0);
-    },
-  };
-}
-
 export type LiveState = "connecting" | "listening" | "thinking" | "speaking" | "off";
 
 export interface LiveHandlers {
@@ -634,25 +465,32 @@ const voiceOf = (ev: Event) => {
   return session?.audio?.output?.voice ?? session?.voice;
 };
 
+/** Words the recogniser should expect, so "the site" isn't heard as "the side" (the SDK sends its character's names the same way). */
+const HOTWORDS = "Nur, Ramadan Giving, zakat, sadaqah, iftar, Eid, Camp Giving, e-transfer, LaunchGood, Mississauga, Cairo";
+
+/** How often the page tells EESI what the speakers have played, and keeps the socket alive. */
+const STATUS_INTERVAL_MS = 250;
+const KEEPALIVE_INTERVAL_MS = 60_000;
+/** A lowered reply comes back up by itself if EESI never says resume or cut. */
+const HELD_TIMEOUT_MS = 3000;
+
 /**
  * Start a live call. Rejects if the microphone is refused or EESI can't be
  * reached. `context` is the live state to start with.
  */
 export async function startLive(on: LiveHandlers, context: Record<string, string> = {}): Promise<LiveCall> {
-  primeAudio();
   on.state("connecting");
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
-  const ws = openSocket();
-  const send = (ev: object) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(ev));
-  const player = createPlayer(on.level);
+  let ws: WebSocket | null = null;
+  const send = (ev: object) => {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(ev));
+  };
   const sentContext = new Map<string, string>();
-  let stopMic: (() => void) | null = null;
+  let ready = false; // the session is configured: the microphone may flow
   let muted = false;
   let active = false; // a reply is in flight
   let answered = false; // tool results went back during this reply
   let stalled: ReturnType<typeof setTimeout> | undefined;
+  let held: ReturnType<typeof setTimeout> | undefined;
   let caption = "";
   let closed = false;
   let current: string | null = null;
@@ -664,6 +502,31 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   let toolsSeen = false;
   let toolResends = 0;
   let toolsCheck: ReturnType<typeof setTimeout> | undefined;
+  // What the speakers have had of the reply now playing (the SDK's playout ledger).
+  let play = { responseId: "", received: 0, discarded: 0, flushed: false };
+  let lastKeepalive = Date.now();
+  // Nur speaks first: a plain create with nothing said yet, so her live talker
+  // opens the call like any other reply. The talker only takes it once the
+  // session has some microphone audio, so the hello waits for ~300 ms of it.
+  let greeted = false;
+  let frames = 0;
+  const greet = () => {
+    if (greeted || closed || !ready) return;
+    greeted = true;
+    send(PLAIN_REPLY);
+  };
+
+  // The microphone, then the audio context, as EESI's SDK opens them.
+  const audio = await openCallAudio({
+    frame(b64) {
+      if (!ready || muted || closed) return;
+      send({ type: "input_audio_buffer.append", audio: b64 });
+      if (++frames === 15) greet();
+    },
+    level: on.level,
+  });
+  const audible = () => audio.bufferedSeconds() > 0;
+
   // A partial update names the voice too (EESI's SDK does: an older gateway
   // pinned its default voice on an update that named none).
   const toolsUpdate = { type: "session.update", session: { type: "realtime", ...WITH_TOOLS, audio: { output: { voice: NUR_VOICE } } } };
@@ -678,19 +541,52 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
     on.promised(place);
   };
 
-  const settle = () => on.state(active && !player.playing ? "thinking" : player.playing ? "speaking" : "listening");
-  const tick = setInterval(() => !closed && settle(), 250);
+  const settle = () => on.state(active && !audible() ? "thinking" : audible() ? "speaking" : "listening");
+
+  /** What the speakers have played, so EESI knows what the visitor heard (and what Nur's echo is). */
+  const report = () => {
+    if (!ready || closed) return;
+    if (play.responseId) {
+      const buffered = audio.bufferedSeconds();
+      const pending = Math.round(buffered * VOICE_RATE);
+      const bufferedMs = Math.round(buffered * 1000);
+      send({
+        type: "eesi.output.status",
+        active: bufferedMs > 0,
+        available: true,
+        buffered_ms: bufferedMs,
+        playback: {
+          response_id: play.responseId,
+          sample_rate: VOICE_RATE,
+          received_samples: play.received,
+          rendered_samples: Math.max(0, play.received - play.discarded - pending),
+          discarded_samples: play.discarded,
+          flushed: play.flushed,
+          clock_running: bufferedMs > 0,
+          muted: false,
+        },
+      });
+    }
+    if (Date.now() - lastKeepalive > KEEPALIVE_INTERVAL_MS) {
+      lastKeepalive = Date.now();
+      send({ type: "eesi.keepalive" });
+    }
+  };
+  const tick = setInterval(() => {
+    if (closed) return;
+    settle();
+    report();
+  }, STATUS_INTERVAL_MS);
 
   const end = (reason: string) => {
     if (closed) return;
     closed = true;
     clearInterval(tick);
     clearTimeout(stalled);
+    clearTimeout(held);
     clearTimeout(toolsCheck);
-    stopMic?.();
-    stream.getTracks().forEach((t) => t.stop());
-    player.close();
-    if (ws.readyState <= WebSocket.OPEN) ws.close(1000, "visitor ended the call");
+    audio.close();
+    if (ws && ws.readyState <= WebSocket.OPEN) ws.close(1000, "visitor ended the call");
     on.state("off");
     on.ended(reason);
   };
@@ -698,12 +594,20 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   /** Stop the reply in flight (the visitor talked over it, or asked something else). */
   const drop = () => {
     if (current) cancelled.add(current);
-    player.flush();
+    const dropped = audio.flush();
+    // A reply lowered and then cut gets no resume: bring the level back for the next one.
+    audio.duck(false);
+    clearTimeout(held);
+    if (dropped) {
+      play.discarded += Math.min(dropped, Math.max(0, play.received - play.discarded));
+      play.flushed = true;
+    }
     if (active && caption.trim()) on.replied(caption.trim());
     active = false;
     answered = false;
     clearTimeout(stalled);
     caption = "";
+    report();
     settle();
   };
 
@@ -720,7 +624,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
     }
   };
 
-  ws.addEventListener("message", (e) => {
+  const onMessage = (e: MessageEvent) => {
     if (closed) return;
     let ev: Event;
     try {
@@ -746,10 +650,24 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         }
         break;
       }
-      case "input_audio_buffer.speech_started":
+      case "input_audio_buffer.speech_started": {
         movedSinceHeard = false;
-        if (ev.interrupt_response === false || ev.eesi_late) break;
-        drop();
+        if (ev.interrupt_response === false) {
+          // Held, not cut: EESI is deciding whether that was a "mm-hm" or an
+          // interruption. Lower her voice until it says resume or cut.
+          if (audible()) {
+            audio.duck(true);
+            clearTimeout(held);
+            held = setTimeout(() => audio.duck(false), HELD_TIMEOUT_MS);
+          }
+          break;
+        }
+        if (!ev.eesi_late && (audible() || active)) drop();
+        break;
+      }
+      case "eesi.output.resume":
+        clearTimeout(held);
+        audio.duck(false);
         break;
       case "output_audio_buffer.cleared":
         if (!id || id === current) drop();
@@ -763,10 +681,18 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         settle();
         break;
       case "response.output_audio.delta":
-      case "response.audio.delta":
-        player.enqueue(String(ev.delta ?? ""));
+      case "response.audio.delta": {
+        const pcm = fromBase64(String(ev.delta ?? ""));
+        if (!pcm.length) break;
+        const rid = id ?? current ?? "";
+        const first = rid !== play.responseId;
+        if (first) play = { responseId: rid, received: 0, discarded: 0, flushed: false };
+        play.received += pcm.length;
+        audio.play(pcm);
+        if (first) report();
         settle();
         break;
+      }
       case "response.output_audio_transcript.delta":
       case "response.audio_transcript.delta": {
         const d = String(ev.delta ?? "");
@@ -817,8 +743,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         break;
       }
     }
-  });
-  ws.addEventListener("close", (e) => end(e.code === 1000 ? "ended" : e.reason || "connection closed"));
+  };
 
   const setContext = (key: string, text: string) => {
     if (sentContext.get(key) === text) return;
@@ -827,7 +752,11 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   };
 
   try {
-    await onceOpen(ws);
+    const socket = openSocket();
+    ws = socket;
+    socket.addEventListener("message", onMessage);
+    socket.addEventListener("close", (e) => end(e.code === 1000 ? "ended" : e.reason || "connection closed"));
+    await onceOpen(socket);
     send({
       type: "session.update",
       session: {
@@ -835,40 +764,26 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
         instructions: instructions("voice"),
         tools: NUR_TOOLS,
         tool_choice: "auto",
-        // Nur's own turn-taking, as on eesi.ai (no turn_detection override),
-        // and her voice back full-band.
+        // The SDK's own session: Nur's voice by id, back at 24 kHz, and the
+        // names the recogniser should expect. Turn-taking stays Nur's own.
         audio: {
-          input: { format: { type: "audio/pcm" } },
+          input: { format: { type: "audio/pcm" }, transcription: { prompt: HOTWORDS } },
           output: { voice: NUR_VOICE, format: { type: "audio/pcm", rate: VOICE_RATE } },
         },
         replace: { RG: "R G", EESI: "ee see" },
       },
     });
-    // Nothing is said and the microphone stays off until EESI confirms the
+    // Nothing is said and no microphone audio is sent until EESI confirms the
     // session, with Nur's voice pinned, so the first words are in her voice too.
-    const confirmed = await nextEvent(ws, (ev) => ev.type === "session.updated" && voiceOf(ev) === NUR_VOICE, 5000);
+    const confirmed = await nextEvent(socket, (ev) => ev.type === "session.updated" && voiceOf(ev) === NUR_VOICE, 5000);
     if (closed) throw new Error("Nur could not connect");
     if (!confirmed) console.warn("[nur] EESI did not confirm Nur's voice in time; carrying on");
     // The first echo can come before the tools are in; if none shows them soon, send them again.
     toolsCheck = setTimeout(() => !closed && !toolsSeen && send(toolsUpdate), 2000);
     for (const [key, text] of Object.entries(context)) setContext(key, text);
-    await player.start();
-    // Nur speaks first: a plain create with nothing said yet, and her live
-    // talker opens the call, in the same voice and delivery as every other
-    // reply. It goes to the talker only once the session has some of the
-    // microphone's audio, so the hello waits for ~300 ms of it.
-    let greeted = false;
-    let chunks = 0;
-    const greet = () => {
-      if (greeted || closed) return;
-      greeted = true;
-      send(PLAIN_REPLY);
-    };
-    stopMic = await startMicrophone(stream, (b64) => {
-      if (muted) return;
-      send({ type: "input_audio_buffer.append", audio: b64 });
-      if (++chunks === 3) greet();
-    });
+    // For the call's record at EESI: the audio this browser ended up with.
+    send({ type: "eesi.client.mark", mark: "audio", detail: { ...audio.facts(), build: BUILD } });
+    ready = true;
     setTimeout(greet, 2500); // a microphone that sends nothing still gets her hello
     settle();
   } catch (err) {
@@ -879,13 +794,11 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
   return {
     ask(text: string) {
       movedSinceHeard = false;
-      if (active || player.playing) {
+      if (active || audible()) {
         send({ type: "response.cancel" });
         drop();
       }
-      // An item, then a plain create: answered by her live talker, like a spoken
-      // question. A create with instructions or tools goes to EESI's older API
-      // flow, which says it without a direction: a different-sounding Nur.
+      // An item, then a plain create: answered by her live talker, like a spoken question.
       send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
       send(PLAIN_REPLY);
     },
@@ -894,7 +807,7 @@ export async function startLive(on: LiveHandlers, context: Record<string, string
       muted = onOff;
     },
     hush() {
-      if (!active && !player.playing) return;
+      if (!active && !audible()) return;
       send({ type: "response.cancel" });
       drop();
     },
