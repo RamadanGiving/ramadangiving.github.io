@@ -39,6 +39,8 @@ jobs:
           NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
           # Nur on EESI realtime. Ships in the page: use a dedicated, low-balance EESI key.
           NEXT_PUBLIC_EESI_API_KEY: ${{ secrets.NEXT_PUBLIC_EESI_API_KEY }}
+          # The commit, shown in Nur's chat footer and kept with each call's record.
+          NEXT_PUBLIC_BUILD: ${{ github.sha }}
           NODE_ENV: production
       
       - name: Copy .nojekyll and CNAME to output

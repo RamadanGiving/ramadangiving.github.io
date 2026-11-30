@@ -14,7 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { ASIDES, TOUR, think, type NurReply } from "./brain";
 import { NurChat, type ChatMessage, type LiveView } from "./NurChat";
-import { NurText, canTalkLive, eesiConfigured, primeAudio, startLive, type LiveCall, type ToolRunner } from "./eesi";
+import { NurText, canTalkLive, eesiConfigured, startLive, type LiveCall, type ToolRunner } from "./eesi";
 import { GIFT_CAUSES, SITE, pageAt, pageById, placeName, promisedPlace, tourStop } from "./sitemap";
 
 export interface PetController {
@@ -487,7 +487,6 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
   const startLiveCall = useCallback(async () => {
     if (liveRef.current || startingRef.current) return;
     startingRef.current = true;
-    primeAudio(); // inside the tap, so audio may start
     const pet = petRef.current;
     setLive({ ...LIVE_OFF, state: "connecting" });
     try {
