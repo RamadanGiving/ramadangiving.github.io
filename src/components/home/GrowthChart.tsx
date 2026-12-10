@@ -41,7 +41,7 @@ export function GrowthChart({
       <figcaption className="flex items-start justify-between gap-3">
         <div>
           <p className="font-display text-[1.05rem] font-semibold tracking-tight text-ink">{title}</p>
-          <p className="text-[13px] text-muted-foreground">Per year, 2021–2025</p>
+          <p className="text-[13px] text-muted-foreground">Per year, {data[0].year}–{data[last].year}</p>
         </div>
         <button
           type="button"

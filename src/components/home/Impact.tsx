@@ -62,9 +62,9 @@ export function Impact() {
         </div>
         <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
-            How we count: 2021–2024 from our yearly reports; 2025 from RG 2025 Wrapped (2,115+ lunch boxes and 500+ hot meals; 460
-            food packages in the GTA and 370+ in Egypt); 2026 from the recaps of each distribution. Totals since 2021 are rounded
-            down.
+            How we count: each year from the impact slides of our 2027 kick-off (December 2026), and 2025 from RG 2025 Wrapped
+            (2,115+ lunch boxes and 500+ hot meals; 460 food packages in the GTA and 370+ in Egypt), which the slides agree with.
+            Totals since 2021 are rounded down.
           </p>
           <Link href="/impact" className="btn-ink btn-sm shrink-0">
             Every year since 2021 <ArrowRight className="h-4 w-4" aria-hidden />
