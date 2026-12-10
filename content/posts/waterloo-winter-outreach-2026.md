@@ -1,6 +1,6 @@
 ---
 title: "Volunteers Mobilize on the Coldest Day of the Year to Support Waterloo's Unhoused Neighbours"
-excerpt: "On the coldest day of the year, over 60 volunteers distributed 180 hot meals and 250 winter kits to unhoused community members across Waterloo and Kitchener, raising over $2,500."
+excerpt: "On the coldest day of the year, over 60 volunteers distributed 180 hot meals and 150 winter kits to unhoused community members across Waterloo and Kitchener, raising over $2,500."
 image: "/assets/waterloo-winter-outreach-2026.jpg"
 category: "community"
 categoryLabel: "Community"
@@ -10,7 +10,7 @@ location: "Waterloo, ON"
 featured: true
 ---
 
-On the coldest day of the year, as Ontario experienced record-breaking low temperatures, Ramadan Giving brought together more than 60 volunteers to prepare, pack, and distribute 180 hot meals and 250 winter kits to support unhoused community members across Waterloo and Kitchener. Volunteers and supporters raised over $2,500 to provide these crucial items to those who need them in the area.
+On the coldest day of the year, as Ontario experienced record-breaking low temperatures, Ramadan Giving brought together more than 60 volunteers to prepare, pack, and distribute 180 hot meals and 150 winter kits to support unhoused community members across Waterloo and Kitchener. Volunteers and supporters raised over $2,500 to provide these crucial items to those who need them in the area.
 
 Hosted at the Chandler Mowat Community Centre, the initiative marked Ramadan Giving's first winter outreach event in Waterloo. The event was made possible through collaboration with Rommana Café, Muslim Social Services Waterloo, and Wijhah Initiative, who supported logistics, additional volunteers, promotion, and donations. Working together, the organizations ensured essential resources reached individuals during a period of extreme cold, highlighting the impact of coordinated, on-the-ground volunteer efforts in responding to the needs of the unhoused during severe weather.
 
@@ -21,7 +21,7 @@ Hosted at the Chandler Mowat Community Centre, the initiative marked Ramadan Giv
 Over the course of the day, volunteers prepared and distributed:
 
 - **180 freshly cooked hot meals** and hot chocolate
-- **250 winter kits**, including blankets, feminine hygiene kits, water bottles, thermal socks, hand warmers, hats, gloves, and scarves
+- **150 winter kits**, including blankets, feminine hygiene kits, water bottles, thermal socks, hand warmers, hats, gloves, and scarves
 - Non-perishable food items
 - **11 large bags** of donated clothing, including winter boots and jackets
 
@@ -36,3 +36,5 @@ Ramadan Giving is a volunteer-led, community-driven organization dedicated to de
 ---
 
 **Contact:** For any additional information or questions, please contact Ola Salah, Ramadan Giving PR Team. Email: givingramadan@gmail.com
+
+*Corrected in December 2026: this release first said 250 winter kits. Our year-end count records 150 for this day in Waterloo, and 100 more for Hamilton the week before.*
