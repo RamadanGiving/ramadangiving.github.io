@@ -144,7 +144,7 @@ const INTENTS: Intent[] = [
       return {
         say: "We pack lunch bags, cook hot meals and build winter care kits for our unhoused neighbours, in Toronto, Hamilton, Waterloo, Ottawa and beyond.",
         more: [
-          "In 2026 alone: 710+ lunch bags in one Hamilton day in February, 180 hot meals and 250 winter kits at -21°C in Waterloo, and ice cream stations in the summer heat.",
+          "In 2026: 2,240+ lunch bags and hot meals and 250 winter care kits, from 710 lunch bags in one Hamilton day in February and 180 hot meals at -21°C in Waterloo to Ottawa's first lunch bag day and ice cream stations in the summer heat.",
           `$2 provides a lunch bag. $10 provides a winter care kit. E-transfer: ${p.give.email}.`,
         ],
         actions: [
@@ -162,7 +162,7 @@ const INTENTS: Intent[] = [
     reply: () => ({
       say: "We pack grocery bundles, meat packages and toy bags for refugee and vulnerable families, after an intake call so we bring what each family actually needs.",
       more: [
-        "This Ramadan we packed 400 grocery bags at McMaster (The Hamilton Spectator covered it) and 50 meat packages.",
+        "This Ramadan we packed 350+ grocery bags and 50 meat packs at McMaster, and The Hamilton Spectator covered it.",
         `$25 provides a bag of groceries for a family in the GTA. $20 provides a meat and food package for a family in Egypt (e-transfer ${CONTACT.egypt}).`,
       ],
       actions: [
@@ -181,6 +181,7 @@ const INTENTS: Intent[] = [
       more: [
         "Our 3rd annual GTA Camp Day this summer welcomed 100+ children with 90+ volunteers: face paint, slime, a magic show and an epic water balloon fight. Families shopped a pop-up free store, and every child went home with a gift bag.",
         "In 2025 we ran camp days for 111 kids in the GTA and 63 children in Cairo, including 25 Gaza evacuees.",
+        "In Egypt this year we took 14 orphans living with disabilities and about 50 Palestinian refugee children on a field trip to KidZania, then shopping.",
       ],
       actions: [
         { label: "Support Camp Giving", href: LINKS.donateCamp, external: true },
@@ -213,7 +214,7 @@ const INTENTS: Intent[] = [
     phrases: ["a moment for you", "moment for you", "women with cancer", "wellness day", "self care", "self-care"],
     words: ["wellness", "cancer", "women", "spa", "selfcare"],
     reply: () => ({
-      say: "A Moment For You is our wellness day for women navigating cancer, in any way, in their lives. Our first one was on February 16, 2026 in Toronto.",
+      say: "A Moment For You is our wellness day for women navigating cancer, in any way, in their lives. Our first one, on February 16, 2026 in Toronto, welcomed 10 women.",
       more: [
         "Aromatherapy, massages, facials, nails, makeup, painting and cake decorating, all donated by generous vendors. A space to connect, rest and simply be.",
       ],
@@ -227,7 +228,7 @@ const INTENTS: Intent[] = [
     words: ["blood", "stem", "registry", "donor", "plasma"],
     weight: 1.2,
     reply: () => ({
-      say: "We hosted a blood drive with Canadian Blood Services on June 6, 2026, during National Blood Donor Week.",
+      say: "We hosted a blood drive with Canadian Blood Services on June 6, 2026, during National Blood Donor Week: about ten of us gave blood under Ramadan Giving's name.",
       more: [
         "With Life Bridge we also run stem cell registry booths at our events. One donation can help save up to three lives, and Canada needs a million new donors.",
         "Follow @ramadan.giving to hear about the next drive.",
@@ -243,7 +244,8 @@ const INTENTS: Intent[] = [
     reply: () => ({
       say: "Our furthest work is 9,244 km away, in Cairo, Egypt: food and meat packages for vulnerable families and camp days for orphans and Gaza evacuee children.",
       more: [
-        "In 2025 we gave 330 meat packs, 370+ food packages and 30+ hygiene kits in Egypt, ran a dental hygiene workshop and took children to an amusement park.",
+        "In 2025 we gave 330 meat packs, 370+ food packages and 30+ hygiene kits in Egypt, ran a dental hygiene workshop and took 60+ children to an amusement park.",
+        "In 2026 we took 14 orphans living with disabilities and about 50 Palestinian refugee children on a field trip to KidZania.",
         "We've also raised $108K+ for humanitarian relief in Gaza (2025), and $197K+ through community fundraisers in 2024.",
         `$20 provides a meat and food package for a family in Egypt. E-transfer: ${CONTACT.egypt}.`,
       ],
@@ -259,7 +261,7 @@ const INTENTS: Intent[] = [
     reply: () => ({
       say: "Ramadan Giving Ottawa launched in March 2026, started by Amina and Dalia after meeting overseas through community work.",
       more: [
-        "Their first event, on July 12 at Ummaty School, made and distributed lunch bags for the unhoused. The chapter focuses on food packing, refugee support, school and hygiene kits, and clothing and toy drives.",
+        "Their first event, on July 12 at Ummaty School, packed and handed out 300+ lunch bags for the unhoused. The chapter focuses on food packing, refugee support, school and hygiene kits, and clothing and toy drives.",
       ],
       actions: [
         { label: "Join the Ottawa WhatsApp", href: LINKS.whatsappOttawa, external: true },
@@ -273,7 +275,7 @@ const INTENTS: Intent[] = [
     words: ["waterloo", "kitchener", "cambridge", "kw", "guelph"],
     weight: 1.2,
     reply: () => ({
-      say: "On January 24, 2026, one of the coldest days of the year, we held our first winter outreach in Waterloo: 180 hot meals and 250 winter kits, with more than 60 volunteers.",
+      say: "On January 24, 2026, one of the coldest days of the year, we held our first winter outreach in Waterloo: 180 hot meals and 150 winter kits, with more than 60 volunteers.",
       more: [
         "60+ volunteers, with Muslim Social Services, Wijhah Initiative and Rommana Café. The Savvy Butcher and Wholly Halal donated the chicken.",
         "We also had a booth at SWAY's Ramadan Market in Kitchener, and distributions in Cambridge in Ramadan.",
@@ -286,8 +288,8 @@ const INTENTS: Intent[] = [
     words: ["hamilton", "mcmaster", "hamont", "spectator"],
     weight: 1.2,
     reply: () => ({
-      say: "Hamilton is home to many of our distribution days: 710+ lunch bags in February, 400 grocery bags at McMaster in Ramadan, and 400+ lunch bags with ice cream in June.",
-      more: ["The Hamilton Spectator covered our Ramadan packing day: \"Volunteers pack 400 grocery bags for families this Ramadan.\""],
+      say: "Hamilton is home to many of our distribution days. In 2026: 100 winter kits and 150 lunch bags in January, 710 lunch bags in February, 350+ grocery bags at McMaster in Ramadan, 400+ lunch bags with ice cream in June, and 500 more in November.",
+      more: ["The Hamilton Spectator covered our Ramadan packing day at McMaster."],
       actions: [{ label: "Read the Spectator story", href: LINKS.spectator, external: true }],
       chips: ["When is the next distribution?"],
     }),
@@ -328,6 +330,7 @@ const INTENTS: Intent[] = [
       say: "Save the date: our second annual Giving with Purpose gala is on Sunday, February 21, 2027, at Verdi in Mississauga.",
       more: [
         "The first, on March 8, 2026, brought Shaykh Mustafa Briggs, Shaykh Dr. Abdullah Al-Qadri, spoken word artist Labibah and nasheed artist Malik the Musafir together for iftar, live auctions and Taraweeh.",
+        "It raised $18K+ on the night, with 20+ sponsors behind it.",
         "Every ticket funds grocery packs, meals for the unhoused, camp days and our work in Egypt.",
       ],
       actions: [
@@ -382,7 +385,7 @@ const INTENTS: Intent[] = [
     reply: () => ({
       say: `Since 2021: $${IMPACT.raised.value}K+ raised for relief, ${IMPACT.meals.value.toLocaleString()}+ hot meals and lunch bags, and ${IMPACT.packages.value.toLocaleString()}+ food packages for families.`,
       more: [
-        "We've grown every year: 130 meals and lunch bags in 2021, 2,615 in 2025.",
+        "From 130 meals and lunch bags in our first year to 2,615 in 2025 and 2,240+ in 2026.",
         "80+ team members and hundreds of volunteers, all unpaid, across 10+ cities in Ontario and Egypt.",
       ],
       actions: [{ label: "Impact, year by year", href: "/impact" }],
@@ -709,7 +712,7 @@ export const ASIDES: Record<string, string> = {
 export const TOUR: { target: string; line: string }[] = [
   { target: "#top", line: "This is Ramadan Giving: 100% volunteer-run, carrying the spirit of Ramadan all year." },
   { target: "#story", line: "It started in the middle of COVID with two friends and a simple belief: no one should struggle alone." },
-  { target: "#impact", line: "Since 2021: $517K+ raised, 6,500+ meals and lunch bags, 3,300+ food packages." },
+  { target: "#impact", line: `Since 2021: $${IMPACT.raised.value}K+ raised, ${IMPACT.meals.value.toLocaleString("en-CA")}+ meals and lunch bags, ${IMPACT.packages.value.toLocaleString("en-CA")}+ food packages.` },
   { target: "#programs", line: "Five programs: the unhoused, families, Camp Giving, wellness and community." },
   { target: "#give", line: "This is where you come in. $2 is a lunch bag, and you can slide to see what your gift becomes." },
   { target: "#moments", line: "Our latest moments live here, and every year since 2021 has its own chapter on the Impact page." },

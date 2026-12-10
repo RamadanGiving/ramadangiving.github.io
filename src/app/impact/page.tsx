@@ -192,10 +192,10 @@ function Growth() {
           eyebrow="Year after year"
           title={
             <>
-              Counted carefully, <span className="serif-accent text-brand-700">growing steadily.</span>
+              Counted carefully, <span className="serif-accent text-brand-700">year by year.</span>
             </>
           }
-          lede="Hot meals and lunch bags went from 130 in our first year to more than 2,600 in 2025. Food packages followed families from the GTA to Cairo."
+          lede="Hot meals and lunch bags went from 130 in our first year to more than 2,000 a year since 2025. Food packages followed families from the GTA to Cairo."
         />
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           <Reveal>
@@ -216,8 +216,8 @@ function Growth() {
           </Reveal>
         </div>
         <p className="mt-5 max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
-          2021–2024 from our yearly reports; 2025 from RG 2025 Wrapped. 2026 is still being counted, so it lives in its chapter below
-          rather than on the charts.
+          Each year from the impact slides of our 2027 kick-off (December 2026); 2025 from RG 2025 Wrapped, which the slides agree
+          with.
         </p>
       </div>
     </section>

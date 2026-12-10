@@ -109,7 +109,7 @@ export function Hero() {
             </div>
           </div>
           <div className="glass absolute -bottom-6 left-0 hidden animate-float items-center gap-3 rounded-2xl px-4 py-3 sm:flex lg:-left-10">
-            <span className="font-display text-2xl font-semibold tracking-tight text-gold-700">710+</span>
+            <span className="font-display text-2xl font-semibold tracking-tight text-gold-700">710</span>
             <span className="text-[13px] leading-tight text-ink/75">
               lunch bags in one day
               <br />

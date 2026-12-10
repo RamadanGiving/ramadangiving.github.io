@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CampaignImage } from "@/components/campaigns/CampaignImage";
-import { CAMPAIGNS, MOMENTS, PROGRAMS, type ProgramId } from "@/content/site";
+import { CAMPAIGNS, IMPACT, MOMENTS, PROGRAMS, type ProgramId } from "@/content/site";
 import { ArchPhoto, Img, Reveal, SectionHead } from "@/components/site/primitives";
 import { ArchLine, Crescent, Starfield } from "@/components/site/ornaments";
 import { cn } from "@/lib/utils";
@@ -22,31 +22,36 @@ interface Campaign {
   platform?: string | null;
 }
 
-/** What each program has done, from the team's yearly figures and RG 2025 Wrapped. */
+const since = (v: { value: number; suffix: string }) => `${v.value.toLocaleString("en-CA")}${v.suffix}`;
+
+/**
+ * What each program has done: the yearly figures from the impact slides of our 2027 kick-off
+ * (December 2026), and the cumulative ones from the RG 2026 requirements document (Feb 2026).
+ */
 const RECORD: Record<ProgramId, { value: string; label: string }[]> = {
   unhoused: [
-    { value: "2,449+", label: "hot meals and lunch bags, 2021–2024" },
-    { value: "2,115+", label: "lunch boxes in 2025" },
-    { value: "500+", label: "winter kits in 2025" },
+    { value: since(IMPACT.meals), label: "hot meals and lunch bags since 2021" },
+    { value: "2,240+", label: "lunch bags and hot meals in 2026" },
+    { value: "250", label: "winter care kits in 2026" },
   ],
   families: [
-    { value: "2,104+", label: "food packs, 2021–2024" },
-    { value: "830", label: "food packages in 2025, GTA and Egypt" },
+    { value: since(IMPACT.packages), label: "food and grocery packages since 2021" },
+    { value: "350+", label: "grocery bags and 50 meat packs in 2026" },
     { value: "330", label: "meat packs in Egypt, 2025" },
   ],
   children: [
     { value: "335+", label: "children supported in the GTA" },
     { value: "161+", label: "orphans supported abroad" },
-    { value: "174", label: "campers in 2025, GTA and Cairo" },
+    { value: "100+", label: "kids at Camp Day 2026, with 90+ volunteers" },
   ],
   wellness: [
-    { value: "Feb 16", label: "our first A Moment For You, 2026" },
+    { value: "10", label: "women at our first A Moment For You, 2026" },
     { value: "Jun 6", label: "blood drive with Canadian Blood Services" },
     { value: "Jan 3", label: "Family Fun Day, 2027" },
   ],
   community: [
+    { value: "$18K+", label: "raised at our first gala, 2026" },
     { value: "18", label: "community events hosted" },
-    { value: "5", label: "halaqas in Ramadan 2025" },
     { value: "80+", label: "team members today" },
   ],
 };
