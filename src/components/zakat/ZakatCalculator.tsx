@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Briefcase, Building2, Calculator, Coins, CreditCard, Gem, Mail, RotateCcw, type LucideIcon } from "lucide-react";
 import { CONTACT } from "@/content/site";
+import { donateHref } from "@/components/donate/zeffy";
 import { Crescent, Starfield } from "@/components/site/ornaments";
 import { Reveal } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
@@ -292,7 +293,7 @@ export function ZakatCalculator({ className }: { className?: string }) {
 
           <div className="mt-8 flex flex-wrap gap-3">
             {due && (
-              <Link href={`/donate?amount=${Math.ceil(zakatDue)}&fund=zakat#card`} className="btn-gold px-6">
+              <Link href={donateHref({ amount: Math.ceil(zakatDue), fund: "zakat" })} className="btn-gold px-6">
                 <Calculator className="h-4 w-4" /> Give {money(Math.ceil(zakatDue))} as zakat
               </Link>
             )}

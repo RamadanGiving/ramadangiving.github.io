@@ -1,4 +1,8 @@
 import { CONTACT, FAQS, LINKS } from "@/content/site";
+import { donateHref, zeffyFormFor } from "@/components/donate/zeffy";
+
+/** Whether the Zeffy donation form is set up (src/content/site.ts → ZEFFY). */
+const ONLINE = Boolean(zeffyFormFor());
 
 export type FaqGroupId = "giving" | "volunteering" | "about";
 
@@ -73,7 +77,9 @@ const EXTRA: (FaqItem & { group: FaqGroupId; after?: string })[] = [
     group: "giving",
     after: "Can I get a tax receipt?",
     q: "Can I direct my donation to a specific program?",
-    a: "Yes. Pick one of our LaunchGood campaigns, send an e-Transfer to the address for that program, or choose a cause when you give by card, such as winter kits for the unhoused, grocery packs, meals for the unhoused or camps. You can also choose “where it’s most needed” and let us put it toward our highest-priority work.",
+    a: ONLINE
+      ? "Yes. When you give online on our donate page, the form asks where your gift should go: lunch bags and hot meals, winter care kits, groceries for families, families in Egypt, Camp Giving or zakat. Or send an e-Transfer to the address for that program. You can also choose “where it’s needed most” and let us put it toward our highest-priority work."
+      : "Yes. Send an e-Transfer to the address for that program: one for lunch bags, groceries and winter care, one for families in Egypt and one for Camp Giving. You can also give “where it’s needed most” and let us put it toward our highest-priority work.",
     actions: [{ label: "Ways to give", href: "/donate" }],
   },
   {
@@ -81,9 +87,23 @@ const EXTRA: (FaqItem & { group: FaqGroupId; after?: string })[] = [
     group: "giving",
     after: "Can I direct my donation to a specific program?",
     q: "Can I make a recurring donation?",
-    a: "Yes. When you give by card on our donate page, choose monthly (or weekly, or yearly). Regular gifts help us plan and deliver programs throughout the year.",
-    actions: [{ label: "Give by card", href: "/donate#card" }],
+    a: ONLINE
+      ? "Yes. When you give online on our donate page, choose monthly in the form. Regular gifts help us plan and deliver programs throughout the year. To change or stop it later, use the button at the top of Zeffy's confirmation email, or sign in at zeffy.com/login with the same email."
+      : "Monthly giving opens with our online donation form, coming soon to our donate page. Regular gifts help us plan and deliver programs throughout the year.",
+    actions: [{ label: ONLINE ? "Give monthly" : "Ways to give", href: ONLINE ? donateHref() : "/donate" }],
   },
+  ...(ONLINE
+    ? [
+        {
+          id: "zeffy-tip",
+          group: "giving" as const,
+          after: "Can I make a recurring donation?",
+          q: "Why does the donation form suggest a tip?",
+          a: "Our online form is run by Zeffy, a donation platform that's free for non-profits, so your whole gift reaches the programs. Zeffy covers its own costs, card fees included, with optional tips from donors. The form suggests one; to skip it, choose Other and enter $0.",
+          actions: [{ label: "Give online", href: donateHref() }],
+        },
+      ]
+    : []),
   {
     id: "zakat",
     group: "giving",

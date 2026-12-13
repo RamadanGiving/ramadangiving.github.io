@@ -6,6 +6,7 @@
  * step with it.
  */
 import { PROGRAMS, UPCOMING, YEARS } from "@/content/site";
+import { zeffyFormFor } from "@/components/donate/zeffy";
 
 export type PageId =
   | "home"
@@ -65,7 +66,7 @@ export const SITE: SitePage[] = [
     id: "programs",
     path: "/programs",
     title: "Programs",
-    sections: [...PROGRAMS.map((p) => ({ id: p.id, label: p.name })), { id: "campaigns", label: "Give to a campaign" }],
+    sections: [...PROGRAMS.map((p) => ({ id: p.id, label: p.name })), { id: "give", label: "Give to any program" }],
   },
   {
     id: "events",
@@ -108,8 +109,7 @@ export const SITE: SitePage[] = [
     title: "Donate",
     sections: [
       { id: "give", label: "Gift calculator: what your gift becomes" },
-      { id: "card", label: "Give by card", hint: "the card donation form" },
-      { id: "campaigns", label: "Choose a campaign" },
+      ...(zeffyFormFor() ? [{ id: "form", label: "Give online", hint: "the donation form, run by Zeffy: once or monthly, by card" }] : []),
       { id: "etransfer", label: "Give by Interac e-Transfer", hint: "the e-transfer email addresses" },
       { id: "in-kind", label: "Give items" },
       { id: "zakat", label: "Paying zakat", hint: "a link to the zakat calculator" },
@@ -179,15 +179,19 @@ export function tourStop(page: string, section?: string | null) {
 
 /* ── the tools ────────────────────────────────────────────────────────── */
 
-/** Causes the card form can preselect, as Nur names them → the form's ?fund= key. */
+/** Causes Nur can give to, as she names them → the Donate page's ?fund= key (site.ts GIFT_FUNDS). */
 export const GIFT_CAUSES: Record<string, string> = {
   "where-needed": "general",
   "unhoused-meals": "unhoused",
   "winter-kits": "winter",
   "family-groceries": "families",
+  "egypt-families": "egypt",
   "camp-giving": "children",
   zakat: "zakat",
 };
+
+/** Whether the Zeffy donation form is set up; until it is, giving is by e-Transfer. */
+const ONLINE = Boolean(zeffyFormFor());
 
 export const NUR_TOOLS = [
   {
@@ -208,8 +212,9 @@ export const NUR_TOOLS = [
   {
     type: "function",
     name: "fill_gift",
-    description:
-      "Open the card donation form on the Donate page with an amount and a cause filled in, when the visitor says how much they'd like to give or what to give to. The visitor checks it and pays on the form themselves; you never see or ask for card details.",
+    description: ONLINE
+      ? "Open the donation form on the Donate page, with the amount and cause the visitor chose shown above it, when they say how much they'd like to give or what to give to. The form is Zeffy's: the visitor enters the amount, picks the cause and pays there themselves; you never see or ask for card details."
+      : "Show the Interac e-Transfer addresses on the Donate page, when the visitor says how much they'd like to give or what to give to. Online giving isn't open yet; they send the e-Transfer from their own bank.",
     parameters: {
       type: "object",
       properties: {
@@ -230,11 +235,19 @@ export function siteGuide() {
   const route = TOUR_ROUTE.map((s) => `${s.page}#${s.section}`).join(" → ");
   return `## Moving around the website
 
-You can change what the visitor sees. go_to opens a page of this website and scrolls to a section. fill_gift opens the donation form with an amount and cause filled in.
+You can change what the visitor sees. go_to opens a page of this website and scrolls to a section. ${
+    ONLINE
+      ? "fill_gift opens the donation form and shows the amount and cause the visitor chose above it."
+      : "fill_gift shows the e-Transfer addresses, since online giving isn't open yet."
+  }
 - When the visitor wants to see something, asks where something is, or wants to volunteer, donate, contact us or come to an event, call go_to right away (don't ask first), then say in a sentence or two what's on their screen and what to tap.
 - Saying you'll take them somewhere doesn't move anything: only go_to does. Whenever you say you're taking them to a page, or that something is on their screen, call go_to for it in that same reply, even if an earlier reply already said you would.
 - Use only the pages and sections in the site map below.
-- When they say how much they'd like to give, or what to give to, call fill_gift. They finish and pay on the form; never ask for card details.
+- When they say how much they'd like to give, or what to give to, call fill_gift. ${
+    ONLINE
+      ? "The form is Zeffy's: they enter the amount, choose the cause and pay there themselves; never ask for card details. Zeffy suggests an optional tip for itself, which they can set to $0 (Other)."
+      : "They send the e-Transfer from their own bank, to the address for that cause."
+  }
 - The live notes tell you which page and section the visitor is looking at now. Use them to answer "what is this?" or "where am I?".
 - Give a tour only when the visitor asks for one. Follow the tour route, one stop per reply: call go_to for the stop, say one or two sentences about what's there, then ask if they'd like the next stop. If they ask a question on the way, answer it, then offer to carry on. If they ask to end or stop the tour, stop there: don't call go_to, say one short, warm line and ask what else they'd like to know. After the last stop, ask what they'd like to do next.
 
@@ -273,9 +286,8 @@ const PAGE_WORDS: [PageId, RegExp][] = [
 const SECTION_WORDS: Partial<Record<PageId, [RegExp, string][]>> = {
   donate: [
     [/\bgift calculator\b/i, "give"],
-    [/\bcard\b/i, "card"],
+    ...(zeffyFormFor() ? [[/\bdonation form\b|\bzeffy\b|\bcard\b|\bonline\b/i, "form"] as [RegExp, string]] : []),
     [/\be-?transfer\b/i, "etransfer"],
-    [/\bcampaigns?\b/i, "campaigns"],
     [/\bitems\b/i, "in-kind"],
   ],
   "get-involved": [

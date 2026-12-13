@@ -1,26 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { CampaignImage } from "@/components/campaigns/CampaignImage";
-import { CAMPAIGNS, IMPACT, MOMENTS, PROGRAMS, type ProgramId } from "@/content/site";
+import { IMPACT, MOMENTS, PROGRAMS, type ProgramId } from "@/content/site";
+import { donateHref, zeffyFormFor } from "@/components/donate/zeffy";
 import { ArchPhoto, Img, Reveal, SectionHead } from "@/components/site/primitives";
 import { ArchLine, Crescent, Starfield } from "@/components/site/ornaments";
 import { cn } from "@/lib/utils";
-
-interface Campaign {
-  id: string;
-  title: string;
-  description: string | null;
-  image_url: string | null;
-  goal_amount: number;
-  raised_amount: number;
-  external_url?: string | null;
-  campaign_type?: string | null;
-  platform?: string | null;
-}
 
 const since = (v: { value: number; suffix: string }) => `${v.value.toLocaleString("en-CA")}${v.suffix}`;
 
@@ -65,15 +51,7 @@ const PHOTOS: Record<ProgramId, [string, string]> = {
 };
 
 export default function ProgramsPage() {
-  const { data: campaigns, isLoading, isError } = useQuery({
-    queryKey: ["campaigns"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Campaign[];
-    },
-    retry: false,
-  });
+  const online = Boolean(zeffyFormFor());
 
   return (
     <>
@@ -179,7 +157,7 @@ export default function ProgramsPage() {
                           Host a fundraiser <ArrowUpRight className="h-4 w-4" />
                         </a>
                       ) : (
-                        <Link href={`/donate?fund=${p.id}#card`} className="btn-gold btn-sm">
+                        <Link href={donateHref({ fund: p.id })} className="btn-gold btn-sm">
                           Give <ArrowRight className="h-4 w-4" />
                         </Link>
                       )}
@@ -233,74 +211,34 @@ export default function ProgramsPage() {
         );
       })}
 
-      {/* active campaigns */}
-      <section id="campaigns" className="dawn relative overflow-hidden py-20 sm:py-28 lg:py-36">
+      {/* one way in, for every program */}
+      <section id="give" className="dawn relative overflow-hidden py-20 sm:py-28 lg:py-32">
         <Starfield count={60} seed={8} className="opacity-60" />
         <div className="container relative">
           <SectionHead
-            eyebrow="Active campaigns"
+            align="center"
+            eyebrow="Give"
             title={
               <>
-                Give to a <span className="serif-accent gold-text">campaign.</span>
+                Every program, <span className="serif-accent gold-text">one gift away.</span>
               </>
             }
-            lede="Every campaign funds the programs above. Choose the one closest to your heart."
+            lede={
+              online
+                ? "Give online, once or every month, and choose the program in the form. Or send an Interac e-Transfer to the program's address."
+                : "Send an Interac e-Transfer to the address for the program you choose. Online giving opens here soon."
+            }
           />
-          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {isLoading &&
-              [0, 1, 2].map((i) => <div key={i} className="h-[360px] animate-pulse rounded-[28px] bg-white/70" />)}
-            {!isLoading && campaigns && campaigns.length > 0
-              ? campaigns.map((c, i) => {
-                  const external = c.campaign_type === "external";
-                  const progress = c.goal_amount > 0 ? (Number(c.raised_amount) / Number(c.goal_amount)) * 100 : 0;
-                  return (
-                    <Reveal key={c.id} delay={(i % 3) * 90}>
-                      <Link href={`/campaign/${c.id}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-lift">
-                        <CampaignImage imageUrl={c.image_url} externalUrl={c.external_url} isExternal={external} className="h-48" />
-                        <div className="flex flex-1 flex-col p-6">
-                          {external && c.platform && (
-                            <span className="chip w-fit text-ink/70">{c.platform === "gofundme" ? "GoFundMe" : "LaunchGood"}</span>
-                          )}
-                          <h3 className="display mt-3 text-[1.45rem] leading-[1.08]">{c.title}</h3>
-                          {c.goal_amount > 0 && (
-                            <div className="mt-auto pt-6">
-                              <div className="flex justify-between text-sm">
-                                <span className="font-semibold">${Number(c.raised_amount).toLocaleString("en-CA")}</span>
-                                <span className="text-muted-foreground">of ${Number(c.goal_amount).toLocaleString("en-CA")}</span>
-                              </div>
-                              <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/[0.06]">
-                                <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-gold-400" style={{ width: `${Math.min(progress, 100)}%` }} />
-                              </div>
-                            </div>
-                          )}
-                          <span className="mt-5 flex items-center gap-1.5 text-sm font-medium text-brand-700">
-                            {external ? "View campaign" : "Donate"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                          </span>
-                        </div>
-                      </Link>
-                    </Reveal>
-                  );
-                })
-              : !isLoading &&
-                (isError || !campaigns || campaigns.length === 0) &&
-                CAMPAIGNS.map((c, i) => (
-                  <Reveal key={c.href} delay={i * 90}>
-                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-lift">
-                      <div className="aspect-[16/10] overflow-hidden">
-                        <Img src={c.image} alt="" sizes="(max-width: 768px) 100vw, 33vw" className="transition duration-700 group-hover:scale-105" />
-                      </div>
-                      <div className="flex flex-1 flex-col p-6">
-                        <span className="chip w-fit text-ink/70">LaunchGood</span>
-                        <h3 className="display mt-3 text-[1.45rem] leading-[1.08]">{c.title}</h3>
-                        <p className="mt-2 text-[0.95rem] text-muted-foreground">{c.line}</p>
-                        <span className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-medium text-brand-700">
-                          Give on LaunchGood <ArrowUpRight className="h-4 w-4" />
-                        </span>
-                      </div>
-                    </a>
-                  </Reveal>
-                ))}
-          </div>
+          <Reveal delay={100} className="mt-10 flex flex-wrap justify-center gap-3">
+            {online && (
+              <Link href={donateHref()} className="btn-gold px-6">
+                Give online <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
+            <Link href="/donate#etransfer" className={online ? "btn-outline px-6" : "btn-gold px-6"}>
+              Interac e-Transfer {online ? null : <ArrowRight className="h-4 w-4" />}
+            </Link>
+          </Reveal>
         </div>
       </section>
     </>

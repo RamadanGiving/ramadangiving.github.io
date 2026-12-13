@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, CreditCard } from "lucide-react";
-import { GIVING_TIERS, LINKS } from "@/content/site";
+import { HandHeart } from "lucide-react";
+import { GIVING_TIERS } from "@/content/site";
 import { Reveal, SectionHead } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
+import { zeffyFormFor } from "./zeffy";
 
 const PRESETS = [10, 25, 50, 100, 250];
 const MIN = 2;
@@ -25,9 +26,10 @@ function LunchBag({ filled }: { filled: boolean }) {
 
 /**
  * The home page's "what your gift becomes", tuned for the donate page: type any
- * amount, and the next step is a card, LaunchGood or an e-Transfer right below.
+ * amount, and the next step is the donation form or an e-Transfer right below.
  */
 export function GiftCalculator() {
+  const online = Boolean(zeffyFormFor());
   const [amount, setAmount] = useState(50);
   const bags = Math.floor(amount / BAG);
   const shown = Math.min(100, bags);
@@ -140,30 +142,35 @@ export function GiftCalculator() {
               <p className="mt-2 text-[13px] text-muted-foreground">Each line is what ${amount.toLocaleString("en-CA")} gives on its own.</p>
 
               <div className="mt-auto pt-8">
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`?amount=${amount}#card`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      history.replaceState(null, "", `?amount=${amount}#card`);
-                      window.dispatchEvent(new CustomEvent("rg:donate-prefill", { detail: { amount } }));
-                      document.getElementById("card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    className="btn-gold"
-                  >
-                    <CreditCard className="h-4 w-4" /> Give ${amount.toLocaleString("en-CA")} by card
+                {online ? (
+                  <>
+                    <a
+                      href={`?amount=${amount}#form`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        const q = new URLSearchParams(window.location.search);
+                        q.set("amount", String(amount));
+                        history.replaceState(null, "", `?${q}#form`);
+                        window.dispatchEvent(new CustomEvent("rg:donate-prefill", { detail: { amount } }));
+                        document.getElementById("form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="btn-gold"
+                    >
+                      <HandHeart className="h-4 w-4" /> Give ${amount.toLocaleString("en-CA")}
+                    </a>
+                    <p className="mt-4 text-[13px] text-muted-foreground">
+                      Or send it by{" "}
+                      <a href="#etransfer" className="font-medium text-ink underline decoration-black/20 underline-offset-4 transition hover:decoration-black/60">
+                        Interac e-Transfer
+                      </a>
+                      .
+                    </p>
+                  </>
+                ) : (
+                  <a href="#etransfer" className="btn-gold">
+                    <HandHeart className="h-4 w-4" /> Send ${amount.toLocaleString("en-CA")} by e-Transfer
                   </a>
-                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                    LaunchGood <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                </div>
-                <p className="mt-4 text-[13px] text-muted-foreground">
-                  Or send it by{" "}
-                  <a href="#etransfer" className="font-medium text-ink underline decoration-black/20 underline-offset-4 transition hover:decoration-black/60">
-                    Interac e-Transfer
-                  </a>
-                  .
-                </p>
+                )}
               </div>
             </div>
           </Reveal>
