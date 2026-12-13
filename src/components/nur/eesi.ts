@@ -472,7 +472,7 @@ const voiceOf = (ev: Event) => {
 };
 
 /** Words the recogniser should expect, so "the site" isn't heard as "the side" (the SDK sends its character's names the same way). */
-const HOTWORDS = "Nur, Ramadan Giving, zakat, sadaqah, iftar, Eid, Camp Giving, e-transfer, LaunchGood, Mississauga, Cairo";
+const HOTWORDS = "Nur, Ramadan Giving, zakat, sadaqah, iftar, Eid, Camp Giving, e-transfer, Zeffy, Mississauga, Cairo";
 
 /** How often the page tells EESI what the speakers have played, and keeps the socket alive. */
 const STATUS_INTERVAL_MS = 250;

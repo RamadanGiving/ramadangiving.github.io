@@ -7,11 +7,11 @@
  * beyond tone; the server adds its own guardrails.
  */
 import {
-  CAMPAIGNS,
   CHAPTERS,
   CONTACT,
   ETRANSFER,
   FAQS,
+  GIFT_FUNDS,
   GIVING_TIERS,
   IMPACT,
   LINKS,
@@ -26,6 +26,7 @@ import {
   YEARS,
   formatEventDate,
 } from "./site";
+import { zeffyFormFor } from "@/components/donate/zeffy";
 
 const SITE = "https://www.ramadangiving.ca";
 
@@ -91,8 +92,15 @@ export function buildKnowledge() {
 
   h("How to give");
   for (const t of GIVING_TIERS) li(`$${t.amount} provides a ${t.unit} for ${t.for}.`);
-  for (const c of CAMPAIGNS) li(`${c.title}: ${c.line} ${c.href}`);
-  li(`Card donations: ${SITE}/donate`);
+  if (zeffyFormFor()) {
+    li(`Online, once or every month: the donation form at ${SITE}/donate. It's run by Zeffy, which is free for non-profits, so the whole gift reaches the programs.`);
+    li(`The form asks where the gift should go: ${Object.values(GIFT_FUNDS).join(", ")}.`);
+    li("The form takes cards (and Google Pay where the browser supports it). For Apple Pay, donors open the form on Zeffy's own page, linked under it.");
+    li("Zeffy suggests an optional tip for itself at checkout. To skip it, choose Other and enter $0.");
+    li("Monthly donors change or stop their gift from the button in Zeffy's confirmation email, or by signing in at zeffy.com/login.");
+  } else {
+    li(`Online giving opens soon at ${SITE}/donate. Until then, give by e-transfer.`);
+  }
   for (const e of ETRANSFER) li(`E-transfer for ${e.label}: ${e.email}`);
   li("Ramadan Giving does not issue tax receipts. 100% of donations go to programs and services.");
   li(`Zakat calculator: ${SITE}/zakat`);

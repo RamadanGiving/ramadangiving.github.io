@@ -20,6 +20,10 @@ import {
   formatEventDate,
   nextEvent,
 } from "@/content/site";
+import { donateHref, zeffyFormFor } from "@/components/donate/zeffy";
+
+/** Whether the Zeffy donation form is set up; until it is, giving is by e-Transfer. */
+const ONLINE = Boolean(zeffyFormFor());
 
 export interface NurAction {
   label: string;
@@ -148,7 +152,7 @@ const INTENTS: Intent[] = [
           `$2 provides a lunch bag. $10 provides a winter care kit. E-transfer: ${p.give.email}.`,
         ],
         actions: [
-          { label: "Donate", href: LINKS.donatePrograms, external: true },
+          { label: "Give", href: donateHref({ fund: "unhoused" }) },
           { label: "Volunteer at the next one", href: LINKS.whatsappGTA, external: true },
         ],
         chips: ["When is the next distribution?", "Can I donate items?"],
@@ -167,7 +171,7 @@ const INTENTS: Intent[] = [
       ],
       actions: [
         { label: "Read the Spectator story", href: LINKS.spectator, external: true },
-        { label: "Give groceries", href: LINKS.donatePrograms, external: true },
+        { label: "Give groceries", href: donateHref({ fund: "families" }) },
       ],
       chips: ["Tell me about Egypt", "How do I donate?"],
     }),
@@ -184,7 +188,7 @@ const INTENTS: Intent[] = [
         "In Egypt this year we took 14 orphans living with disabilities and about 50 Palestinian refugee children on a field trip to KidZania, then shopping.",
       ],
       actions: [
-        { label: "Support Camp Giving", href: LINKS.donateCamp, external: true },
+        { label: "Support Camp Giving", href: donateHref({ fund: "children" }) },
         { label: "Family Fun Day", href: "/events#family-fun-day" },
       ],
       chips: ["What's Family Fun Day?", "Tell me about Egypt"],
@@ -249,7 +253,7 @@ const INTENTS: Intent[] = [
         "We've also raised $108K+ for humanitarian relief in Gaza (2025), and $197K+ through community fundraisers in 2024.",
         `$20 provides a meat and food package for a family in Egypt. E-transfer: ${CONTACT.egypt}.`,
       ],
-      actions: [{ label: "Give to families in Egypt", href: LINKS.donateEgypt, external: true }],
+      actions: [{ label: "Give to families in Egypt", href: donateHref({ fund: "egypt" }) }],
       chips: ["Camp Giving", "How do I donate?"],
     }),
   },
@@ -419,13 +423,16 @@ const INTENTS: Intent[] = [
       say: "Thank you! Every dollar goes straight to the programs. Here's what a gift does:",
       more: [
         ...GIVING_TIERS.map((t) => `${money(t.amount)} → a ${t.unit} for ${t.for}`),
-        "Give on LaunchGood, or by Interac e-Transfer to fundraising.rg@gmail.com.",
+        ONLINE
+          ? `Give online on our donate page, once or every month, or by Interac e-Transfer to ${CONTACT.fundraising}.`
+          : `Give by Interac e-Transfer to ${CONTACT.fundraising}, or to the address for the program you choose.`,
       ],
       actions: [
-        { label: "Donate on LaunchGood", href: LINKS.donatePrograms, external: true },
+        { label: ONLINE ? "Give online" : "E-transfer addresses", href: donateHref() },
         { label: "All ways to give", href: "/donate" },
       ],
-      chips: ["E-transfer details", "Tax receipts?", "Zakat"],
+      // Offline, the button above already leads to the e-Transfer addresses.
+      chips: [...(ONLINE ? ["E-transfer details"] : []), "Tax receipts?", "Zakat"],
       mood: "happy",
     }),
   },
@@ -457,12 +464,32 @@ const INTENTS: Intent[] = [
       say: "You can work out your zakat with our calculator: it's 2.5% of your net savings once they reach the nisab.",
       more: [
         "The nisab is the value of 595 g of silver or 85 g of gold. The calculator lets you choose, with this month's prices.",
-        "You can give it by card to our Zakat fund, or email givingramadan@gmail.com and the team will confirm which programs are eligible.",
+        ONLINE
+          ? `You can give it online to our Zakat fund on the donate page, or email ${CONTACT.general} and the team will confirm which programs are eligible.`
+          : `Email ${CONTACT.general} before you give, and the team will confirm which programs are eligible.`,
         "For a ruling on your own situation, please ask a scholar you trust.",
       ],
-      actions: [{ label: "Zakat calculator", href: "/zakat" }],
+      actions: [{ label: "Zakat calculator", href: "/zakat" }, ...(ONLINE ? [{ label: "Give zakat", href: donateHref({ fund: "zakat" }) }] : [])],
     }),
   },
+  ...(ONLINE
+    ? [
+        {
+          id: "zeffy",
+          phrases: ["tip to zeffy", "why a tip", "zeffy tip", "processing fee", "platform fee", "who is zeffy", "what is zeffy"],
+          words: ["zeffy", "tip", "fee", "fees"],
+          weight: 1.3,
+          reply: () => ({
+            say: "Our online donation form is run by Zeffy, which is free for non-profits, so your whole gift reaches the programs.",
+            more: [
+              "Zeffy covers its costs with optional tips: the form suggests one, and to skip it you choose Other and enter $0.",
+              "Giving monthly? You can change or stop it from the button in Zeffy's email, or at zeffy.com/login.",
+            ],
+            actions: [{ label: "Give online", href: donateHref() }],
+          }),
+        } satisfies Intent,
+      ]
+    : []),
   {
     id: "volunteer",
     phrases: ["how can i volunteer", "how do i volunteer", "want to volunteer", "get involved", "help out", "sign up", "how can i help"],
@@ -633,10 +660,10 @@ function amountReply(question: string): NurReply | null {
     say: `${money(amount)} could provide ${lines[0]}. Or, if you prefer:`,
     more: lines.slice(1),
     actions: [
-      { label: "Donate on LaunchGood", href: LINKS.donatePrograms, external: true },
+      { label: ONLINE ? `Give ${money(amount)}` : "E-transfer addresses", href: donateHref({ amount }) },
       { label: "Try the calculator", href: "/#give" },
     ],
-    chips: ["E-transfer details", "How else can I help?"],
+    chips: [...(ONLINE ? ["E-transfer details"] : ["Tax receipts?"]), "How else can I help?"],
     mood: "happy",
   };
 }

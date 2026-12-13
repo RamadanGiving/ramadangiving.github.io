@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarPlus, MapPin, Mic2, Music2, Gavel, Store, Moon, Utensils } from "lucide-react";
 import { LINKS, UPCOMING } from "@/content/site";
+import { donateHref } from "@/components/donate/zeffy";
 import { Img, Reveal, SectionHead } from "@/components/site/primitives";
 import { Crescent, Khatam, Sparkle, Starfield } from "@/components/site/ornaments";
 import { downloadIcs } from "@/lib/ics";
@@ -238,10 +240,10 @@ export default function GalaPage() {
           <Reveal className="mt-16 flex items-center justify-center gap-3 text-center text-muted-foreground">
             <Sparkle className="h-4 w-4 text-gold-500" />
             <span>
-              Can&apos;t attend? You can still give on{" "}
-              <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4">
-                LaunchGood
-              </a>
+              Can&apos;t attend? You can still{" "}
+              <Link href={donateHref()} className="font-medium text-ink underline underline-offset-4">
+                give to the work
+              </Link>
               .
             </span>
             <Sparkle className="h-4 w-4 text-gold-500" />

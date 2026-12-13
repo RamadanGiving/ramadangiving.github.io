@@ -43,10 +43,6 @@ export const CONTACT = {
 } as const;
 
 export const LINKS = {
-  donatePrograms: "https://www.launchgood.com/v4/campaign/ramadan_giving_building_bridges_of_hope",
-  donateEgypt: "https://www.launchgood.com/v4/campaign/food_packages_for_families_in_need_in_egypt__ramadan_2026",
-  donateCamp:
-    "https://www.launchgood.com/v4/campaign/provide_psychosocial_support_for_vulnerable_children_in_gta_and_egypt_3",
   volunteerForm: "https://forms.gle/LZo8W75vPQj2vcgA8",
   familyFunDayForm: "https://forms.gle/As9wiawSvuqDq39W6",
   galaSaveTheDate: "https://forms.gle/rSeFUySmRauWWxBJ8",
@@ -161,7 +157,7 @@ export const PROGRAMS: Program[] = [
       "Free camp days for refugee and vulnerable children in the GTA, and for orphans and Gaza evacuee children in Cairo: games, crafts, face paint, magic shows, gift bags and a pop-up free store so families can shop with dignity.",
     who: "Refugee, orphaned and vulnerable children, and their families",
     includes: ["Annual GTA Camp Day", "Cairo camp days", "Gift bags for every child", "Pop-up free store", "Family Fun Day"],
-    give: { what: "Your sadaqah can create memories, laughter and belonging for a child.", email: CONTACT.camp, url: LINKS.donateCamp },
+    give: { what: "Your sadaqah can create memories, laughter and belonging for a child.", email: CONTACT.camp },
     image: "/media/2025-camp-boy",
     accent: "from-[#5B3FA0] to-[#9C7BE0]",
   },
@@ -174,7 +170,7 @@ export const PROGRAMS: Program[] = [
       "A Moment For You is a day of rest, pampering and connection for women navigating cancer. With Canadian Blood Services and Life Bridge we run blood drives and stem cell registry booths, because one donation can help save up to three lives.",
     who: "Women impacted by cancer, families facing childhood illness, and patients who need blood",
     includes: ["Wellness day for women impacted by cancer", "Blood drives", "Stem cell registry booths", "Family Fun Day for families facing childhood illness"],
-    give: { what: "Support wellness days, blood drives and Family Fun Day.", email: CONTACT.general, url: LINKS.donatePrograms },
+    give: { what: "Support wellness days, blood drives and Family Fun Day.", email: CONTACT.general },
     image: "/media/2025-volunteer-smile",
     accent: "from-[#A33B5C] to-[#E58BA8]",
   },
@@ -1010,26 +1006,34 @@ export const ETRANSFER = [
   { label: "Where it's needed most", email: CONTACT.general },
 ] as const;
 
-export const CAMPAIGNS = [
-  {
-    title: "Support our programs",
-    line: "Lunch bags, groceries, winter care and more, wherever the need is greatest.",
-    href: LINKS.donatePrograms,
-    image: "/media/2025-green-bags-joy",
-  },
-  {
-    title: "Food packages for families in Egypt",
-    line: "Meat and non-perishable food packages for vulnerable families.",
-    href: LINKS.donateEgypt,
-    image: "/media/2025-cairo-crew",
-  },
-  {
-    title: "Psychosocial support for children",
-    line: "Camp Giving for refugee, orphaned and vulnerable children in the GTA and Egypt.",
-    href: LINKS.donateCamp,
-    image: "/media/2025-camp-cairo-hug",
-  },
-] as const;
+/**
+ * Where a gift can go. Each label is the answer to offer, word for word, in the donation form's
+ * "Where should your gift go?" question on Zeffy, so the site can tell a donor which to choose.
+ */
+export const GIFT_FUNDS = {
+  general: "Where it's needed most",
+  unhoused: "Lunch bags and hot meals",
+  winter: "Winter care kits",
+  families: "Groceries for families in the GTA",
+  egypt: "Families in Egypt",
+  children: "Camp Giving for children",
+  zakat: "Zakat",
+} as const;
+export type GiftFund = keyof typeof GIFT_FUNDS;
+
+/** Programs with no fund of their own give where it's needed most (?fund=wellness). */
+export const FUND_ALIASES: Record<string, GiftFund> = { wellness: "general", community: "general" };
+
+/**
+ * Zeffy (zeffy.com) takes the gifts made on this site, once or monthly. It's free for non-profits,
+ * so a gift reaches the programs in full. Paste each form's link from Zeffy (Campaigns → ⋯ → Share,
+ * e.g. https://www.zeffy.com/en-CA/donation-form/<name>). `form` takes every gift; a fund listed in
+ * `forms` (zakat, kept apart) gets its own form. Until `form` is set, the site offers e-Transfer.
+ */
+export const ZEFFY: { form: string; forms: Partial<Record<GiftFund, string>> } = {
+  form: "",
+  forms: {},
+};
 
 export const VALUES = [
   { title: "Sincerity", line: "Serving for the sake of goodness, not recognition." },
@@ -1078,7 +1082,7 @@ export const FAQS = [
   },
   {
     q: "Can I get a tax receipt?",
-    a: "No. Ramadan Giving does not issue tax receipts. We operate under Bridging Borders, a government-registered non-profit, and 100% of donations go to programs and services (card and LaunchGood payments carry a small processing fee).",
+    a: "No. Ramadan Giving does not issue tax receipts. We operate under Bridging Borders, a government-registered non-profit, and 100% of donations go to programs and services.",
   },
   {
     q: "Do you only serve Muslim communities?",

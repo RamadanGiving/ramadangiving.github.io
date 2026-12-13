@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react";
-import { ETRANSFER, GIVING_TIERS, LINKS } from "@/content/site";
+import { ArrowRight, Check, Copy } from "lucide-react";
+import { ETRANSFER, GIVING_TIERS } from "@/content/site";
+import { donateHref } from "@/components/donate/zeffy";
 import { Reveal, SectionHead, useCopy } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
 
@@ -117,12 +118,12 @@ export function GiveCalculator() {
                 </ul>
                 <p className="mt-2 text-[13px] text-muted-foreground">Each line is what ${amount.toLocaleString("en-CA")} gives on its own.</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <Link href={`/donate?amount=${amount}#card`} className="btn-gold">
+                  <Link href={donateHref({ amount })} className="btn-gold">
                     Give ${amount.toLocaleString("en-CA")} <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <a href={LINKS.donatePrograms} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                    LaunchGood <ArrowUpRight className="h-4 w-4" />
-                  </a>
+                  <Link href="/donate" className="btn-outline">
+                    All ways to give
+                  </Link>
                 </div>
               </div>
 

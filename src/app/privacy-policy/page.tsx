@@ -57,11 +57,12 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Card payments are processed securely by Stripe, and we do not store your complete payment card information on our servers.
+          Online donations go through a form run by Zeffy. Your payment details go to Zeffy and its payment processor, never to us. We see your
+          name, email and gift in our Zeffy account, so we can thank you and keep our records.
         </p>
         <p>
-          LaunchGood campaigns, Interac e-Transfers, our WhatsApp communities and Instagram are run by those services. What you share there is covered
-          by their own privacy policies.
+          Zeffy, Interac e-Transfers, our WhatsApp communities and Instagram are run by those services. What you share there is covered by their own
+          privacy policies.
         </p>
       </>
     ),
@@ -107,7 +108,7 @@ export default function PrivacyPolicy() {
         </>
       }
       intro="What we collect when you use this website, why, and what you can ask us to do about it."
-      updated="November 2026"
+      updated="December 2026"
       sections={SECTIONS}
       other={{ href: "/terms", label: "Terms of service" }}
     />

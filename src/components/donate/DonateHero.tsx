@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowDown, CreditCard, Info } from "lucide-react";
+import { ArrowDown, HandHeart, Info } from "lucide-react";
 import { GIVING_TIERS, ORG } from "@/content/site";
 import { ArchLine, Crescent, Sparkle, Starfield } from "@/components/site/ornaments";
 import { ArchPhoto } from "@/components/site/primitives";
+import { zeffyFormFor } from "./zeffy";
 
 const FIRST = GIVING_TIERS[0];
 const LAST = GIVING_TIERS[GIVING_TIERS.length - 1];
 
 export function DonateHero() {
+  const online = Boolean(zeffyFormFor());
   return (
     <section className="dawn relative isolate overflow-hidden">
       <div className="pattern-khatam pattern-fade absolute inset-0 -z-10 opacity-60" />
@@ -33,15 +35,23 @@ export function DonateHero() {
             neighbours, groceries for families, and camp days for children, across Ontario and in Cairo.
           </p>
           <div className="mt-9 flex animate-fade-in flex-wrap items-center gap-3 [animation-delay:380ms] [animation-fill-mode:both]">
-            <a href="#give" className="btn-gold px-6">
-              <CreditCard className="h-4 w-4" /> Give now <ArrowDown className="h-4 w-4" />
+            {online ? (
+              <a href="#form" className="btn-gold px-6">
+                <HandHeart className="h-4 w-4" /> Give now <ArrowDown className="h-4 w-4" />
+              </a>
+            ) : (
+              <a href="#etransfer" className="btn-gold px-6">
+                <HandHeart className="h-4 w-4" /> Give by e-Transfer <ArrowDown className="h-4 w-4" />
+              </a>
+            )}
+            <a href="#give" className="btn-outline px-6">
+              See what it becomes
             </a>
-            <a href="#campaigns" className="btn-outline px-6">
-              LaunchGood campaigns
-            </a>
-            <a href="#etransfer" className="btn-outline px-6">
-              Interac e-Transfer
-            </a>
+            {online && (
+              <a href="#etransfer" className="btn-outline px-6">
+                Interac e-Transfer
+              </a>
+            )}
           </div>
           <p className="mt-10 flex max-w-xl animate-fade-in items-start gap-2.5 text-[13px] leading-relaxed text-ink/65 [animation-delay:480ms] [animation-fill-mode:both]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-500/90" />

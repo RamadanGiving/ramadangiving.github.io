@@ -16,6 +16,7 @@ import { ASIDES, TOUR, think, type NurAction, type NurReply } from "./brain";
 import { NurChat, type ChatMessage, type LiveView, type NurView } from "./NurChat";
 import { NurText, canTalkLive, eesiConfigured, startLive, type LiveCall, type ToolRunner } from "./eesi";
 import { GIFT_CAUSES, SITE, pageAt, pageById, placeName, promisedPlace, tourStop, withoutWrittenCalls, writtenCalls } from "./sitemap";
+import { zeffyFormFor } from "@/components/donate/zeffy";
 
 export interface PetController {
   stage(at: () => { x: number; y: number }, opts?: { size?: number }): void;
@@ -377,25 +378,31 @@ export function NurRoot({ children }: { children: React.ReactNode }) {
     [note, router],
   );
 
-  /** The card form on the Donate page, with an amount and a cause filled in. */
+  /** The donation form on the Donate page (Zeffy's), with the amount and cause they chose shown above it. */
   const fillGift = useCallback(
     async (args: Record<string, unknown>) => {
       const n = Math.floor(Number(args.amount));
       const amount = n >= 1 && n <= 100000 ? n : undefined;
       const cause = typeof args.cause === "string" && Object.prototype.hasOwnProperty.call(GIFT_CAUSES, args.cause) ? args.cause : undefined;
       const fund = cause ? GIFT_CAUSES[cause] : undefined;
+      // Until the Zeffy form is set up, giving is by e-Transfer.
+      if (!zeffyFormFor()) {
+        const moved = await navigate("donate", "etransfer");
+        if (!moved.ok) return moved;
+        return { ...moved, note: "Online giving isn't open yet. The visitor sends an Interac e-Transfer from their own bank, to the address for their cause." };
+      }
       const q = new URLSearchParams();
       if (amount) q.set("amount", String(amount));
       if (fund) q.set("fund", fund);
       const query = q.toString();
       const onDonate = pageAt(window.location.pathname)?.id === "donate";
-      const moved = await navigate("donate", "card", onDonate || !query ? "" : `?${query}`);
+      const moved = await navigate("donate", "form", onDonate || !query ? "" : `?${query}`);
       if (!moved.ok) return moved;
       setTimeout(() => window.dispatchEvent(new CustomEvent("rg:donate-prefill", { detail: { amount, fund } })), 200);
       return {
         ...moved,
-        filled_in: { amount_cad: amount ?? null, cause: cause ?? null },
-        note: "The visitor checks the form and pays there themselves.",
+        shown_above_the_form: { amount_cad: amount ?? null, cause: cause ?? null },
+        note: "The form is Zeffy's: the visitor enters the amount, picks the cause and pays there themselves. Zeffy suggests an optional tip for itself; they can choose Other and enter $0.",
       };
     },
     [navigate],
